@@ -48,7 +48,7 @@ pnpm dev
 
 ## Cost and licence
 
-Only free services and open-source packages: see [FREE_SERVICES.md](FREE_SERVICES.md). Code is MIT ([LICENSE](LICENSE)); the Wefik name and logo are not.
+Only free services and open-source packages. Code is MIT ([LICENSE](LICENSE)); the Wefik name and logo are not.
 
 ## GitHub button
 
