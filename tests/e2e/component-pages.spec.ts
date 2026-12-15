@@ -340,23 +340,26 @@ test('Image Dissolve dissolves as the preview itself is scrolled, and its option
   await expect.poll(opacity).toBe(0.5)
 })
 
-test('the preview background sets the theme for the component, whatever the site theme is', async ({ page }) => {
-  const panel = (name: string) => page.getByTestId('stage').getByRole('group', { name, exact: true })
-  const background = async () => panel('Colors').evaluate((element) => getComputedStyle(element).backgroundColor)
-  for (const [site, forced, expected] of [
+test("the preview's own theme button sets the component's theme, whatever the site theme is", async ({ page }) => {
+  const panel = page.getByTestId('stage').getByRole('group', { name: 'Colors', exact: true })
+  const background = () => panel.evaluate((element) => getComputedStyle(element).backgroundColor)
+  const siteIsDark = (dark: boolean) => expect(page.locator('html')).toHaveClass(dark ? /dark/ : /^((?!dark).)*$/)
+  for (const [site, other, expected] of [
     ['light', 'dark', 'rgb(38, 38, 38)'],
     ['dark', 'light', 'rgb(255, 255, 255)'],
   ] as const) {
     await page.emulateMedia({ colorScheme: site })
     await page.goto('/components/color-picker')
-    await expect(page.locator('html')).toHaveClass(site === 'dark' ? /dark/ : /^((?!dark).)*$/)
+    await siteIsDark(site === 'dark')
     // The first click can land before the page has started up.
     await expect(async () => {
-      await page.getByRole('group', { name: 'Preview background' }).getByRole('button', { name: forced }).click()
+      await page.getByRole('button', { name: `Switch preview to ${other} theme` }).click({ timeout: 1000 })
       expect(await background()).toBe(expected)
     }).toPass()
-    // The rest of the site keeps its own theme.
-    await expect(page.locator('html')).toHaveClass(site === 'dark' ? /dark/ : /^((?!dark).)*$/)
+    await siteIsDark(site === 'dark')
+    // The Background buttons change only the background.
+    await page.getByRole('group', { name: 'Preview background' }).getByRole('button', { name: site }).click()
+    expect(await background()).toBe(expected)
   }
 })
 

@@ -130,14 +130,21 @@ test('a scroll-driven component gets a stage that scrolls like a page', () => {
   expect(screen.getByTestId('stage').className).toContain('overflow-y-auto')
 })
 
-test('the preview background also sets the theme inside the preview, without touching the site', async () => {
+test('the preview has its own theme button, separate from the background', async () => {
   render(<Playground name="probe" componentName="Probe" controls={controls} props={props} />)
   const stage = screen.getByTestId('stage')
-  expect(stage.className).not.toMatch(/(^|\s)(dark|light)(\s|$)/)
+  const theme = (name: RegExp | string) => screen.getByRole('button', { name })
+  const has = (word: string) => new RegExp(`(^|\\s)${word}(\\s|$)`).test(stage.className)
+  expect(has('dark') || has('light')).toBe(false)
+  // The site is light here, so the button offers dark.
+  await userEvent.click(theme('Switch preview to dark theme'))
+  expect(has('dark')).toBe(true)
+  await userEvent.click(theme('Switch preview to light theme'))
+  expect(has('light')).toBe(true)
+  expect(has('dark')).toBe(false)
+  // Choosing a background changes only the background.
   await userEvent.click(screen.getByRole('button', { name: 'dark' }))
-  expect(stage.className).toMatch(/(^|\s)dark(\s|$)/)
-  await userEvent.click(screen.getByRole('button', { name: 'light' }))
-  expect(stage.className).toMatch(/(^|\s)light(\s|$)/)
-  expect(stage.className).not.toMatch(/(^|\s)dark(\s|$)/)
+  expect(has('light')).toBe(true)
+  expect(stage.className).toContain('bg-[#0a0a0a]')
   expect(document.documentElement.classList.contains('dark')).toBe(false)
 })

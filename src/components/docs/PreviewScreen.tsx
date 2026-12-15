@@ -3,17 +3,19 @@
 import { useEffect, useState } from 'react'
 import { demos } from '@/catalog/demos'
 import type { Control } from '@/catalog/types'
-import { backgrounds, isBackground, pickValues, type Background } from '@/lib/preview-config'
+import { asPreviewTheme, backgrounds, isBackground, pickValues, type Background, type PreviewTheme } from '@/lib/preview-config'
 import { PreviewBoundary } from './PreviewBoundary'
 
 /** One component filling the window: shown in the device frames and in a new tab. */
 export function PreviewScreen({ name, controls }: { name: string; controls: Control[] }) {
   const [values, setValues] = useState(() => pickValues(controls, null))
   const [background, setBackground] = useState<Background>('grid')
+  const [theme, setTheme] = useState<PreviewTheme>(null)
   const Demo = demos[name]
 
   useEffect(() => {
-    const apply = (config: { values?: unknown; background?: unknown }) => {
+    const apply = (config: { values?: unknown; background?: unknown; theme?: unknown }) => {
+      setTheme(asPreviewTheme(config.theme))
       setValues(pickValues(controls, config.values))
       if (isBackground(config.background)) setBackground(config.background)
     }
@@ -34,7 +36,7 @@ export function PreviewScreen({ name, controls }: { name: string; controls: Cont
   }, [controls])
 
   return (
-    <div data-testid="preview-screen" data-background={background} className={`grid min-h-dvh place-items-center overflow-hidden p-6 ${backgrounds[background]}`}>
+    <div data-testid="preview-screen" data-background={background} className={`grid min-h-dvh place-items-center overflow-hidden p-6 ${backgrounds[background]} ${theme ?? ''}`}>
       <PreviewBoundary key={JSON.stringify(values)}>
         <Demo {...values} />
       </PreviewBoundary>

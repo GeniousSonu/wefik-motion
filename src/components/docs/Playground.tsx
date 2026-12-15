@@ -1,9 +1,9 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import { useRef, useState, useSyncExternalStore } from 'react'
 import { demos } from '@/catalog/demos'
 import type { Control, PropDoc, Snippet } from '@/catalog/types'
-import { backgrounds, type Background } from '@/lib/preview-config'
+import { backgrounds, type Background, type PreviewTheme } from '@/lib/preview-config'
 import { toJsx } from '@/lib/to-jsx'
 import { controlRow } from './control-row'
 import { ControlField } from './ControlField'
@@ -19,6 +19,13 @@ const views = [
   ['Tablet', 'tablet'],
   ['Phone', 'phone'],
 ] as const
+/** Tells React when the site's own theme changes, so the button always offers the other one. */
+function watchSiteTheme(notify: () => void) {
+  const observer = new MutationObserver(notify)
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
+  return () => observer.disconnect()
+}
+
 const tool = 'grid size-7 place-items-center rounded-md text-muted transition-colors hover:bg-raised hover:text-fg aria-pressed:bg-raised aria-pressed:text-fg'
 
 export function Playground({
@@ -49,6 +56,11 @@ export function Playground({
   const defaults = () => Object.fromEntries(controls.map((control) => [control.prop, control.default]))
   const [values, setValues] = useState<Record<string, unknown>>(defaults)
   const [background, setBackground] = useState<Background>('grid')
+  // Null follows the site; the theme button sets the component's own theme without touching the site.
+  const [theme, setTheme] = useState<PreviewTheme>(null)
+  const siteTheme = useSyncExternalStore(watchSiteTheme, () => (document.documentElement.classList.contains('dark') ? 'dark' : 'light'), () => 'light')
+  const shown = theme ?? siteTheme
+  const other = shown === 'dark' ? 'light' : 'dark'
   // A new key gives a crashed preview a fresh start as soon as any value changes.
   const [revision, setRevision] = useState(0)
   const [crashed, setCrashed] = useState(false)
@@ -69,7 +81,7 @@ export function Playground({
     setCrashed(false)
     setRevision((current) => current + 1)
   }
-  const newTab = `/preview/${name}#${encodeURIComponent(JSON.stringify({ values, background }))}`
+  const newTab = `/preview/${name}#${encodeURIComponent(JSON.stringify({ values, background, theme }))}`
 
   return (
     <div className="space-y-12 xl:grid xl:grid-cols-[minmax(0,1fr)_17rem] xl:gap-x-10 xl:space-y-0">
@@ -96,6 +108,11 @@ export function Playground({
                   </Tooltip>
                 ))}
                 <span aria-hidden="true" className="mx-0.5 w-px bg-border" />
+                <Tooltip label={`${other[0].toUpperCase()}${other.slice(1)} theme`}>
+                  <button type="button" aria-label={`Switch preview to ${other} theme`} onClick={() => setTheme(other)} className={tool}>
+                    <Icon name={other === 'dark' ? 'moon' : 'sun'} />
+                  </button>
+                </Tooltip>
                 <Tooltip label="Replay animation">
                   <button type="button" aria-label="Replay animation" onClick={replay} className={tool}>
                     <Icon name="replay" />
@@ -122,14 +139,14 @@ export function Playground({
               data-testid="stage"
               {...(scrolls && device === 'Desktop' && { role: 'region', 'aria-label': 'Scrollable preview', tabIndex: 0 })}
               data-background={background}
-              className={`rounded-lg border border-border ${scrolls && device === 'Desktop' ? 'block h-[28rem] overflow-y-auto' : 'grid min-h-96 place-items-center overflow-hidden'} ${device === 'Desktop' ? `p-8 ${backgrounds[background]}` : 'bg-code p-3'}`}
+              className={`rounded-lg border border-border ${scrolls && device === 'Desktop' ? 'block h-[28rem] overflow-y-auto' : 'grid min-h-96 place-items-center overflow-hidden'} ${device === 'Desktop' ? `p-8 ${backgrounds[background]}` : 'bg-code p-3'} ${theme ?? ''}`}
             >
               {device === 'Desktop' ? (
                 <PreviewBoundary key={revision} onCrash={() => setCrashed(true)}>
                   <Demo {...values} />
                 </PreviewBoundary>
               ) : (
-                <DeviceFrame key={revision} name={name} device={device} values={values} background={background} />
+                <DeviceFrame key={revision} name={name} device={device} values={values} background={background} theme={theme} />
               )}
             </div>
           </div>

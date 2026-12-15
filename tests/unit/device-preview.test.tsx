@@ -51,9 +51,9 @@ test('the frame receives the settings when ready and when they change', async ()
   act(() => {
     window.dispatchEvent(new MessageEvent('message', { data: { type: 'wefik:ready' }, origin: location.origin, source: child }))
   })
-  expect(post).toHaveBeenLastCalledWith({ type: 'wefik:preview', values: { children: 'Hi', on: true }, background: 'grid' }, location.origin)
+  expect(post).toHaveBeenLastCalledWith({ type: 'wefik:preview', values: { children: 'Hi', on: true }, background: 'grid', theme: null }, location.origin)
   await userEvent.click(screen.getByRole('checkbox', { name: 'On' }))
-  expect(post).toHaveBeenLastCalledWith({ type: 'wefik:preview', values: { children: 'Hi', on: false }, background: 'grid' }, location.origin)
+  expect(post).toHaveBeenLastCalledWith({ type: 'wefik:preview', values: { children: 'Hi', on: false }, background: 'grid', theme: null }, location.origin)
 })
 
 test('the preview opens in a new tab with the current settings, and in full screen', async () => {
@@ -63,7 +63,7 @@ test('the preview opens in a new tab with the current settings, and in full scre
   expect(link).toHaveAttribute('target', '_blank')
   const [path, hash] = link.getAttribute('href')!.split('#')
   expect(path).toBe('/preview/echo')
-  expect(JSON.parse(decodeURIComponent(hash))).toEqual({ values: { children: 'Hi', on: false }, background: 'grid' })
+  expect(JSON.parse(decodeURIComponent(hash))).toEqual({ values: { children: 'Hi', on: false }, background: 'grid', theme: null })
   const full = vi.fn()
   screen.getByTestId('stage').requestFullscreen = full
   await userEvent.click(screen.getByRole('button', { name: 'Full screen' }))
@@ -80,13 +80,26 @@ test('the standalone preview follows its parent and nobody else', () => {
   expect(echo()).toEqual({ children: 'Hi', on: true })
   const send = (origin: string) =>
     act(() => {
-      window.dispatchEvent(new MessageEvent('message', { data: { type: 'wefik:preview', values: { on: false }, background: 'light' }, origin, source: window.parent }))
+      window.dispatchEvent(new MessageEvent('message', { data: { type: 'wefik:preview', values: { on: false }, background: 'light', theme: 'dark' }, origin, source: window.parent }))
     })
   send('https://elsewhere.test')
   expect(echo()).toEqual({ children: 'Hi', on: true })
   send(location.origin)
   expect(echo()).toEqual({ children: 'Hi', on: false })
   expect(screen.getByTestId('preview-screen')).toHaveAttribute('data-background', 'light')
+  // Its theme is set apart from the background.
+  expect(screen.getByTestId('preview-screen').className).toMatch(/(^|\s)dark(\s|$)/)
+})
+
+test('the preview theme travels to the frame and to a new tab', async () => {
+  playground()
+  await userEvent.click(screen.getByRole('button', { name: 'Phone' }))
+  const child = frame()!.contentWindow!
+  const post = vi.spyOn(child, 'postMessage')
+  await userEvent.click(screen.getByRole('button', { name: 'Switch preview to dark theme' }))
+  expect(post).toHaveBeenLastCalledWith(expect.objectContaining({ theme: 'dark' }), location.origin)
+  const hash = screen.getByRole('link', { name: 'Open preview in a new tab' }).getAttribute('href')!.split('#')[1]
+  expect(JSON.parse(decodeURIComponent(hash)).theme).toBe('dark')
 })
 
 test('the standalone preview reads settings from its address', async () => {

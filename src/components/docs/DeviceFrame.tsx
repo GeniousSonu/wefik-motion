@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { Background } from '@/lib/preview-config'
+import type { Background, PreviewTheme } from '@/lib/preview-config'
 
 export const devices = { Phone: { width: 390, height: 720 }, Tablet: { width: 768, height: 720 } }
 
@@ -9,15 +9,15 @@ export const devices = { Phone: { width: 390, height: 720 }, Tablet: { width: 76
  * The preview in a window of its own, so breakpoints and viewport units behave as on that device.
  * It is scaled down when the page is narrower than the device.
  */
-export function DeviceFrame({ name, device, values, background }: { name: string; device: keyof typeof devices; values: Record<string, unknown>; background: Background }) {
+export function DeviceFrame({ name, device, values, background, theme }: { name: string; device: keyof typeof devices; values: Record<string, unknown>; background: Background; theme: PreviewTheme }) {
   const { width, height } = devices[device]
   const box = useRef<HTMLDivElement>(null)
   const frame = useRef<HTMLIFrameElement>(null)
   const [scale, setScale] = useState(1)
 
   const send = useCallback(() => {
-    frame.current?.contentWindow?.postMessage({ type: 'wefik:preview', values, background }, location.origin)
-  }, [values, background])
+    frame.current?.contentWindow?.postMessage({ type: 'wefik:preview', values, background, theme }, location.origin)
+  }, [values, background, theme])
 
   useEffect(() => {
     send()
