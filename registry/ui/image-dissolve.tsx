@@ -35,9 +35,10 @@ void main() {
 }
 `
 
-/** 0 as the element enters from below, 1 once it has left at the top. */
-export function scrollProgress(rectTop: number, rectHeight: number, viewportHeight: number): number {
-  return Math.min(1, Math.max(0, (viewportHeight - rectTop) / (viewportHeight + rectHeight)))
+/** 0 as the element's top enters from below, 1 once it reaches the top of the view, so the change finishes while it can still be seen. */
+export function scrollProgress(rectTop: number, viewportHeight: number): number {
+  if (viewportHeight <= 0) return 1
+  return Math.min(1, Math.max(0, (viewportHeight - rectTop) / viewportHeight))
 }
 
 /** The nearest ancestor that scrolls on its own, or null when the page does the scrolling. */
@@ -116,8 +117,8 @@ export function ImageDissolve({ from, to, alt, grain = 40, progress, className, 
     const scroller = scrollParent(root.current!)
     const update = () => {
       const box = root.current!.getBoundingClientRect()
-      if (!scroller) return setScrolled(scrollProgress(box.top, box.height, window.innerHeight))
-      setScrolled(scrollProgress(box.top - scroller.getBoundingClientRect().top, box.height, scroller.clientHeight))
+      if (!scroller) return setScrolled(scrollProgress(box.top, window.innerHeight))
+      setScrolled(scrollProgress(box.top - scroller.getBoundingClientRect().top, scroller.clientHeight))
     }
     // One last measurement as it leaves, so a fast scroll past ends fully dissolved or fully hidden, not part-way.
     update()

@@ -4,7 +4,7 @@
 
 - A theme button on every preview switches just the component between light and dark, without changing the whole site. The Background buttons only change the background.
 - Color Picker: `theme` (auto, light or dark) and `surface` (paint the panel any colour; text and controls adjust to stay readable).
-- Image Dissolve now follows whichever box it sits in, not only the page. Its preview scrolls like a real page, with a switch to hand control to the Progress slider. A fast scroll past it no longer leaves it half-dissolved.
+- Image Dissolve now follows whichever box it sits in, not only the page. Its preview scrolls like a real page, with a switch to hand control to the Progress slider. It now finishes dissolving as the picture reaches the top of the view, instead of only after it has left, and a fast scroll past no longer leaves it half-dissolved.
 - More options on every component: button size, style and shape; tilt card perspective and glare strength; spotlight falloff; dock icon size; image trail size and tilt; character reveal speed and direction; aurora blur. The preview panels also gained controls for colours, fonts, prefixes and more.
 - Color Picker: a panel with Grid, Spectrum and Slider views, opacity, an eyedropper where the browser has one, and saved colours. No extra packages.
 - Code blocks can be read as TypeScript or JavaScript. The choice is remembered and applies to every block.

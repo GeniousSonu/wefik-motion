@@ -28,11 +28,13 @@ function mockImages(load = true) {
   )
 }
 
-test('scrollProgress runs from entering to leaving the viewport', () => {
-  expect(scrollProgress(800, 400, 800)).toBe(0)
-  expect(scrollProgress(-400, 400, 800)).toBe(1)
-  expect(scrollProgress(200, 400, 800)).toBe(0.5)
-  expect(scrollProgress(2000, 400, 800)).toBe(0)
+test('scrollProgress runs from entering at the bottom to reaching the top of the view', () => {
+  expect(scrollProgress(800, 800)).toBe(0)
+  expect(scrollProgress(400, 800)).toBe(0.5)
+  expect(scrollProgress(0, 800)).toBe(1)
+  expect(scrollProgress(-400, 800)).toBe(1)
+  expect(scrollProgress(2000, 800)).toBe(0)
+  expect(scrollProgress(100, 0)).toBe(1)
 })
 
 test('without WebGL the pictures crossfade', async () => {
@@ -124,11 +126,11 @@ test('inside a scrolling box, it follows that box rather than the page', async (
   })
   await tick()
   fireEvent.scroll(scroller)
-  // Enters at the bottom of the box (0) and leaves at the top (1): here it is 150px in from the top of a 400px box.
-  expect(Number(to().style.opacity)).toBeCloseTo(250 / 600, 3)
+  // Enters at the bottom of the box (0) and is done at the top (1): here it is 150px in from the top of a 400px box.
+  expect(Number(to().style.opacity)).toBeCloseTo(250 / 400, 3)
   // Scrolling the page instead changes nothing.
   fireEvent.scroll(window)
-  expect(Number(to().style.opacity)).toBeCloseTo(250 / 600, 3)
+  expect(Number(to().style.opacity)).toBeCloseTo(250 / 400, 3)
 })
 
 test('scrolling past quickly still ends fully dissolved, not stuck part-way', async () => {
@@ -140,7 +142,7 @@ test('scrolling past quickly still ends fully dissolved, not stuck part-way', as
   Object.defineProperty(window, 'innerHeight', { value: 800, configurable: true })
   observer.show(true)
   await tick()
-  expect(Number(to().style.opacity)).toBeCloseTo(0.4, 3)
+  expect(Number(to().style.opacity)).toBeCloseTo(0.5, 3)
   // A fast scroll carries it far past before any scroll event reaches the listener.
   rect.mockReturnValue({ top: -900, height: 200 } as DOMRect)
   observer.show(false)
