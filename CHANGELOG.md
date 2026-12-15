@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Color Picker: a panel with Grid, Spectrum and Slider views, opacity, an eyedropper where the browser has one, and saved colours. No extra packages.
 - Code blocks can be read as TypeScript or JavaScript. The choice is remembered and applies to every block.
 - A new Wefik Motion logo (three stacked diamonds) in the header, the favicon and the home page art.
 - A Replay button above the preview runs one-time animations again (text scramble, character reveal and the like).

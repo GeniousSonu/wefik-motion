@@ -33,7 +33,7 @@ export function f<T>(value: T, size?: number): T {
 
 export function f(value, size) {
   const list = useRef(null)
-  const n = (value)
+  const n = value
   return value
 }
 `)
@@ -50,6 +50,10 @@ export const hello = (name) => {
   return \`hi \${name}\`
 }
 `)
+})
+
+test('brackets that only held an assertion go, but brackets that keep the meaning stay', () => {
+  expect(toJs('const a = (window as Foo).bar\nconst b = (x + y as number) * 2\nconst c = new (make() as Maker).Thing()\n')).toBe('const a = window.bar\nconst b = (x + y) * 2\nconst c = new (make()).Thing()\n')
 })
 
 test('an object destructured with a type keeps its braces', () => {

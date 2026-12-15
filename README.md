@@ -13,6 +13,7 @@ Status: version 0.1.0 is live at https://wefik-motion.vercel.app with 12 compone
 | Cursor | `cursor-spotlight`, `image-trail` |
 | Cards, navigation | `tilt-card`, `glass-dock` |
 | Backgrounds, scroll | `aurora-background`, `image-dissolve` |
+| Inputs | `color-picker` |
 
 ## Run it locally
 

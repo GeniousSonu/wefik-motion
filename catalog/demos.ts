@@ -22,4 +22,5 @@ export const demos: Record<string, Demo> = {
   'aurora-background': load(() => import('./aurora-background/demo')),
   'image-trail': load(() => import('./image-trail/demo')),
   'image-dissolve': load(() => import('./image-dissolve/demo')),
+  'color-picker': load(() => import('./color-picker/demo')),
 }

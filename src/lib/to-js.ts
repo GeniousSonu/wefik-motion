@@ -27,11 +27,16 @@ export function toJs(source: string): string {
 
   /** Whole statements go with the comment above them and the line they ended. */
   const cutStatement = (node: ts.Node) => {
-    const comments = ts.getLeadingCommentRanges(source, node.getFullStart())
+    // Only comments written directly above it belong to it; a comment followed by a blank line describes the file.
+    let start = node.getStart(file)
+    for (const comment of [...(ts.getLeadingCommentRanges(source, node.getFullStart()) ?? [])].reverse()) {
+      if (source.slice(comment.end, start).split('\n').length > 2) break
+      start = comment.pos
+    }
     let end = node.end
     if (source[end] === '\r') end++
     if (source[end] === '\n') end++
-    cut(comments?.[0]?.pos ?? node.getStart(file), end)
+    cut(start, end)
   }
   /** `<...>` around a list of type arguments or parameters, tolerating a trailing comma. */
   const cutAngles = (list: ts.NodeArray<ts.Node>) => {
@@ -74,6 +79,19 @@ export function toJs(source: string): string {
       return
     }
 
+    if (ts.isParenthesizedExpression(node)) {
+      // `(window as Foo).x` needs no brackets once the assertion is gone. Calls are left alone: `new (f()).X()` is not `new f().X()`.
+      let inner = node.expression
+      let peeled = false
+      while (ts.isAsExpression(inner) || ts.isSatisfiesExpression(inner) || ts.isNonNullExpression(inner)) {
+        inner = inner.expression
+        peeled = true
+      }
+      if (peeled && (ts.isIdentifier(inner) || ts.isPropertyAccessExpression(inner) || ts.isElementAccessExpression(inner) || inner.kind === ts.SyntaxKind.ThisKeyword)) {
+        cut(node.getStart(file), node.getStart(file) + 1)
+        cut(node.end - 1, node.end)
+      }
+    }
     if (ts.isAsExpression(node) || ts.isSatisfiesExpression(node)) cut(node.expression.end, node.end)
     else if (ts.isNonNullExpression(node)) cut(node.end - 1, node.end)
     if ('type' in node && node.type && ts.isTypeNode(node.type as ts.Node) && (ts.isParameter(node) || ts.isVariableDeclaration(node) || ts.isFunctionLike(node) || ts.isPropertyDeclaration(node))) {

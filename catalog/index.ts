@@ -1,3 +1,4 @@
+import { colorPicker } from './color-picker/meta'
 import { imageDissolve } from './image-dissolve/meta'
 import { imageTrail } from './image-trail/meta'
 import { auroraBackground } from './aurora-background/meta'
@@ -12,7 +13,7 @@ import { liquidMetalButton } from './liquid-metal-button/meta'
 import { magneticButton } from './magnetic-button/meta'
 import type { ComponentMeta, SharedItem } from './types'
 
-export const catalog: ComponentMeta[] = [magneticButton, liquidMetalButton, pushButton, textScramble, characterReveal, animatedCounter, cursorSpotlight, tiltCard, glassDock, auroraBackground, imageTrail, imageDissolve]
+export const catalog: ComponentMeta[] = [magneticButton, liquidMetalButton, pushButton, textScramble, characterReveal, animatedCounter, cursorSpotlight, tiltCard, glassDock, auroraBackground, imageTrail, imageDissolve, colorPicker]
 
 /** Hooks and utilities that components install alongside themselves. */
 export const sharedItems: SharedItem[] = [
@@ -47,6 +48,14 @@ export const sharedItems: SharedItem[] = [
     dependencies: [],
     registryDependencies: [],
     files: [{ path: 'registry/lib/springs.ts', type: 'registry:lib', target: '@lib/wefik/springs.ts' }],
+  },
+  {
+    name: 'color',
+    title: 'Color helpers',
+    description: 'Parses, writes and lays out colours for the colour picker.',
+    dependencies: [],
+    registryDependencies: [],
+    files: [{ path: 'registry/lib/color.ts', type: 'registry:lib', target: '@lib/wefik/color.ts' }],
   },
   {
     name: 'use-on-screen',

@@ -7,6 +7,7 @@ export type Category =
   | 'galleries'
   | 'backgrounds'
   | 'scroll'
+  | 'inputs'
 
 export type Control =
   | { type: 'range'; prop: string; label: string; min: number; max: number; step: number; default: number }

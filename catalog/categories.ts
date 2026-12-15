@@ -9,4 +9,5 @@ export const categoryLabels: Record<Category, string> = {
   galleries: 'Galleries',
   backgrounds: 'Backgrounds',
   scroll: 'Scroll',
+  inputs: 'Inputs',
 }
