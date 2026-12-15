@@ -134,14 +134,19 @@ test('the preview has its own theme button, separate from the background', async
   render(<Playground name="probe" componentName="Probe" controls={controls} props={props} />)
   const stage = screen.getByTestId('stage')
   const theme = (name: RegExp | string) => screen.getByRole('button', { name })
-  const has = (word: string) => new RegExp(`(^|\\s)${word}(\\s|$)`).test(stage.className)
+  // Only the component's own wrapper carries the theme; the stage and its background never do.
+  const scope = () => screen.getByTestId('theme-scope')
+  const has = (word: string) => new RegExp(`(^|\\s)${word}(\\s|$)`).test(scope().className)
+  const stageThemed = () => /(^|\s)(dark|light)(\s|$)/.test(stage.className)
   expect(has('dark') || has('light')).toBe(false)
   // The site is light here, so the button offers dark.
   await userEvent.click(theme('Switch preview to dark theme'))
   expect(has('dark')).toBe(true)
+  expect(stageThemed()).toBe(false)
   await userEvent.click(theme('Switch preview to light theme'))
   expect(has('light')).toBe(true)
   expect(has('dark')).toBe(false)
+  expect(stageThemed()).toBe(false)
   // Choosing a background changes only the background.
   await userEvent.click(screen.getByRole('button', { name: 'dark' }))
   expect(has('light')).toBe(true)

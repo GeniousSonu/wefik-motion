@@ -88,7 +88,8 @@ test('the standalone preview follows its parent and nobody else', () => {
   expect(echo()).toEqual({ children: 'Hi', on: false })
   expect(screen.getByTestId('preview-screen')).toHaveAttribute('data-background', 'light')
   // Its theme is set apart from the background.
-  expect(screen.getByTestId('preview-screen').className).toMatch(/(^|\s)dark(\s|$)/)
+  expect(screen.getByTestId('theme-scope').className).toMatch(/(^|\s)dark(\s|$)/)
+  expect(screen.getByTestId('preview-screen').className).not.toMatch(/(^|\s)dark(\s|$)/)
 })
 
 test('the preview theme travels to the frame and to a new tab', async () => {

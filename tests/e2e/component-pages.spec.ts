@@ -343,6 +343,7 @@ test('Image Dissolve dissolves as the preview itself is scrolled, and its option
 test("the preview's own theme button sets the component's theme, whatever the site theme is", async ({ page }) => {
   const panel = page.getByTestId('stage').getByRole('group', { name: 'Colors', exact: true })
   const background = () => panel.evaluate((element) => getComputedStyle(element).backgroundColor)
+  const stageLook = () => page.getByTestId('stage').evaluate((element) => { const style = getComputedStyle(element); return `${style.backgroundColor}|${style.backgroundImage}` })
   const siteIsDark = (dark: boolean) => expect(page.locator('html')).toHaveClass(dark ? /dark/ : /^((?!dark).)*$/)
   for (const [site, other, expected] of [
     ['light', 'dark', 'rgb(38, 38, 38)'],
@@ -351,12 +352,15 @@ test("the preview's own theme button sets the component's theme, whatever the si
     await page.emulateMedia({ colorScheme: site })
     await page.goto('/components/color-picker')
     await siteIsDark(site === 'dark')
+    const before = await stageLook()
     // The first click can land before the page has started up.
     await expect(async () => {
       await page.getByRole('button', { name: `Switch preview to ${other} theme` }).click({ timeout: 1000 })
       expect(await background()).toBe(expected)
     }).toPass()
     await siteIsDark(site === 'dark')
+    // Only the component changes: the stage's background stays exactly as it was.
+    expect(await stageLook()).toBe(before)
     // The Background buttons change only the background.
     await page.getByRole('group', { name: 'Preview background' }).getByRole('button', { name: site }).click()
     expect(await background()).toBe(expected)

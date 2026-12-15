@@ -139,12 +139,15 @@ export function Playground({
               data-testid="stage"
               {...(scrolls && device === 'Desktop' && { role: 'region', 'aria-label': 'Scrollable preview', tabIndex: 0 })}
               data-background={background}
-              className={`rounded-lg border border-border ${scrolls && device === 'Desktop' ? 'block h-[28rem] overflow-y-auto' : 'grid min-h-96 place-items-center overflow-hidden'} ${device === 'Desktop' ? `p-8 ${backgrounds[background]}` : 'bg-code p-3'} ${theme ?? ''}`}
+              className={`rounded-lg border border-border ${scrolls && device === 'Desktop' ? 'block h-[28rem] overflow-y-auto' : 'grid min-h-96 place-items-center overflow-hidden'} ${device === 'Desktop' ? `p-8 ${backgrounds[background]}` : 'bg-code p-3'}`}
             >
               {device === 'Desktop' ? (
-                <PreviewBoundary key={revision} onCrash={() => setCrashed(true)}>
-                  <Demo {...values} />
-                </PreviewBoundary>
+                // Only this wrapper takes the theme, so the stage and its background keep the site's look.
+                <div data-testid="theme-scope" className={`contents ${theme ?? ''}`}>
+                  <PreviewBoundary key={revision} onCrash={() => setCrashed(true)}>
+                    <Demo {...values} />
+                  </PreviewBoundary>
+                </div>
               ) : (
                 <DeviceFrame key={revision} name={name} device={device} values={values} background={background} theme={theme} />
               )}
