@@ -1,0 +1,11 @@
+# Changelog
+
+## 0.1.0 (not yet released)
+
+- 12 components: magnetic, liquid metal and 3D push buttons; text scramble, character reveal and animated counter; cursor spotlight, image trail, tilt card, glass dock, aurora background and image dissolve.
+- Each has reduced-motion, touch and keyboard behaviour.
+- shadcn-compatible registry, verified by installing into clean Next.js and Vite apps.
+- Documentation site with live playground, install command, source, props, search and guides.
+- Dark and light themes: monochrome surfaces, a shared sidebar, framed previews, a preview settings panel and phone, tablet and desktop previews.
+- A new home page: a centred two-tone hero, a strip of component names, live component cards, a playground with real controls, facts and a footer.
+- Versioned release files under /r/v/.

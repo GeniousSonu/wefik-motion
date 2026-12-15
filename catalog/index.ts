@@ -1,0 +1,83 @@
+import { imageDissolve } from './image-dissolve/meta'
+import { imageTrail } from './image-trail/meta'
+import { auroraBackground } from './aurora-background/meta'
+import { glassDock } from './glass-dock/meta'
+import { tiltCard } from './tilt-card/meta'
+import { cursorSpotlight } from './cursor-spotlight/meta'
+import { animatedCounter } from './animated-counter/meta'
+import { characterReveal } from './character-reveal/meta'
+import { textScramble } from './text-scramble/meta'
+import { pushButton } from './push-button/meta'
+import { liquidMetalButton } from './liquid-metal-button/meta'
+import { magneticButton } from './magnetic-button/meta'
+import type { ComponentMeta, SharedItem } from './types'
+
+export const catalog: ComponentMeta[] = [magneticButton, liquidMetalButton, pushButton, textScramble, characterReveal, animatedCounter, cursorSpotlight, tiltCard, glassDock, auroraBackground, imageTrail, imageDissolve]
+
+/** Hooks and utilities that components install alongside themselves. */
+export const sharedItems: SharedItem[] = [
+  {
+    name: 'use-media-query',
+    title: 'useMediaQuery',
+    description: 'Live result of a CSS media query.',
+    dependencies: [],
+    registryDependencies: [],
+    files: [{ path: 'registry/hooks/use-media-query.ts', type: 'registry:hook', target: '@hooks/wefik/use-media-query.ts' }],
+  },
+  {
+    name: 'use-motion-safe',
+    title: 'useMotionSafe',
+    description: 'False when the user asks for reduced motion.',
+    dependencies: [],
+    registryDependencies: ['use-media-query'],
+    files: [{ path: 'registry/hooks/use-motion-safe.ts', type: 'registry:hook', target: '@hooks/wefik/use-motion-safe.ts' }],
+  },
+  {
+    name: 'use-fine-pointer',
+    title: 'useFinePointer',
+    description: 'True for mouse and trackpad users.',
+    dependencies: [],
+    registryDependencies: ['use-media-query'],
+    files: [{ path: 'registry/hooks/use-fine-pointer.ts', type: 'registry:hook', target: '@hooks/wefik/use-fine-pointer.ts' }],
+  },
+  {
+    name: 'springs',
+    title: 'Springs',
+    description: 'Shared spring presets.',
+    dependencies: [],
+    registryDependencies: [],
+    files: [{ path: 'registry/lib/springs.ts', type: 'registry:lib', target: '@lib/wefik/springs.ts' }],
+  },
+  {
+    name: 'use-on-screen',
+    title: 'useOnScreen',
+    description: 'True while an element is in the viewport.',
+    dependencies: [],
+    registryDependencies: [],
+    files: [{ path: 'registry/hooks/use-on-screen.ts', type: 'registry:hook', target: '@hooks/wefik/use-on-screen.ts' }],
+  },
+  {
+    name: 'use-raf-loop',
+    title: 'useRafLoop',
+    description: 'A frame loop that pauses in hidden tabs.',
+    dependencies: [],
+    registryDependencies: [],
+    files: [{ path: 'registry/hooks/use-raf-loop.ts', type: 'registry:hook', target: '@hooks/wefik/use-raf-loop.ts' }],
+  },
+  {
+    name: 'use-shader-canvas',
+    title: 'useShaderCanvas',
+    description: 'Draws a fragment shader with a fallback flag.',
+    dependencies: [],
+    registryDependencies: ['use-raf-loop', 'shader'],
+    files: [{ path: 'registry/hooks/use-shader-canvas.ts', type: 'registry:hook', target: '@hooks/wefik/use-shader-canvas.ts' }],
+  },
+  {
+    name: 'shader',
+    title: 'Shader helpers',
+    description: 'Compiles a full-screen fragment shader.',
+    dependencies: [],
+    registryDependencies: [],
+    files: [{ path: 'registry/lib/shader.ts', type: 'registry:lib', target: '@lib/wefik/shader.ts' }],
+  },
+]

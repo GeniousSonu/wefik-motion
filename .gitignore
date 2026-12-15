@@ -1,0 +1,12 @@
+node_modules/
+.next/
+.superpowers/
+public/r/
+registry.json
+test-results/
+playwright-report/
+next-env.d.ts
+*.tsbuildinfo
+.env*
+.claude/
+docs/superpowers/

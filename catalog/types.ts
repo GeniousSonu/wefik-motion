@@ -1,0 +1,58 @@
+export type Category =
+  | 'buttons'
+  | 'text'
+  | 'cursor'
+  | 'cards'
+  | 'navigation'
+  | 'galleries'
+  | 'backgrounds'
+  | 'scroll'
+
+export type Control =
+  | { type: 'range'; prop: string; label: string; min: number; max: number; step: number; default: number }
+  | { type: 'color' | 'text'; prop: string; label: string; default: string }
+  | { type: 'select'; prop: string; label: string; options: readonly string[]; default: string }
+  | { type: 'boolean'; prop: string; label: string; default: boolean }
+
+export interface PropDoc {
+  name: string
+  type: string
+  default?: string
+  description: string
+}
+
+export interface RegistryFile {
+  path: string
+  type: 'registry:ui' | 'registry:hook' | 'registry:lib'
+  /** Files under registry/lib need '@lib/wefik/<file>' so '@/lib/wefik/*' imports resolve. */
+  target?: string
+}
+
+export interface SharedItem {
+  name: string
+  title: string
+  description: string
+  /** npm packages. */
+  dependencies: string[]
+  /** Names of other items here, or 'utils' from shadcn. */
+  registryDependencies: string[]
+  files: RegistryFile[]
+  /** CSS the CLI adds to the user's stylesheet, such as keyframes. */
+  css?: Record<string, Record<string, Record<string, string>>>
+}
+
+export interface Snippet {
+  attributes?: string
+  children?: string
+}
+
+export interface ComponentMeta extends SharedItem {
+  category: Category
+  addedIn: string
+  props: PropDoc[]
+  controls: Control[]
+  usage: string
+  /** Parts of a copied snippet that no control covers, such as required array props. */
+  snippet?: Snippet
+  related: string[]
+}

@@ -1,0 +1,262 @@
+import AxeBuilder from '@axe-core/playwright'
+import { expect, test, type Page } from '@playwright/test'
+import { catalog } from '../../catalog/index'
+
+function collectErrors(page: Page) {
+  const errors: string[] = []
+  page.on('console', (message) => message.type() === 'error' && errors.push(message.text()))
+  page.on('pageerror', (error) => errors.push(error.message))
+  return errors
+}
+
+async function seriousViolations(page: Page) {
+  const { violations } = await new AxeBuilder({ page }).analyze()
+  return violations
+    .filter((v) => v.impact === 'serious' || v.impact === 'critical')
+    .map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)
+}
+
+const paths = [
+  '/',
+  '/components',
+  '/components/category/buttons',
+  '/backgrounds',
+  '/preview/magnetic-button',
+  ...['getting-started', 'installation', 'customization', 'changelog', 'contributing'].map((page) => `/docs/${page}`),
+  ...catalog.map((item) => `/components/${item.name}`),
+]
+
+for (const path of paths) {
+  test.describe(path, () => {
+    for (const colorScheme of ['dark', 'light'] as const) {
+      test(`is clean and accessible in ${colorScheme}`, async ({ page }) => {
+        await page.emulateMedia({ colorScheme })
+        const errors = collectErrors(page)
+        await page.goto(path)
+        await expect(page.locator('h1')).toBeVisible()
+        expect(await seriousViolations(page)).toEqual([])
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+        expect(errors).toEqual([])
+      })
+    }
+  })
+}
+
+for (const item of catalog) {
+  test.describe(item.name, () => {
+    test('preview is reachable with the keyboard and renders with reduced motion', async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+      const errors = collectErrors(page)
+      await page.goto(`/components/${item.name}`)
+      const stage = page.getByTestId('stage')
+      await expect(stage).toBeVisible()
+      // Text and background effects have nothing to focus; interactive ones must be reachable.
+      if (await stage.locator('button, a[href], [tabindex="0"]').count()) {
+        for (let presses = 0; presses < 60; presses++) {
+          await page.keyboard.press('Tab')
+          if (await stage.evaluate((node) => node.contains(document.activeElement))) break
+        }
+        expect(await stage.evaluate((node) => node.contains(document.activeElement))).toBe(true)
+      }
+      expect(errors).toEqual([])
+    })
+  })
+}
+
+test.describe('magnetic-button', () => {
+  const offset = (page: Page) =>
+    page
+      .getByTestId('stage')
+      .getByRole('button')
+      .evaluate((button) => new DOMMatrix(getComputedStyle(button).transform).m41)
+
+  async function hoverBeside(page: Page) {
+    const box = (await page.getByTestId('stage').getByRole('button').boundingBox())!
+    await page.mouse.move(box.x + box.width / 2 + 60, box.y + box.height / 2)
+  }
+
+  test('really moves towards the mouse and comes back', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'no mouse on touch devices')
+    await page.goto('/components/magnetic-button')
+    await expect(page.getByTestId('stage').getByRole('button')).toHaveAttribute('data-magnetic', 'on')
+    await hoverBeside(page)
+    // 0.35 strength x 60px. Settling here shows the movement does not feed back into itself.
+    await expect.poll(() => offset(page)).toBeCloseTo(21, 0)
+    await page.mouse.move(0, 0)
+    await expect.poll(async () => Math.abs(await offset(page))).toBeLessThan(1)
+  })
+
+  test('stays put with reduced motion', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/components/magnetic-button')
+    await expect(page.getByTestId('stage').getByRole('button')).toHaveAttribute('data-magnetic', 'off')
+  })
+
+  test('the mobile drawer opens and closes', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'drawer is for small screens')
+    await page.goto('/components/magnetic-button')
+    const drawer = page.getByRole('dialog', { name: 'Component list' })
+    // React ignores a tap made while it is still attaching to the page, so try again as a person would.
+    await expect(async () => {
+      await page.getByRole('button', { name: 'Browse components' }).click({ timeout: 1000 })
+      await expect(drawer).toBeVisible({ timeout: 1000 })
+    }).toPass()
+    await page.keyboard.press('Escape')
+    await expect(drawer).toBeHidden()
+  })
+})
+
+test('search opens from the keyboard and goes to a component', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByRole('button', { name: /search/i })).toBeVisible()
+  const box = page.getByRole('combobox', { name: 'Search components' })
+  await expect(async () => {
+    await page.keyboard.press('Control+k')
+    await expect(box).toBeVisible({ timeout: 1000 })
+  }).toPass()
+  await box.fill('tilt')
+  await page.keyboard.press('Enter')
+  await expect(page).toHaveURL(/components\/tilt-card/)
+})
+
+test('a small phone gets a one-row header with a menu icon', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 })
+  await page.goto('/components/magnetic-button')
+  expect((await page.locator('body > header').boundingBox())!.height).toBeLessThanOrEqual(65)
+  const menu = (await page.getByRole('button', { name: 'Open menu' }).boundingBox())!
+  const logo = (await page.getByRole('link', { name: 'Wefik Motion' }).boundingBox())!
+  expect(Math.abs(menu.y + menu.height / 2 - (logo.y + logo.height / 2))).toBeLessThan(3)
+  expect(menu.x + menu.width).toBeGreaterThan(330)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0)
+})
+
+test('the desktop search field keeps its label on one line', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'the long label is for wide screens')
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/')
+  const label = page.getByRole('button', { name: /search/i }).locator('span').first()
+  expect((await label.boundingBox())!.height).toBeLessThan(24)
+})
+
+test.describe('component page layout', () => {
+  test.beforeEach(({ isMobile }) => test.skip(isMobile, 'wide screens only'))
+  test.use({ viewport: { width: 1440, height: 900 } })
+
+  test('settings sit to the right of the preview, with no page rail or sidebar scrollbar', async ({ page }) => {
+    await page.goto('/components/magnetic-button')
+    const stage = (await page.getByTestId('stage').boundingBox())!
+    const panel = (await page.getByRole('complementary', { name: 'Customize' }).boundingBox())!
+    expect(panel.x).toBeGreaterThan(stage.x + stage.width)
+    await expect(page.getByRole('navigation', { name: 'On this page' })).toHaveCount(0)
+    const sidebar = page.getByRole('complementary').first()
+    expect(await sidebar.evaluate((node: HTMLElement) => node.offsetWidth - node.clientWidth)).toBe(0)
+  })
+
+  test('the phone view really is phone sized and follows the settings', async ({ page }) => {
+    const errors = collectErrors(page)
+    await page.goto('/components/magnetic-button')
+    // Taps made before React has hydrated are ignored, so try until it takes.
+    await expect(async () => {
+      const phone = page.getByRole('button', { name: 'Phone', exact: true })
+      await phone.click()
+      await expect(phone).toHaveAttribute('aria-pressed', 'true', { timeout: 500 })
+    }).toPass()
+    const inside = page.frameLocator('iframe[title$="preview"]')
+    await expect(inside.getByRole('button', { name: 'Hover near me' })).toBeVisible()
+    expect(await inside.locator('body').evaluate(() => window.innerWidth)).toBe(390)
+    await page.getByRole('textbox', { name: 'Label' }).fill('Pocket')
+    await expect(inside.getByRole('button', { name: 'Pocket' })).toBeVisible()
+    expect(errors).toEqual([])
+  })
+})
+
+test('pressing along a slider row sets that value', async ({ page }) => {
+  await page.goto('/components/magnetic-button')
+  const slider = page.getByRole('slider', { name: /strength/i })
+  const row = page.locator('[data-control]').filter({ has: slider })
+  await row.scrollIntoViewIfNeeded()
+  await expect(async () => {
+    const box = (await row.boundingBox())!
+    await page.mouse.click(box.x + box.width * 0.75, box.y + box.height / 2)
+    const [value, min, max] = await slider.evaluate((node: HTMLInputElement) => [+node.value, +node.min, +node.max])
+    expect((value - min) / (max - min)).toBeCloseTo(0.75, 1)
+  }).toPass()
+})
+
+for (const scheme of ['dark', 'light'] as const) {
+  test(`the open search and color picker are accessible in ${scheme}`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: scheme })
+    await page.goto('/components/liquid-metal-button')
+    const picker = page.getByRole('group', { name: 'Tint picker' })
+    await expect(async () => {
+      await page.getByRole('button', { name: /^tint\s*#/i }).click()
+      await expect(picker).toBeVisible({ timeout: 500 })
+    }).toPass()
+    expect(await seriousViolations(page)).toEqual([])
+    await page.keyboard.press('Control+k')
+    await expect(page.getByRole('option', { name: 'Installation' })).toBeVisible()
+    expect(await seriousViolations(page)).toEqual([])
+  })
+}
+
+test('the search box and row fields draw no outline of their own', async ({ page }) => {
+  await page.goto('/components/magnetic-button')
+  const outline = (name: string, role: 'combobox' | 'textbox') => page.getByRole(role, { name }).evaluate((node) => getComputedStyle(node).outlineStyle)
+  await page.getByRole('textbox', { name: 'Label' }).focus()
+  expect(await outline('Label', 'textbox')).toBe('none')
+  await expect(async () => {
+    await page.keyboard.press('Control+k')
+    await expect(page.getByRole('combobox', { name: 'Search components' })).toBeFocused({ timeout: 500 })
+  }).toPass()
+  expect(await outline('Search components', 'combobox')).toBe('none')
+})
+
+test('the wide header is one row, and its tools explain themselves on hover', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'wide screens only')
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/components/magnetic-button')
+  const nav = page.getByRole('navigation', { name: 'Main' })
+  const middle = async (box: Promise<{ y: number; height: number } | null>) => Math.round((await box)!.y + (await box)!.height / 2)
+  const logo = await middle(page.getByRole('link', { name: 'Wefik Motion' }).boundingBox())
+  for (const name of ['Components', 'Changelog']) expect(Math.abs((await middle(nav.getByRole('link', { name }).boundingBox())) - logo)).toBeLessThan(3)
+  const tools = (await page.locator('[data-tools]').boundingBox())!
+  expect(tools.x + tools.width).toBeGreaterThan(1380)
+
+  const tip = page.getByRole('tooltip', { includeHidden: true }).filter({ hasText: 'Phone' })
+  await expect(tip).toHaveCSS('opacity', '0')
+  await page.getByRole('button', { name: 'Phone', exact: true }).hover()
+  await expect(tip).toHaveCSS('opacity', '1')
+})
+
+test('no hidden tooltip widens the page on a small screen', async ({ page }) => {
+  for (const width of [360, 412]) {
+    await page.setViewportSize({ width, height: 800 })
+    await page.goto('/components/aurora-background')
+    await expect(page.getByTestId('stage')).toBeVisible()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0)
+  }
+})
+
+test('on a phone the menu leads to the components, and the side panel picks one', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'small screens only')
+  await page.goto('/')
+  const menu = page.getByRole('dialog', { name: 'Menu' })
+  await expect(async () => {
+    await page.getByRole('button', { name: 'Open menu' }).click({ timeout: 1000 })
+    await expect(menu).toBeVisible({ timeout: 1000 })
+  }).toPass()
+  await expect(menu.getByRole('link')).toHaveText(['Components', 'Backgrounds', 'Docs', 'Changelog'])
+  await menu.getByRole('link', { name: 'Components' }).click()
+  await expect(page).toHaveURL('/components')
+
+  const list = page.getByRole('dialog', { name: 'Component list' })
+  await expect(async () => {
+    await page.getByRole('button', { name: 'Browse components' }).click({ timeout: 1000 })
+    await expect(list).toBeVisible({ timeout: 1000 })
+  }).toPass()
+  expect((await new AxeBuilder({ page }).include('dialog[open]').analyze()).violations).toEqual([])
+  await list.getByRole('link', { name: 'Glass Dock' }).click()
+  await expect(page).toHaveURL('/components/glass-dock')
+  await expect(list).toBeHidden()
+  await expect(page.getByRole('button', { name: 'Browse components' })).toBeVisible()
+})

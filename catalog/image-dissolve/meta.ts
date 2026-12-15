@@ -1,0 +1,30 @@
+import type { ComponentMeta } from '../types'
+
+export const imageDissolve: ComponentMeta = {
+  name: 'image-dissolve',
+  title: 'Image Dissolve',
+  description: 'One picture breaks apart into the next as you scroll, with a crossfade fallback.',
+  category: 'scroll',
+  addedIn: '0.1.0',
+  dependencies: [],
+  registryDependencies: ['utils', 'use-motion-safe', 'use-on-screen', 'use-shader-canvas'],
+  files: [{ path: 'registry/ui/image-dissolve.tsx', type: 'registry:ui' }],
+  props: [
+    { name: 'from', type: 'string', description: 'Starting picture, same origin or CORS-enabled.' },
+    { name: 'to', type: 'string', description: 'Ending picture.' },
+    { name: 'alt', type: 'string', description: 'Description of the ending picture.' },
+    { name: 'grain', type: 'number', default: '40', description: 'Fineness of the noise.' },
+    { name: 'progress', type: 'number', description: '0 to 1. Without it, the dissolve follows scrolling.' },
+  ],
+  controls: [
+    { type: 'range', prop: 'progress', label: 'Progress', min: 0, max: 1, step: 0.01, default: 0.5 },
+    { type: 'range', prop: 'grain', label: 'Grain', min: 4, max: 120, step: 2, default: 40 },
+  ],
+  snippet: { attributes: 'from="/one.jpg" to="/two.jpg" alt="Second view"' },
+  usage: `import { ImageDissolve } from '@/components/ui/image-dissolve'
+
+export function Example() {
+  return <ImageDissolve from="/one.jpg" to="/two.jpg" alt="The finished room" />
+}`,
+  related: ['image-trail'],
+}

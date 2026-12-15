@@ -1,0 +1,259 @@
+@import "tailwindcss";
+
+/* Tailwind's dark: variant follows the class the theme script sets. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg: #ffffff;
+  --surface: #fafafa;
+  --raised: #f4f4f5;
+  --fg: #0a0a0a;
+  --muted: #62626a;
+  --accent: #3f5c10;
+  --border: #e5e5e5;
+  --code: #ffffff;
+  --glow: rgb(0 0 0 / 0.035);
+}
+
+.dark {
+  --bg: #09090b;
+  --surface: #111113;
+  --raised: #1c1c1f;
+  --fg: #fafafa;
+  --muted: #a1a1aa;
+  --accent: #a3e635;
+  --border: #27272a;
+  --code: #000000;
+  --glow: rgb(255 255 255 / 0.07);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-border: var(--border);
+  --color-code: var(--code);
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-display: var(--font-shoulders), ui-sans-serif, sans-serif;
+}
+
+html {
+  scroll-padding-top: 5rem;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Diagonal hairlines between the sidebar and the page. */
+.hatch {
+  border-inline: 1px solid var(--border);
+  background-image: repeating-linear-gradient(-45deg, var(--border) 0 1px, transparent 1px 6px);
+}
+
+/* A soft light in two corners of a preview. */
+.stage-glow {
+  background-image:
+    radial-gradient(circle at 20% 0%, var(--glow), transparent 40%),
+    radial-gradient(circle at 80% 100%, var(--glow), transparent 40%);
+}
+
+details > summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Shiki emits both themes as variables; pick the one that matches the page. */
+.shiki span {
+  color: var(--shiki-light);
+}
+
+.dark .shiki span {
+  color: var(--shiki-dark);
+}
+
+.shiki code {
+  counter-reset: line;
+}
+
+.shiki .line::before {
+  counter-increment: line;
+  content: counter(line);
+  display: inline-block;
+  width: 2.5ch;
+  margin-right: 2ch;
+  text-align: right;
+  color: var(--muted);
+}
+
+input[type="range"],
+input[type="checkbox"] {
+  accent-color: var(--accent);
+}
+
+/* Installed by the CLI for users of aurora-background. */
+@keyframes wefik-aurora {
+  0%, 100% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(6%, -4%) scale(1.15);
+  }
+}
+
+/* Still scrolls, without drawing a bar. */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* An invisible slider covering its whole row; a hairline thumb keeps the pointer and the value aligned. */
+.bar-range {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  appearance: none;
+  opacity: 0;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+
+.bar-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 2px;
+  height: 2.75rem;
+}
+
+.bar-range::-moz-range-thumb {
+  width: 2px;
+  height: 2.75rem;
+  border: 0;
+}
+
+.hue-range {
+  display: block;
+  width: 100%;
+  height: 0.75rem;
+  appearance: none;
+  border-radius: 999px;
+  background: linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);
+  cursor: pointer;
+}
+
+.hue-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid #fff;
+  border-radius: 999px;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.5);
+}
+
+.hue-range::-moz-range-thumb {
+  width: 0.75rem;
+  height: 0.75rem;
+  border: 2px solid #fff;
+  border-radius: 999px;
+  background: transparent;
+}
+
+/* Panels slide in from their own side. */
+@media (prefers-reduced-motion: no-preference) {
+  .drawer[open] {
+    animation: drawer-in 0.22s ease-out;
+  }
+
+  .drawer-left {
+    --from: -100%;
+  }
+
+  .drawer-right {
+    --from: 100%;
+  }
+}
+
+@keyframes drawer-in {
+  from {
+    transform: translateX(var(--from));
+  }
+}
+
+/* Sections ease in as they scroll into view, where the browser can tie animation to scrolling. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 30%;
+    }
+  }
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(2rem);
+  }
+}
+
+/* A strip of names that drifts sideways; the second list only completes the loop. */
+.marquee {
+  overflow: hidden;
+  mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .marquee-track {
+    animation: drift 60s linear infinite;
+  }
+
+  .marquee:hover .marquee-track {
+    animation-play-state: paused;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee {
+    mask-image: none;
+  }
+
+  .marquee-track {
+    width: auto;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .marquee-track > [aria-hidden='true'] {
+    display: none;
+  }
+}
+
+@keyframes drift {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.hero-fade {
+  mask-image: radial-gradient(ellipse 60% 70% at 50% 40%, #000 25%, transparent 100%);
+}
