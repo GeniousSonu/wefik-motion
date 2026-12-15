@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0 (not yet released)
+## 0.1.0 (2026-12-15)
 
 - 12 components: magnetic, liquid metal and 3D push buttons; text scramble, character reveal and animated counter; cursor spotlight, image trail, tilt card, glass dock, aurora background and image dissolve.
 - Each has reduced-motion, touch and keyboard behaviour.

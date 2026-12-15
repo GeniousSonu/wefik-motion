@@ -10,7 +10,7 @@ Rule: nothing paid is added without the owner's explicit approval. No billing de
 | Google Fonts via `next/font` | Fonts, downloaded at build time | Free (OFL fonts) | No | None | In use |
 | GitHub + Actions | Code and CI | Free for public repos; private repos get a limited number of free minutes | Personal account | Check current limits before going private | Not connected |
 | GitHub REST API | Star count in the header, asked by the server at most once an hour | Free | No | 60 requests an hour without a key; public repositories only | Off until `GITHUB_REPO` is set |
-| Vercel Hobby | Hosting | Free, personal or non-commercial use only | Yes | 100 GB transfer a month. Upgrade to Pro **before** any sale, sponsor or ad | Not connected |
+| Vercel Hobby | Hosting | Free, personal or non-commercial use only | Yes | 100 GB transfer a month. Upgrade to Pro **before** any sale, sponsor or ad | Connected (project wefik-motion, Hobby) |
 
 ## Dependencies
 

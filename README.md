@@ -2,7 +2,7 @@
 
 Animated React components you install one at a time with the shadcn CLI. The code is copied into your project, so you can edit it.
 
-Status: version 0.1.0 is being finished. 12 components are built; the site is not deployed yet.
+Status: version 0.1.0 is live at https://wefik-motion.vercel.app with 12 components.
 
 ## Components
 
