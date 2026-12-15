@@ -3,6 +3,7 @@ import { createRef } from 'react'
 import { renderToString } from 'react-dom/server'
 import { ImageDissolve, scrollProgress } from '@/components/ui/image-dissolve'
 import { mockMedia } from '../helpers/match-media'
+import { mockObserver } from '../helpers/observer'
 import { mockWebGL } from '../helpers/webgl'
 
 const motion = (reduced = false) => mockMedia({ '(prefers-reduced-motion: reduce)': reduced })
@@ -105,4 +106,44 @@ test('a picture that fails to load is hidden, and a new one gets another chance'
   expect(to()).toHaveAccessibleName('A view')
   rerender(<ImageDissolve from="/a.png" to="/c.png" alt="A view" progress={0.25} />)
   expect(to().style.opacity).toBe('0.25')
+})
+
+test('inside a scrolling box, it follows that box rather than the page', async () => {
+  motion()
+  mockImages(false)
+  vi.stubGlobal('IntersectionObserver', undefined)
+  render(
+    <div data-testid="scroller" style={{ overflowY: 'auto' }}>
+      <ImageDissolve from="/a.png" to="/b.png" alt="A view" />
+    </div>,
+  )
+  const scroller = screen.getByTestId('scroller')
+  Object.defineProperty(scroller, 'clientHeight', { value: 400 })
+  vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+    return (this === scroller ? { top: 100, height: 400 } : { top: 250, height: 200 }) as DOMRect
+  })
+  await tick()
+  fireEvent.scroll(scroller)
+  // Enters at the bottom of the box (0) and leaves at the top (1): here it is 150px in from the top of a 400px box.
+  expect(Number(to().style.opacity)).toBeCloseTo(250 / 600, 3)
+  // Scrolling the page instead changes nothing.
+  fireEvent.scroll(window)
+  expect(Number(to().style.opacity)).toBeCloseTo(250 / 600, 3)
+})
+
+test('scrolling past quickly still ends fully dissolved, not stuck part-way', async () => {
+  motion()
+  mockImages(false)
+  const observer = mockObserver()
+  render(<ImageDissolve from="/a.png" to="/b.png" alt="A view" />)
+  const rect = vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue({ top: 400, height: 200 } as DOMRect)
+  Object.defineProperty(window, 'innerHeight', { value: 800, configurable: true })
+  observer.show(true)
+  await tick()
+  expect(Number(to().style.opacity)).toBeCloseTo(0.4, 3)
+  // A fast scroll carries it far past before any scroll event reaches the listener.
+  rect.mockReturnValue({ top: -900, height: 200 } as DOMRect)
+  observer.show(false)
+  await tick()
+  expect(Number(to().style.opacity)).toBe(1)
 })

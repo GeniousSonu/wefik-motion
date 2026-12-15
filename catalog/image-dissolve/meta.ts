@@ -5,6 +5,7 @@ export const imageDissolve: ComponentMeta = {
   title: 'Image Dissolve',
   description: 'One picture breaks apart into the next as you scroll, with a crossfade fallback.',
   category: 'scroll',
+  scrolls: true,
   addedIn: '0.1.0',
   dependencies: [],
   registryDependencies: ['utils', 'use-motion-safe', 'use-on-screen', 'use-shader-canvas'],
@@ -14,7 +15,7 @@ export const imageDissolve: ComponentMeta = {
     { name: 'to', type: 'string', description: 'Ending picture.' },
     { name: 'alt', type: 'string', description: 'Description of the ending picture.' },
     { name: 'grain', type: 'number', default: '40', description: 'Fineness of the noise.' },
-    { name: 'progress', type: 'number', description: '0 to 1. Without it, the dissolve follows scrolling.' },
+    { name: 'progress', type: 'number', description: '0 to 1. Without it, the dissolve follows scrolling: the nearest scrolling box, or the page.' },
   ],
   controls: [
     { type: 'range', prop: 'progress', label: 'Progress', min: 0, max: 1, step: 0.01, default: 0.5 },

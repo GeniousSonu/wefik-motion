@@ -122,3 +122,10 @@ test('Replay also recovers a preview that crashed', async () => {
   await userEvent.click(screen.getByRole('button', { name: 'Replay animation' }))
   expect(await screen.findByText('fine')).toBeInTheDocument()
 })
+
+test('a scroll-driven component gets a stage that scrolls like a page', () => {
+  const { rerender } = render(<Playground name="probe" componentName="Probe" controls={controls} props={props} />)
+  expect(screen.getByTestId('stage').className).not.toContain('overflow-y-auto')
+  rerender(<Playground name="probe" componentName="Probe" controls={controls} props={props} scrolls />)
+  expect(screen.getByTestId('stage').className).toContain('overflow-y-auto')
+})

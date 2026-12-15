@@ -1,26 +1,22 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import ImageDissolveDemo from '@/catalog/image-dissolve/demo'
 import { toJsx } from '@/lib/to-jsx'
 import { mockMedia } from '../helpers/match-media'
 
-test('the image dissolve demo follows scrolling inside its own box', () => {
+test('the image dissolve demo is a tall page with the picture partway down, so scrolling shows the effect', () => {
   mockMedia({ '(prefers-reduced-motion: reduce)': false })
-  render(<ImageDissolveDemo scrub progress={0} grain={40} />)
-  const box = screen.getByRole('region', { name: /scroll/i })
-  Object.defineProperty(box, 'scrollHeight', { value: 900 })
-  Object.defineProperty(box, 'clientHeight', { value: 300 })
-  expect(screen.getByTestId('dissolve-amount')).toHaveTextContent('0%')
-  fireEvent.scroll(Object.assign(box, { scrollTop: 300 }))
-  expect(screen.getByTestId('dissolve-amount')).toHaveTextContent('50%')
-  fireEvent.scroll(Object.assign(box, { scrollTop: 600 }))
-  expect(screen.getByTestId('dissolve-amount')).toHaveTextContent('100%')
+  const { container } = render(<ImageDissolveDemo scrub grain={40} />)
+  expect(screen.getByAltText('A cyan mountain on violet')).toBeInTheDocument()
+  // Nothing in it is a box or a label of its own: the stage does the scrolling.
+  expect(screen.queryByRole('region')).toBeNull()
+  expect(container.firstElementChild?.className).toContain('min-h-[')
 })
 
-test('with scrolling off, the progress control drives the picture', () => {
+test('with scrolling off, the progress control drives a single centred picture', () => {
   mockMedia({ '(prefers-reduced-motion: reduce)': false })
-  render(<ImageDissolveDemo scrub={false} progress={0.25} grain={40} />)
-  expect(screen.queryByRole('region')).toBeNull()
-  expect(screen.getByTestId('dissolve-amount')).toHaveTextContent('25%')
+  const { container } = render(<ImageDissolveDemo scrub={false} progress={0.25} grain={40} />)
+  expect((screen.getByAltText('A cyan mountain on violet') as HTMLElement).style.opacity).toBe('0.25')
+  expect(container.firstElementChild?.className).not.toContain('min-h-[')
 })
 
 test('controls that only shape the demo stay out of the copied code', () => {

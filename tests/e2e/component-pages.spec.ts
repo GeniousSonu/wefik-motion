@@ -322,16 +322,20 @@ test('Replay runs a one-time animation again', async ({ page }) => {
   await expect(stage).toHaveText(settled, { timeout: 5000 })
 })
 
-test('Image Dissolve can be scrolled in the preview, and its options change what you see', async ({ page }) => {
+test('Image Dissolve dissolves as the preview itself is scrolled, and its options change what you see', async ({ page }) => {
   await page.goto('/components/image-dissolve')
   const stage = page.getByTestId('stage')
-  const box = stage.getByRole('region', { name: 'Scroll to dissolve' })
-  const amount = stage.getByTestId('dissolve-amount')
-  await expect(amount).toHaveText('0%')
-  await box.evaluate((element) => element.scrollTo({ top: element.scrollHeight }))
-  await expect(amount).toHaveText('100%')
+  const picture = stage.getByAltText('A cyan mountain on violet')
+  const opacity = async () => Number(await picture.evaluate((image) => (image as HTMLElement).style.opacity))
+  // Until the page has started up, the pictures show their final state.
+  await expect.poll(opacity).toBe(0)
+  // Part-way through, the picture is mid-dissolve; past it, it has fully changed.
+  await stage.evaluate((element) => element.scrollTo({ top: 420 }))
+  await expect.poll(opacity).toBeGreaterThan(0.2)
+  expect(await opacity()).toBeLessThan(1)
+  await stage.evaluate((element) => element.scrollTo({ top: element.scrollHeight }))
+  await expect.poll(opacity).toBe(1)
   // Turning scrolling off hands the picture to the Progress slider.
   await page.getByRole('checkbox', { name: 'Scroll to dissolve' }).click()
-  await expect(stage.getByRole('region')).toHaveCount(0)
-  await expect(amount).toHaveText('50%')
+  await expect.poll(opacity).toBe(0.5)
 })

@@ -59,5 +59,7 @@ export interface ComponentMeta extends SharedItem {
   usage: string
   /** Parts of a copied snippet that no control covers, such as required array props. */
   snippet?: Snippet
+  /** The preview stage scrolls like a page, for components that react to scrolling. */
+  scrolls?: boolean
   related: string[]
 }

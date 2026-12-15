@@ -27,6 +27,7 @@ export function Playground({
   controls,
   props,
   snippet,
+  scrolls,
   code,
   header,
   children,
@@ -36,6 +37,8 @@ export function Playground({
   controls: Control[]
   props: PropDoc[]
   snippet?: Snippet
+  /** The stage scrolls like a page. */
+  scrolls?: boolean
   /** Shown in place of the preview under "Code". */
   code?: React.ReactNode
   /** The page's title, above the preview. */
@@ -117,8 +120,9 @@ export function Playground({
             <div
               ref={stage}
               data-testid="stage"
+              {...(scrolls && device === 'Desktop' && { role: 'region', 'aria-label': 'Scrollable preview', tabIndex: 0 })}
               data-background={background}
-              className={`grid min-h-96 place-items-center overflow-hidden rounded-lg border border-border ${device === 'Desktop' ? `p-8 ${backgrounds[background]}` : 'bg-code p-3'}`}
+              className={`rounded-lg border border-border ${scrolls && device === 'Desktop' ? 'block h-[28rem] overflow-y-auto' : 'grid min-h-96 place-items-center overflow-hidden'} ${device === 'Desktop' ? `p-8 ${backgrounds[background]}` : 'bg-code p-3'}`}
             >
               {device === 'Desktop' ? (
                 <PreviewBoundary key={revision} onCrash={() => setCrashed(true)}>

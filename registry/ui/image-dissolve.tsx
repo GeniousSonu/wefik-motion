@@ -40,6 +40,14 @@ export function scrollProgress(rectTop: number, rectHeight: number, viewportHeig
   return Math.min(1, Math.max(0, (viewportHeight - rectTop) / (viewportHeight + rectHeight)))
 }
 
+/** The nearest ancestor that scrolls on its own, or null when the page does the scrolling. */
+function scrollParent(element: HTMLElement): HTMLElement | null {
+  for (let parent = element.parentElement; parent; parent = parent.parentElement) {
+    if (/auto|scroll|overlay/.test(getComputedStyle(parent).overflowY)) return parent
+  }
+  return null
+}
+
 type Textures = { u_from: HTMLImageElement; u_to: HTMLImageElement }
 
 function DissolveCanvas({ textures, progress, grain }: { textures: Textures; progress: number; grain: number }) {
@@ -65,7 +73,7 @@ export type ImageDissolveProps = Omit<React.ComponentProps<'div'>, 'children'> &
   alt: string
   /** Fineness of the noise. */
   grain?: number
-  /** 0 to 1. Without it, the dissolve follows scrolling. */
+  /** 0 to 1. Without it, the dissolve follows scrolling: the nearest scrolling box, or the page. */
   progress?: number
 }
 
@@ -103,14 +111,20 @@ export function ImageDissolve({ from, to, alt, grain = 40, progress, className, 
   }, [from, to])
 
   useEffect(() => {
-    if (!follows || !onScreen) return
+    if (!follows) return
+    // Inside a scrolling box, the box is the viewport. Otherwise the window is.
+    const scroller = scrollParent(root.current!)
     const update = () => {
       const box = root.current!.getBoundingClientRect()
-      setScrolled(scrollProgress(box.top, box.height, window.innerHeight))
+      if (!scroller) return setScrolled(scrollProgress(box.top, box.height, window.innerHeight))
+      setScrolled(scrollProgress(box.top - scroller.getBoundingClientRect().top, box.height, scroller.clientHeight))
     }
+    // One last measurement as it leaves, so a fast scroll past ends fully dissolved or fully hidden, not part-way.
     update()
-    window.addEventListener('scroll', update, { passive: true })
-    return () => window.removeEventListener('scroll', update)
+    if (!onScreen) return
+    const target: HTMLElement | Window = scroller ?? window
+    target.addEventListener('scroll', update, { passive: true })
+    return () => target.removeEventListener('scroll', update)
   }, [follows, onScreen])
 
   return (
