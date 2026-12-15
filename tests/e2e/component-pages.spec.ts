@@ -260,3 +260,49 @@ test('on a phone the menu leads to the components, and the side panel picks one'
   await expect(list).toBeHidden()
   await expect(page.getByRole('button', { name: 'Browse components' })).toBeVisible()
 })
+
+for (const scheme of ['dark', 'light'] as const) {
+  test(`the styled dropdown is accessible and picks a value in ${scheme}`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: scheme })
+    await page.goto('/components/push-button')
+    expect(await page.locator('select').count()).toBe(0)
+    const list = page.getByRole('listbox', { name: 'Variant' })
+    await expect(async () => {
+      await page.getByRole('button', { name: /^variant/i }).click()
+      await expect(list).toBeVisible({ timeout: 500 })
+    }).toPass()
+    expect(await list.evaluate((node) => getComputedStyle(node).outlineStyle)).toBe('none')
+    expect(await seriousViolations(page)).toEqual([])
+    await list.getByRole('option', { name: 'dark' }).click()
+    await expect(list).toBeHidden()
+    await expect(page.getByRole('button', { name: /^variant/i })).toContainText('dark')
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+  })
+}
+
+test('code can be read as TypeScript or JavaScript, and the choice is kept', async ({ page }) => {
+  await page.goto('/components/magnetic-button')
+  const view = page.getByRole('group', { name: 'View' })
+  await expect(async () => {
+    await view.getByRole('button', { name: 'Code' }).click()
+    await expect(view.getByRole('button', { name: 'Code' })).toHaveAttribute('aria-pressed', 'true', { timeout: 500 })
+  }).toPass()
+  // Found by position: its title changes with the language.
+  const block = page.locator('figure').first()
+  await expect(block).toContainText('Example.tsx')
+  await expect(async () => {
+    await block.getByRole('button', { name: 'JS' }).click()
+    await expect(block).toContainText('Example.jsx', { timeout: 500 })
+  }).toPass()
+  await expect(block).not.toContainText('Example.tsx')
+  expect(await seriousViolations(page)).toEqual([])
+  await page.reload()
+  await expect(async () => {
+    await page.getByRole('button', { name: 'Code' }).click()
+    await expect(page.locator('figure').filter({ hasText: 'Example.jsx' }).first()).toBeVisible({ timeout: 500 })
+  }).toPass()
+  // The manual-install files follow the same choice, and a terminal command has no switch.
+  await expect(page.getByRole('group', { name: 'Language' }).first()).toBeVisible()
+  const terminal = page.locator('figure').filter({ hasText: 'Terminal' }).first()
+  if (await terminal.count()) await expect(terminal.getByRole('group', { name: 'Language' })).toHaveCount(0)
+})

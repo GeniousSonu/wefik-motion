@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Code blocks can be read as TypeScript or JavaScript. The choice is remembered and applies to every block.
+- The settings panel has its own dropdown list in place of the browser menu.
+
 ## 0.1.0 (2026-12-15)
 
 - 12 components: magnetic, liquid metal and 3D push buttons; text scramble, character reveal and animated counter; cursor spotlight, image trail, tilt card, glass dock, aurora background and image dissolve.

@@ -1,7 +1,7 @@
 import type { Control } from '@/catalog/types'
 import { ColorPicker } from './ColorPicker'
+import { SelectRow } from './SelectRow'
 import { controlRow } from './control-row'
-import { Icon } from './icons'
 
 // The field is transparent: the row is what you see, and it shows the focus ring.
 const bare = 'min-w-0 flex-1 bg-transparent text-right font-medium outline-none focus-visible:outline-none!'
@@ -10,6 +10,7 @@ const ticks = [10, 20, 30, 40, 50, 60, 70, 80, 90]
 export function ControlField({ control, value, onChange }: { control: Control; value: unknown; onChange: (value: unknown) => void }) {
   if (control.type === 'range') return <RangeRow control={control} value={Number(value)} onChange={onChange} />
   if (control.type === 'color') return <ColorPicker label={control.label} value={String(value)} onChange={onChange} />
+  if (control.type === 'select') return <SelectRow control={control} value={String(value)} onChange={onChange} />
 
   return (
     <label data-control className={`${controlRow} cursor-pointer`}>
@@ -22,18 +23,6 @@ export function ControlField({ control, value, onChange }: { control: Control; v
           checked={Boolean(value)}
           onChange={(e) => onChange(e.target.checked)}
         />
-      )}
-      {control.type === 'select' && (
-        <span className="flex min-w-0 flex-1 items-center gap-2">
-          <select className={`${bare} cursor-pointer appearance-none`} value={String(value)} onChange={(e) => onChange(e.target.value)}>
-            {control.options.map((option) => (
-              <option key={option} className="bg-surface text-fg">
-                {option}
-              </option>
-            ))}
-          </select>
-          <Icon name="chevron" className="pointer-events-none size-4 shrink-0 rotate-180 text-muted" />
-        </span>
       )}
     </label>
   )
