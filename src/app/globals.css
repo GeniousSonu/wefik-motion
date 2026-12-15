@@ -1,7 +1,10 @@
 @import "tailwindcss";
 
-/* Tailwind's dark: variant follows the class the theme script sets. */
-@custom-variant dark (&:where(.dark, .dark *));
+/*
+ * Tailwind's dark: variant follows the class the theme script sets. A preview can force the other
+ * theme for the component inside it with .dark or .light on its stage; the nearest one wins.
+ */
+@custom-variant dark (&:where(.dark, .dark *):not(:where(.light, .light *)));
 
 :root {
   --bg: #ffffff;
@@ -13,6 +16,19 @@
   --border: #e5e5e5;
   --code: #ffffff;
   --glow: rgb(0 0 0 / 0.035);
+}
+
+.light {
+  --bg: #ffffff;
+  --surface: #fafafa;
+  --raised: #f4f4f5;
+  --fg: #0a0a0a;
+  --muted: #62626a;
+  --accent: #3f5c10;
+  --border: #e5e5e5;
+  --code: #ffffff;
+  --glow: rgb(0 0 0 / 0.035);
+  color-scheme: light;
 }
 
 .dark {

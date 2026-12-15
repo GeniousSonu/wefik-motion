@@ -42,7 +42,7 @@ export function ColorPicker({ label, value, onChange }: { label: string; value: 
       >
         <span>{label}</span>
         <span className="flex items-center gap-2">
-          <span className="font-mono font-medium">{value}</span>
+          <span className="font-mono font-medium">{value || 'none'}</span>
           <span className="size-6 rounded-md ring-1 ring-fg/20 ring-inset" style={{ background: value }} />
         </span>
       </button>

@@ -129,3 +129,15 @@ test('a scroll-driven component gets a stage that scrolls like a page', () => {
   rerender(<Playground name="probe" componentName="Probe" controls={controls} props={props} scrolls />)
   expect(screen.getByTestId('stage').className).toContain('overflow-y-auto')
 })
+
+test('the preview background also sets the theme inside the preview, without touching the site', async () => {
+  render(<Playground name="probe" componentName="Probe" controls={controls} props={props} />)
+  const stage = screen.getByTestId('stage')
+  expect(stage.className).not.toMatch(/(^|\s)(dark|light)(\s|$)/)
+  await userEvent.click(screen.getByRole('button', { name: 'dark' }))
+  expect(stage.className).toMatch(/(^|\s)dark(\s|$)/)
+  await userEvent.click(screen.getByRole('button', { name: 'light' }))
+  expect(stage.className).toMatch(/(^|\s)light(\s|$)/)
+  expect(stage.className).not.toMatch(/(^|\s)dark(\s|$)/)
+  expect(document.documentElement.classList.contains('dark')).toBe(false)
+})

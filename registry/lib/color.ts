@@ -67,3 +67,65 @@ export function gridColors(): string[][] {
   )
   return [greys, ...rows]
 }
+
+/** How bright a colour looks, from 0 (black) to 1 (white). */
+export function luminance({ r, g, b }: { r: number; g: number; b: number; a?: number }): number {
+  const [red, green, blue] = [r, g, b].map((channel) => {
+    const value = channel / 255
+    return value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4
+  })
+  return 0.2126 * red + 0.7152 * green + 0.0722 * blue
+}
+
+/** Blends two colours. `amount` is the share of `b`, from 0 to 1. */
+export function mixColors(a: Rgba, b: Rgba, amount: number): Rgba {
+  const mix = (from: number, to: number) => Math.round(from + (to - from) * clamp(amount))
+  return { r: mix(a.r, b.r), g: mix(a.g, b.g), b: mix(a.b, b.b), a: 1 }
+}
+
+/** The colours the picker panel is painted with, as CSS custom properties. */
+export const panelThemes = {
+  light: {
+    '--cp-bg': '#ffffff',
+    '--cp-fg': '#171717',
+    '--cp-muted': '#525252',
+    '--cp-field': '#f5f5f5',
+    '--cp-track': '#f5f5f5',
+    '--cp-raised': '#ffffff',
+    '--cp-line': '#e5e5e5',
+    '--cp-accent': '#2563eb',
+  },
+  dark: {
+    '--cp-bg': '#262626',
+    '--cp-fg': '#f5f5f5',
+    '--cp-muted': '#bdbdbd',
+    '--cp-field': '#171717',
+    '--cp-track': '#404040',
+    '--cp-raised': '#595959',
+    '--cp-line': '#404040',
+    '--cp-accent': '#60a5fa',
+  },
+} as const
+
+/** A full set of panel colours for any surface: text is light on dark surfaces and dark on light ones. */
+export function panelTheme(surface: Rgba): { dark: boolean; vars: Record<string, string> } {
+  // The crossover where light text and dark text read equally well.
+  const dark = luminance(surface) < 0.18
+  const ink = parseColor(dark ? '#f5f5f5' : '#171717')!
+  const black = { r: 0, g: 0, b: 0, a: 1 }
+  const white = { r: 255, g: 255, b: 255, a: 1 }
+  const hex = (color: Rgba) => toHex({ ...color, a: 1 })
+  return {
+    dark,
+    vars: {
+      '--cp-bg': hex(surface),
+      '--cp-fg': hex(ink),
+      '--cp-muted': hex(mixColors(ink, surface, 0.35)),
+      '--cp-field': hex(mixColors(surface, dark ? white : black, dark ? 0.08 : 0.06)),
+      '--cp-track': hex(mixColors(surface, ink, 0.12)),
+      '--cp-raised': hex(mixColors(surface, white, dark ? 0.12 : 0.6)),
+      '--cp-line': hex(mixColors(surface, ink, 0.18)),
+      '--cp-accent': dark ? '#60a5fa' : '#2563eb',
+    },
+  }
+}

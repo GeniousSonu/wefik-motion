@@ -2,7 +2,7 @@
 
 import { useId, useState, useSyncExternalStore } from 'react'
 import { cn } from '@/lib/utils'
-import { gridColors, parseColor, spectrumAt, spectrumPosition, toHex, type Rgba } from '@/lib/wefik/color'
+import { gridColors, panelTheme, panelThemes, parseColor, spectrumAt, spectrumPosition, toHex, type Rgba } from '@/lib/wefik/color'
 
 type Mode = 'grid' | 'spectrum' | 'slider'
 
@@ -23,6 +23,10 @@ export type ColorPickerProps = Omit<React.ComponentProps<'div'>, 'onChange' | 'd
   title?: string
   /** Shows a close button when given. */
   onClose?: () => void
+  /** The panel's colours: follow the page's theme, or stay light or dark. */
+  theme?: 'auto' | 'light' | 'dark'
+  /** Paints the panel any colour you like. Text and controls adjust to stay readable. Wins over theme. */
+  surface?: string
 }
 
 type EyeDropperApi = new () => { open: () => Promise<{ sRGBHex: string }> }
@@ -34,15 +38,20 @@ const views: { id: Mode; label: string }[] = [
 ]
 const defaultSwatches = ['#111111', '#a78bfa', '#f472b6', '#5b21b6', '#ddd6fe', '#f59e0b', '#fb7185', '#ef4444', '#f97316']
 const grid = gridColors().flat()
+// With no theme chosen, the panel follows the page: the same colours as panelThemes, switched by Tailwind's dark variant.
+const autoTheme = [
+  '[--cp-bg:#ffffff] [--cp-fg:#171717] [--cp-muted:#525252] [--cp-field:#f5f5f5] [--cp-track:#f5f5f5] [--cp-raised:#ffffff] [--cp-line:#e5e5e5] [--cp-accent:#2563eb]',
+  'dark:[--cp-bg:#262626] dark:[--cp-fg:#f5f5f5] dark:[--cp-muted:#bdbdbd] dark:[--cp-field:#171717] dark:[--cp-track:#404040] dark:[--cp-raised:#595959] dark:[--cp-line:#404040] dark:[--cp-accent:#60a5fa]',
+].join(' ')
 const columns = 12
 const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500'
-const field = 'h-8 rounded-md bg-neutral-100 px-2 text-center text-sm font-medium tabular-nums dark:bg-neutral-900'
-const small = 'text-[10px] font-medium tracking-wider text-neutral-500 uppercase dark:text-neutral-400'
+const field = 'h-8 rounded-md bg-(color:--cp-field) px-2 text-center text-sm font-medium tabular-nums'
+const small = 'text-[10px] font-medium tracking-wider text-(color:--cp-muted) uppercase'
 const checker = 'conic-gradient(#d4d4d4 25%, #ffffff 0 50%, #d4d4d4 0 75%, #ffffff 0) 0 0 / 10px 10px'
 const clamp = (value: number, min = 0, max = 1) => Math.min(max, Math.max(min, value))
 const noop = () => () => {}
 
-export function ColorPicker({ value, defaultValue = '#3b82f6', onChange, mode = 'grid', alpha = true, swatches = defaultSwatches, title = 'Colors', onClose, className, ...props }: ColorPickerProps) {
+export function ColorPicker({ value, defaultValue = '#3b82f6', onChange, mode = 'grid', alpha = true, swatches = defaultSwatches, title = 'Colors', onClose, theme = 'auto', surface, className, style, ...props }: ColorPickerProps) {
   const id = useId()
   const [inner, setInner] = useState<Rgba>(() => parseColor(defaultValue) ?? { r: 0, g: 0, b: 0, a: 1 })
   const [view, setView] = useState<Mode>(mode)
@@ -50,6 +59,8 @@ export function ColorPicker({ value, defaultValue = '#3b82f6', onChange, mode = 
   const canPick = useSyncExternalStore(noop, () => 'EyeDropper' in window, () => false)
   const color = (value !== undefined ? parseColor(value) : null) ?? inner
   const hex = toHex(color)
+  const surfaceColor = surface ? parseColor(surface) : null
+  const panel = surfaceColor ? panelTheme(surfaceColor) : theme === 'auto' ? null : { dark: theme === 'dark', vars: panelThemes[theme] as Record<string, string> }
   const solid = toHex({ ...color, a: 1 })
 
   const set = (next: Rgba) => {
@@ -87,11 +98,13 @@ export function ColorPicker({ value, defaultValue = '#3b82f6', onChange, mode = 
       role="group"
       aria-labelledby={`${id}-title`}
       {...props}
-      className={cn('w-72 space-y-4 rounded-2xl bg-white p-4 text-sm text-neutral-900 shadow-xl ring-1 ring-black/10 dark:bg-neutral-800 dark:text-neutral-100 dark:ring-white/10', className)}
+      data-theme={panel ? (panel.dark ? 'dark' : 'light') : 'auto'}
+      style={{ ...panel?.vars, ...style }}
+      className={cn(!panel && autoTheme, 'w-72 space-y-4 rounded-2xl bg-(color:--cp-bg) p-4 text-sm text-(color:--cp-fg) shadow-xl ring-1 ring-(color:--cp-line)', className)}
     >
       <div className="flex h-7 items-center justify-between">
         {canPick ? (
-          <button type="button" aria-label="Pick a color from the screen" onClick={pick} className={cn('grid size-7 place-items-center rounded-md text-blue-600 hover:bg-neutral-100 dark:text-blue-400 dark:hover:bg-neutral-700', focusRing)}>
+          <button type="button" aria-label="Pick a color from the screen" onClick={pick} className={cn('grid size-7 place-items-center rounded-md text-(color:--cp-accent) hover:bg-(color:--cp-track)', focusRing)}>
             <svg aria-hidden="true" viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
               <path d="M14 4l6 6-3 3-6-6zM11 7l-7 7v4h4l7-7" />
             </svg>
@@ -103,7 +116,7 @@ export function ColorPicker({ value, defaultValue = '#3b82f6', onChange, mode = 
           {title}
         </span>
         {onClose ? (
-          <button type="button" aria-label="Close" onClick={onClose} className={cn('grid size-7 place-items-center rounded-full text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-700', focusRing)}>
+          <button type="button" aria-label="Close" onClick={onClose} className={cn('grid size-7 place-items-center rounded-full text-(color:--cp-muted) hover:bg-(color:--cp-track)', focusRing)}>
             <svg aria-hidden="true" viewBox="0 0 24 24" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
               <path d="M6 6l12 12M18 6L6 18" />
             </svg>
@@ -113,7 +126,7 @@ export function ColorPicker({ value, defaultValue = '#3b82f6', onChange, mode = 
         )}
       </div>
 
-      <div role="tablist" aria-label="Color mode" onKeyDown={moveTab} className="grid grid-cols-3 rounded-lg bg-neutral-100 p-0.5 dark:bg-neutral-700">
+      <div role="tablist" aria-label="Color mode" onKeyDown={moveTab} className="grid grid-cols-3 rounded-lg bg-(color:--cp-track) p-0.5">
         {views.map((item) => (
           <button
             key={item.id}
@@ -124,7 +137,7 @@ export function ColorPicker({ value, defaultValue = '#3b82f6', onChange, mode = 
             aria-controls={`${id}-panel`}
             tabIndex={item.id === view ? 0 : -1}
             onClick={() => setView(item.id)}
-            className={cn('rounded-md py-1 text-xs font-medium text-neutral-600 transition-colors dark:text-neutral-300', 'aria-selected:bg-white aria-selected:text-neutral-900 aria-selected:shadow-sm dark:aria-selected:bg-neutral-500 dark:aria-selected:text-white', focusRing)}
+            className={cn('rounded-md py-1 text-xs font-medium text-(color:--cp-muted) transition-colors', 'aria-selected:bg-(color:--cp-raised) aria-selected:text-(color:--cp-fg) aria-selected:shadow-sm', focusRing)}
           >
             {item.label}
           </button>
@@ -153,8 +166,8 @@ export function ColorPicker({ value, defaultValue = '#3b82f6', onChange, mode = 
         </div>
       )}
 
-      <div className="flex items-start gap-4 border-t border-neutral-200 pt-4 dark:border-neutral-700">
-        <div role="img" aria-label={`Current color ${hex}`} className="size-14 shrink-0 rounded-lg ring-1 ring-black/10 dark:ring-white/15" style={{ background: `linear-gradient(${hex}, ${hex}), ${checker}` }} />
+      <div className="flex items-start gap-4 border-t border-(color:--cp-line) pt-4">
+        <div role="img" aria-label={`Current color ${hex}`} className="size-14 shrink-0 rounded-lg ring-1 ring-(color:--cp-line)" style={{ background: `linear-gradient(${hex}, ${hex}), ${checker}` }} />
         <div role="group" aria-label="Saved colors" className="grid grow grid-cols-5 gap-x-2 gap-y-2">
           {saved.map((swatch) => {
             const parsed = parseColor(swatch)
@@ -166,12 +179,12 @@ export function ColorPicker({ value, defaultValue = '#3b82f6', onChange, mode = 
                 aria-label={swatch}
                 aria-pressed={toHex(parsed) === hex}
                 onClick={() => set(parsed)}
-                className={cn('size-6 rounded-full ring-1 ring-black/10 aria-pressed:ring-2 aria-pressed:ring-offset-2 aria-pressed:ring-neutral-900 dark:ring-white/15 dark:aria-pressed:ring-white dark:aria-pressed:ring-offset-neutral-800', focusRing)}
+                className={cn('size-6 rounded-full ring-1 ring-(color:--cp-line) aria-pressed:ring-2 aria-pressed:ring-offset-2 aria-pressed:ring-(color:--cp-fg) aria-pressed:ring-offset-(color:--cp-bg)', focusRing)}
                 style={{ background: swatch }}
               />
             )
           })}
-          <button type="button" aria-label="Save current color" onClick={save} className={cn('grid size-6 place-items-center rounded-full bg-neutral-100 text-neutral-500 hover:bg-neutral-200 dark:bg-neutral-700 dark:hover:bg-neutral-600', focusRing)}>
+          <button type="button" aria-label="Save current color" onClick={save} className={cn('grid size-6 place-items-center rounded-full bg-(color:--cp-track) text-(color:--cp-muted) hover:bg-(color:--cp-line)', focusRing)}>
             <svg aria-hidden="true" viewBox="0 0 24 24" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
               <path d="M12 5v14M5 12h14" />
             </svg>
@@ -289,7 +302,7 @@ function SliderView({ color, solid, onSet }: { color: Rgba; solid: string; onSet
         </div>
       ))}
       <label className="flex items-center justify-between gap-3">
-        <span className="text-xs text-blue-600 dark:text-blue-400">Hex #</span>
+        <span className="text-xs text-(color:--cp-accent)">Hex #</span>
         <input
           type="text"
           aria-label="Hex color"
@@ -323,7 +336,7 @@ function Track({ label, value, max, background, onChange }: { label: string; val
         press(event)
       }}
       onPointerMove={press}
-      className="relative h-6 grow touch-none rounded-full ring-1 ring-black/10 dark:ring-white/15"
+      className="relative h-6 grow touch-none rounded-full ring-1 ring-(color:--cp-line)"
       style={{ background }}
     >
       <div
@@ -367,7 +380,7 @@ function NumberField({ label, value, max, suffix, onChange }: { label: string; v
         onKeyDown={(event) => event.key === 'Enter' && commit()}
         className={cn(field, 'w-14', suffix && 'pr-[1.3rem] text-right', focusRing)}
       />
-      {suffix && <span aria-hidden="true" className="pointer-events-none absolute top-1/2 right-2 -translate-y-1/2 text-xs text-neutral-500">{suffix}</span>}
+      {suffix && <span aria-hidden="true" className="pointer-events-none absolute top-1/2 right-2 -translate-y-1/2 text-xs text-(color:--cp-muted)">{suffix}</span>}
     </span>
   )
 }

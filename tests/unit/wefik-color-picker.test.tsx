@@ -275,3 +275,40 @@ test('extra props and a class reach the outer element', () => {
   render(<ColorPicker data-testid="picker" className="w-96" />)
   expect(screen.getByTestId('picker')).toHaveClass('w-96')
 })
+
+describe('panel colours', () => {
+  const root = () => screen.getByRole('group', { name: 'Colors' })
+  const variable = (name: string) => root().style.getPropertyValue(name)
+
+  test('follows the page theme unless told otherwise', () => {
+    render(<ColorPicker />)
+    expect(root()).toHaveAttribute('data-theme', 'auto')
+    expect(variable('--cp-bg')).toBe('')
+  })
+
+  test.each([
+    ['light', '#ffffff'],
+    ['dark', '#262626'],
+  ] as const)('theme %s fixes the panel colours whatever the page theme is', (theme, bg) => {
+    render(<ColorPicker theme={theme} />)
+    expect(root()).toHaveAttribute('data-theme', theme)
+    expect(variable('--cp-bg')).toBe(bg)
+  })
+
+  test('a surface colour paints the panel and picks readable text', () => {
+    const { rerender } = render(<ColorPicker surface="#112233" />)
+    expect(root()).toHaveAttribute('data-theme', 'dark')
+    expect(variable('--cp-bg')).toBe('#112233')
+    expect(variable('--cp-fg')).toBe('#f5f5f5')
+    rerender(<ColorPicker surface="#ffeecc" />)
+    expect(root()).toHaveAttribute('data-theme', 'light')
+    expect(variable('--cp-fg')).toBe('#171717')
+  })
+
+  test('a surface wins over a theme, and one that is not a colour is ignored', () => {
+    const { rerender } = render(<ColorPicker theme="light" surface="#112233" />)
+    expect(variable('--cp-bg')).toBe('#112233')
+    rerender(<ColorPicker theme="dark" surface="nope" />)
+    expect(variable('--cp-bg')).toBe('#262626')
+  })
+})

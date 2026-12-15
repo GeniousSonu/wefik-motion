@@ -339,3 +339,36 @@ test('Image Dissolve dissolves as the preview itself is scrolled, and its option
   await page.getByRole('checkbox', { name: 'Scroll to dissolve' }).click()
   await expect.poll(opacity).toBe(0.5)
 })
+
+test('the preview background sets the theme for the component, whatever the site theme is', async ({ page }) => {
+  const panel = (name: string) => page.getByTestId('stage').getByRole('group', { name, exact: true })
+  const background = async () => panel('Colors').evaluate((element) => getComputedStyle(element).backgroundColor)
+  for (const [site, forced, expected] of [
+    ['light', 'dark', 'rgb(38, 38, 38)'],
+    ['dark', 'light', 'rgb(255, 255, 255)'],
+  ] as const) {
+    await page.emulateMedia({ colorScheme: site })
+    await page.goto('/components/color-picker')
+    await expect(page.locator('html')).toHaveClass(site === 'dark' ? /dark/ : /^((?!dark).)*$/)
+    // The first click can land before the page has started up.
+    await expect(async () => {
+      await page.getByRole('group', { name: 'Preview background' }).getByRole('button', { name: forced }).click()
+      expect(await background()).toBe(expected)
+    }).toPass()
+    // The rest of the site keeps its own theme.
+    await expect(page.locator('html')).toHaveClass(site === 'dark' ? /dark/ : /^((?!dark).)*$/)
+  }
+})
+
+test('the colour picker panel can be painted any colour', async ({ page }) => {
+  await page.goto('/components/color-picker')
+  const panel = page.getByTestId('stage').getByRole('group', { name: 'Colors', exact: true })
+  await expect(async () => {
+    const row = page.getByRole('button', { name: /^Panel colour/ })
+    if ((await row.getAttribute('aria-expanded')) !== 'true') await row.click()
+    await page.getByRole('textbox', { name: /hex/i }).first().fill('#1e3a8a', { timeout: 1000 })
+  }).toPass()
+  await page.keyboard.press('Enter')
+  await expect(panel).toHaveCSS('background-color', 'rgb(30, 58, 138)')
+  await expect(panel).toHaveAttribute('data-theme', 'dark')
+})
