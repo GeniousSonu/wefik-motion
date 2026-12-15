@@ -1,9 +1,9 @@
-import Image from 'next/image'
 import Link from 'next/link'
 import { catalog } from '@/catalog/index'
 import { guides } from '@/catalog/navigation'
 import type { GithubRepo } from '@/lib/github'
 import { GithubLink } from './GithubLink'
+import { Logo } from './Logo'
 import { MobileMenu } from './MobileMenu'
 import { NavLinks } from './NavLinks'
 import { SearchDialog } from './SearchDialog'
@@ -18,7 +18,7 @@ export function Header({ github }: { github?: GithubRepo | null }) {
   return (
     <header className="sticky top-0 z-40 flex h-16 items-center gap-x-2 border-b border-border bg-bg/90 px-4 md:gap-x-8 backdrop-blur-md md:px-6">
       <Link href="/" className="flex items-center gap-2 font-display text-lg font-bold whitespace-nowrap md:text-xl uppercase tracking-wide">
-        <Image src="/wefik-mark.png" alt="" width={30} height={17} unoptimized />
+        <Logo className="size-7 text-accent" />
         Wefik Motion
       </Link>
       <nav aria-label="Main" className="flex grow items-center gap-2 text-sm md:gap-6">
