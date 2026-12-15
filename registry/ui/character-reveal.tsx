@@ -45,6 +45,14 @@ export function splitText(text: string, by: 'character' | 'word'): string[][] {
   return toWords(text).map(({ word }) => toUnits(word, by))
 }
 
+const from = {
+  up: 'translate-y-[0.5em] opacity-0',
+  down: '-translate-y-[0.5em] opacity-0',
+  left: 'translate-x-[0.5em] opacity-0',
+  right: '-translate-x-[0.5em] opacity-0',
+  none: 'opacity-0',
+}
+
 export type CharacterRevealProps = Omit<React.HTMLAttributes<HTMLElement>, 'children'> & {
   text: string
   /** Seconds between one unit and the next. */
@@ -52,10 +60,14 @@ export type CharacterRevealProps = Omit<React.HTMLAttributes<HTMLElement>, 'chil
   by?: 'character' | 'word'
   /** Stay revealed after the first time. */
   once?: boolean
+  /** How long each letter takes to arrive, in milliseconds. */
+  duration?: number
+  /** Where letters come from. */
+  direction?: keyof typeof from
   as?: ElementType
 }
 
-export function CharacterReveal({ text, stagger = 0.03, by = 'character', once = true, as, className, ...props }: CharacterRevealProps) {
+export function CharacterReveal({ text, stagger = 0.03, by = 'character', once = true, duration = 500, direction = 'up', as, className, ...props }: CharacterRevealProps) {
   const Tag = (as ?? 'span') as 'span'
   const element = useRef<HTMLSpanElement>(null)
   const motionSafe = useMotionSafe()
@@ -80,8 +92,9 @@ export function CharacterReveal({ text, stagger = 0.03, by = 'character', once =
                   key={unitIndex}
                   data-shown={shown}
                   // The transition exists only in the shown state, so hiding is instant.
-                  style={{ transitionDelay: shown ? `${Math.round((offsets[wordIndex] + unitIndex) * stagger * 1000) / 1000}s` : undefined }}
-                  className={cn('inline-block', shown ? 'transition-[opacity,translate] duration-500' : 'translate-y-[0.5em] opacity-0')}
+                  data-direction={direction}
+                  style={{ transitionDuration: `${duration}ms`, transitionDelay: shown ? `${Math.round((offsets[wordIndex] + unitIndex) * stagger * 1000) / 1000}s` : undefined }}
+                  className={cn('inline-block', shown ? 'transition-[opacity,translate]' : from[direction])}
                 >
                   {unit}
                 </span>

@@ -321,3 +321,17 @@ test('Replay runs a one-time animation again', async ({ page }) => {
   }).toPass()
   await expect(stage).toHaveText(settled, { timeout: 5000 })
 })
+
+test('Image Dissolve can be scrolled in the preview, and its options change what you see', async ({ page }) => {
+  await page.goto('/components/image-dissolve')
+  const stage = page.getByTestId('stage')
+  const box = stage.getByRole('region', { name: 'Scroll to dissolve' })
+  const amount = stage.getByTestId('dissolve-amount')
+  await expect(amount).toHaveText('0%')
+  await box.evaluate((element) => element.scrollTo({ top: element.scrollHeight }))
+  await expect(amount).toHaveText('100%')
+  // Turning scrolling off hands the picture to the Progress slider.
+  await page.getByRole('checkbox', { name: 'Scroll to dissolve' }).click()
+  await expect(stage.getByRole('region')).toHaveCount(0)
+  await expect(amount).toHaveText('50%')
+})

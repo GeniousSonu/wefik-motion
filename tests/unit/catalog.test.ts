@@ -53,7 +53,7 @@ describe.each(all)('$name', (item) => {
 describe.each(catalog)('$name docs', (item) => {
   test('controls refer to documented props and related items exist', () => {
     const props = item.props.map((prop) => prop.name)
-    for (const control of item.controls) expect(props).toContain(control.prop)
+    for (const control of item.controls.filter((c) => !c.demoOnly)) expect(props).toContain(control.prop)
     for (const related of item.related) expect(catalog.map((c) => c.name)).toContain(related)
   })
 })

@@ -19,6 +19,7 @@ export const imageDissolve: ComponentMeta = {
   controls: [
     { type: 'range', prop: 'progress', label: 'Progress', min: 0, max: 1, step: 0.01, default: 0.5 },
     { type: 'range', prop: 'grain', label: 'Grain', min: 4, max: 120, step: 2, default: 40 },
+    { type: 'boolean', prop: 'scrub', label: 'Scroll to dissolve', default: true, demoOnly: true },
   ],
   snippet: { attributes: 'from="/one.jpg" to="/two.jpg" alt="Second view"' },
   usage: `import { ImageDissolve } from '@/components/ui/image-dissolve'

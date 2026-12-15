@@ -25,6 +25,8 @@ void main() {
 }
 `
 
+const sizes = { sm: 'p-2 text-xs', md: 'p-3 text-sm', lg: 'p-4 text-base' }
+
 export type LiquidMetalButtonProps = React.ComponentProps<'button'> & {
   /** Flow speed; 0 holds a still frame. */
   speed?: number
@@ -32,12 +34,14 @@ export type LiquidMetalButtonProps = React.ComponentProps<'button'> & {
   tint?: string
   /** How much the surface warps, 0 to 1. */
   distortion?: number
+  size?: keyof typeof sizes
 }
 
 export function LiquidMetalButton({
   speed = 1,
   tint = '#c9d1d9',
   distortion = 0.5,
+  size = 'md',
   className,
   style,
   children,
@@ -57,10 +61,12 @@ export function LiquidMetalButton({
     <button
       {...props}
       type={type}
+      data-size={size}
       // The gradient shows wherever WebGL cannot run.
       style={{ backgroundImage: `linear-gradient(120deg, #3a3f45, ${tint} 45%, #6b7280 60%, ${tint})`, ...style }}
       className={cn(
-        'relative inline-flex items-center justify-center overflow-hidden rounded-full p-3 text-sm font-medium text-white',
+        'relative inline-flex items-center justify-center overflow-hidden rounded-full font-medium text-white',
+        sizes[size],
         'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#65a30d]',
         'disabled:cursor-not-allowed disabled:opacity-50',
         className,

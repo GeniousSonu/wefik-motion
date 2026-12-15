@@ -19,15 +19,21 @@ export type ImageTrailProps = React.ComponentProps<'div'> & {
   lifetime?: number
   /** Most pictures on screen at once. */
   max?: number
+  /** Width of each picture in pixels. */
+  size?: number
+  /** Largest random tilt in degrees; 0 keeps them upright. */
+  rotation?: number
 }
 
 const still = ['left-[12%] top-[18%] -rotate-6', 'left-[40%] top-[34%] rotate-3', 'left-[64%] top-[14%] -rotate-2']
-const picture = 'pointer-events-none absolute w-32 rounded-lg shadow-xl'
+const picture = 'pointer-events-none absolute rounded-lg shadow-xl'
+/** A steady pseudo-random tilt for each picture, between -max and max. */
+const tilt = (id: number, max: number) => (((id * 37) % 21) / 10 - 1) * max
 const hide = (event: React.SyntheticEvent<HTMLImageElement>) => {
   event.currentTarget.style.display = 'none'
 }
 
-export function ImageTrail({ images, spacing = 80, lifetime = 800, max = 8, className, children, onPointerMove, ...props }: ImageTrailProps) {
+export function ImageTrail({ images, spacing = 80, lifetime = 800, max = 8, size = 128, rotation = 0, className, children, onPointerMove, ...props }: ImageTrailProps) {
   const finePointer = useFinePointer()
   const motionSafe = useMotionSafe()
   const trails = finePointer && motionSafe
@@ -63,9 +69,9 @@ export function ImageTrail({ images, spacing = 80, lifetime = 800, max = 8, clas
     >
       {trails
         ? trail.map((entry) => (
-            <img key={entry.id} src={entry.src} alt="" onError={hide} className={cn(picture, '-translate-x-1/2 -translate-y-1/2')} style={{ left: entry.x, top: entry.y }} />
+            <img key={entry.id} src={entry.src} alt="" onError={hide} className={cn(picture, '-translate-x-1/2 -translate-y-1/2')} style={{ left: entry.x, top: entry.y, width: size, rotate: `${tilt(entry.id, rotation)}deg` }} />
           ))
-        : images.slice(0, still.length).map((src, index) => <img key={index} src={src} alt="" onError={hide} className={cn(picture, '-z-10', still[index])} />)}
+        : images.slice(0, still.length).map((src, index) => <img key={index} src={src} alt="" onError={hide} className={cn(picture, '-z-10', still[index])} style={{ width: size }} />)}
       {children}
     </div>
   )

@@ -12,6 +12,7 @@ export function toJsx(componentName: string, controls: Control[], values: Record
   let children = snippet.children ?? ''
 
   for (const control of controls) {
+    if (control.demoOnly) continue
     const value = values[control.prop]
     const componentDefault = props.find((prop) => prop.name === control.prop)?.default?.replace(/^'|'$/g, '')
     if (String(value) === componentDefault) continue

@@ -26,9 +26,11 @@ export type GlassDockProps = Omit<React.ComponentProps<'nav'>, 'children'> & {
   distance?: number
   /** Accessible name of the dock. */
   label?: string
+  /** Width and height of each icon in pixels. */
+  size?: number
 }
 
-export function GlassDock({ items, magnification = 1.5, distance = 120, label = 'Dock', className, ...props }: GlassDockProps) {
+export function GlassDock({ items, magnification = 1.5, distance = 120, label = 'Dock', size = 40, className, ...props }: GlassDockProps) {
   const finePointer = useFinePointer()
   const motionSafe = useMotionSafe()
   const magnifies = finePointer && motionSafe
@@ -67,7 +69,8 @@ export function GlassDock({ items, magnification = 1.5, distance = 120, label = 
                 onClick={item.onSelect}
                 onFocus={(event: React.FocusEvent<HTMLElement>) => magnifies && resize(event.currentTarget, magnification)}
                 onBlur={(event: React.FocusEvent<HTMLElement>) => resize(event.currentTarget, 1)}
-                className="group grid size-10 origin-bottom place-items-center rounded-xl bg-neutral-900/80 text-lg text-white transition-transform duration-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#65a30d]"
+                style={{ width: size, height: size }}
+                className="group grid origin-bottom place-items-center rounded-xl bg-neutral-900/80 text-lg text-white transition-transform duration-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#65a30d]"
               >
                 <span aria-hidden="true">{item.icon}</span>
                 <span

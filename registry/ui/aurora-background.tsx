@@ -13,9 +13,11 @@ export type AuroraBackgroundProps = React.ComponentProps<'div'> & {
   speed?: number
   /** 0 to 1. */
   intensity?: number
+  /** Softness of the glow in pixels. */
+  blur?: number
 }
 
-export function AuroraBackground({ colors = defaults, speed = 1, intensity = 0.6, className, children, ...props }: AuroraBackgroundProps) {
+export function AuroraBackground({ colors = defaults, speed = 1, intensity = 0.6, blur = 64, className, children, ...props }: AuroraBackgroundProps) {
   const moving = useMotionSafe() && speed > 0
   const palette = colors.length ? colors : defaults
 
@@ -23,9 +25,10 @@ export function AuroraBackground({ colors = defaults, speed = 1, intensity = 0.6
     <div {...props} className={cn('relative isolate overflow-hidden', className)}>
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute -inset-1/4 -z-10 blur-3xl"
+        className="pointer-events-none absolute -inset-1/4 -z-10"
         style={{
           opacity: intensity,
+          filter: `blur(${blur}px)`,
           backgroundImage: spots
             .slice(0, Math.max(palette.length, 3))
             .map((at, index) => `radial-gradient(40% 35% at ${at}, ${palette[index % palette.length]}, transparent 70%)`)

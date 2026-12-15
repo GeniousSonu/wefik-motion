@@ -14,11 +14,13 @@ export const cursorSpotlight: ComponentMeta = {
     { name: 'size', type: 'number', default: '400', description: 'Diameter of the light in pixels.' },
     { name: 'color', type: 'string', default: "'#a3e635'", description: 'Any CSS colour.' },
     { name: 'intensity', type: 'number', default: '0.25', description: '0 to 1.' },
+    { name: 'falloff', type: 'number', default: '70', description: 'Where the light has faded out, as a share of the size from 0 to 100.' },
   ],
   controls: [
     { type: 'range', prop: 'size', label: 'Size', min: 100, max: 900, step: 50, default: 400 },
     { type: 'range', prop: 'intensity', label: 'Intensity', min: 0.05, max: 1, step: 0.05, default: 0.25 },
     { type: 'color', prop: 'color', label: 'Colour', default: '#a3e635' },
+    { type: 'range', prop: 'falloff', label: 'Falloff', min: 10, max: 100, step: 5, default: 70 },
   ],
   snippet: { children: '<p>Move your mouse here</p>' },
   usage: `import { CursorSpotlight } from '@/components/ui/cursor-spotlight'

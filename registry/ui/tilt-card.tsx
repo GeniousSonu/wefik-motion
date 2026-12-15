@@ -21,9 +21,13 @@ export type TiltCardProps = React.ComponentProps<'div'> & {
   scale?: number
   /** A highlight that follows the pointer. */
   glare?: boolean
+  /** Distance of the viewer in pixels. Smaller is more dramatic. */
+  perspective?: number
+  /** Brightness of the glare, 0 to 1. */
+  glareIntensity?: number
 }
 
-export function TiltCard({ maxTilt = 10, scale = 1.02, glare = true, className, children, onPointerMove, onPointerLeave, ...props }: TiltCardProps) {
+export function TiltCard({ maxTilt = 10, scale = 1.02, glare = true, perspective = 900, glareIntensity = 0.18, className, children, onPointerMove, onPointerLeave, ...props }: TiltCardProps) {
   const finePointer = useFinePointer()
   const motionSafe = useMotionSafe()
   const tilts = finePointer && motionSafe
@@ -39,7 +43,7 @@ export function TiltCard({ maxTilt = 10, scale = 1.02, glare = true, className, 
           const px = event.clientX - box.left
           const py = event.clientY - box.top
           const { rotateX, rotateY } = tiltFor(px, py, box.width, box.height, maxTilt)
-          card.style.transform = `perspective(900px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(${scale})`
+          card.style.transform = `perspective(${perspective}px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(${scale})`
           card.style.setProperty('--glare-x', `${px}px`)
           card.style.setProperty('--glare-y', `${py}px`)
         }
@@ -55,7 +59,7 @@ export function TiltCard({ maxTilt = 10, scale = 1.02, glare = true, className, 
         <span
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 opacity-0 transition-opacity group-hover:opacity-100"
-          style={{ backgroundImage: 'radial-gradient(240px circle at var(--glare-x, 50%) var(--glare-y, 50%), rgb(255 255 255 / 0.18), transparent 70%)' }}
+          style={{ backgroundImage: `radial-gradient(240px circle at var(--glare-x, 50%) var(--glare-y, 50%), rgb(255 255 255 / ${glareIntensity}), transparent 70%)` }}
         />
       )}
     </div>

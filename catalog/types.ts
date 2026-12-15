@@ -9,11 +9,15 @@ export type Category =
   | 'scroll'
   | 'inputs'
 
-export type Control =
+export type Control = (
   | { type: 'range'; prop: string; label: string; min: number; max: number; step: number; default: number }
   | { type: 'color' | 'text'; prop: string; label: string; default: string }
   | { type: 'select'; prop: string; label: string; options: readonly string[]; default: string }
   | { type: 'boolean'; prop: string; label: string; default: boolean }
+) & {
+  /** Shapes the demo only, so it is not a prop and stays out of copied code. */
+  demoOnly?: boolean
+}
 
 export interface PropDoc {
   name: string

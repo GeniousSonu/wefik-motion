@@ -11,9 +11,11 @@ export type CursorSpotlightProps = React.ComponentProps<'div'> & {
   color?: string
   /** 0 to 1. */
   intensity?: number
+  /** Where the light has faded out, as a share of the size from 0 to 100. */
+  falloff?: number
 }
 
-export function CursorSpotlight({ size = 400, color = '#a3e635', intensity = 0.25, className, children, onPointerMove, ...props }: CursorSpotlightProps) {
+export function CursorSpotlight({ size = 400, color = '#a3e635', intensity = 0.25, falloff = 70, className, children, onPointerMove, ...props }: CursorSpotlightProps) {
   const finePointer = useFinePointer()
   const motionSafe = useMotionSafe()
   const follows = finePointer && motionSafe
@@ -37,7 +39,7 @@ export function CursorSpotlight({ size = 400, color = '#a3e635', intensity = 0.2
         className="pointer-events-none absolute inset-0 -z-10"
         style={{
           opacity: intensity,
-          backgroundImage: `radial-gradient(${size}px circle at var(--spot-x, 50%) var(--spot-y, 50%), ${color}, transparent 70%)`,
+          backgroundImage: `radial-gradient(${size}px circle at var(--spot-x, 50%) var(--spot-y, 50%), ${color}, transparent ${falloff}%)`,
         }}
       />
       {children}

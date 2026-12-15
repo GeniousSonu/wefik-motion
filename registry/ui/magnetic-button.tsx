@@ -21,16 +21,28 @@ export function magneticOffset(pointer: Point, rect: Box, strength: number, radi
 // Motion gives these four handler names its own meaning, so the native ones are not offered.
 type NativeButtonProps = Omit<React.ComponentProps<'button'>, 'onAnimationStart' | 'onDrag' | 'onDragStart' | 'onDragEnd'>
 
+const variants = {
+  solid: 'bg-[#a3e635] text-[#0a0a0a]',
+  outline: 'border-2 border-[#65a30d] bg-transparent text-[#3f6212] dark:border-[#a3e635] dark:text-[#a3e635]',
+  ghost: 'bg-[#a3e635]/15 text-[#3f6212] hover:bg-[#a3e635]/30 dark:text-[#a3e635]',
+}
+const sizes = { sm: 'px-4 py-2 text-xs', md: 'px-6 py-3 text-sm', lg: 'px-8 py-4 text-base' }
+
 export type MagneticButtonProps = NativeButtonProps & {
   /** Share of the pointer distance the button travels. */
   strength?: number
   /** Distance from the centre, in pixels, at which the pull starts. */
   radius?: number
+  /** How the button is filled. */
+  variant?: keyof typeof variants
+  size?: keyof typeof sizes
 }
 
 export function MagneticButton({
   strength = 0.35,
   radius = 120,
+  variant = 'solid',
+  size = 'md',
   className,
   disabled,
   type = 'button',
@@ -93,9 +105,13 @@ export function MagneticButton({
       type={type}
       disabled={disabled}
       data-magnetic={enabled ? 'on' : 'off'}
+      data-variant={variant}
+      data-size={size}
       style={{ ...style, x: springX, y: springY }}
       className={cn(
-        'inline-flex items-center justify-center gap-2 rounded-full bg-[#a3e635] px-6 py-3 text-sm font-medium text-[#0a0a0a]',
+        'inline-flex items-center justify-center gap-2 rounded-full font-medium',
+        variants[variant],
+        sizes[size],
         'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#65a30d]',
         'disabled:cursor-not-allowed disabled:opacity-50',
         className,
