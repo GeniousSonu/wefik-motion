@@ -306,3 +306,18 @@ test('code can be read as TypeScript or JavaScript, and the choice is kept', asy
   const terminal = page.locator('figure').filter({ hasText: 'Terminal' }).first()
   if (await terminal.count()) await expect(terminal.getByRole('group', { name: 'Language' })).toHaveCount(0)
 })
+
+test('Replay runs a one-time animation again', async ({ page }) => {
+  await page.goto('/components/text-scramble')
+  const stage = page.getByTestId('stage')
+  const words = 'Motion that unfolds'
+  // Settled, the stage holds the animated text and the copy that screen readers get.
+  const settled = words + words
+  await expect(stage).toHaveText(settled, { timeout: 5000 })
+  await expect(async () => {
+    await page.getByRole('button', { name: 'Replay animation' }).click()
+    // The words dissolve into random characters again, then settle.
+    await expect.poll(() => stage.innerText(), { timeout: 700, intervals: [30] }).not.toBe(settled)
+  }).toPass()
+  await expect(stage).toHaveText(settled, { timeout: 5000 })
+})

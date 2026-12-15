@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react'
+import { useEffect } from 'react'
 import userEvent from '@testing-library/user-event'
 import { demos } from '@/catalog/demos'
 import type { Control, PropDoc } from '@/catalog/types'
@@ -82,4 +83,42 @@ test('a crashing preview shows a message and recovers', () => {
 test('required props without a control still appear in the snippet', () => {
   expect(toJsx('X', [], {}, [], { attributes: 'items={items}' })).toBe('<X items={items} />')
   expect(toJsx('X', [], {}, [], { children: '<h3>Title</h3>' })).toBe('<X><h3>Title</h3></X>')
+})
+
+let mounts = 0
+demos.counter = function Counter(props) {
+  useEffect(() => {
+    mounts++
+  }, [])
+  return <output data-testid="counter">{String(props.children)}</output>
+}
+
+test('Replay starts the preview over, keeping the settings', async () => {
+  mounts = 0
+  render(<Playground name="counter" componentName="Counter" controls={controls} props={props} />)
+  expect(mounts).toBe(1)
+  await userEvent.clear(screen.getByRole('textbox', { name: 'Label' }))
+  await userEvent.type(screen.getByRole('textbox', { name: 'Label' }), 'Go')
+  const before = screen.getByTestId('counter')
+  await userEvent.click(screen.getByRole('button', { name: 'Replay animation' }))
+  expect(mounts).toBe(2)
+  expect(screen.getByTestId('counter')).not.toBe(before)
+  expect(screen.getByTestId('counter')).toHaveTextContent('Go')
+})
+
+test('Replay reloads a phone or tablet frame too', async () => {
+  render(<Playground name="counter" componentName="Counter" controls={controls} props={props} />)
+  await userEvent.click(screen.getByRole('button', { name: 'Phone' }))
+  const before = screen.getByTitle('Phone preview')
+  await userEvent.click(screen.getByRole('button', { name: 'Replay animation' }))
+  expect(screen.getByTitle('Phone preview')).not.toBe(before)
+})
+
+test('Replay also recovers a preview that crashed', async () => {
+  render(<Playground name="boom" componentName="Boom" controls={controls} props={props} />)
+  slide('0.8')
+  expect(await screen.findByText(/could not draw|went wrong|crashed|error/i)).toBeInTheDocument()
+  slide('0.2')
+  await userEvent.click(screen.getByRole('button', { name: 'Replay animation' }))
+  expect(await screen.findByText('fine')).toBeInTheDocument()
 })

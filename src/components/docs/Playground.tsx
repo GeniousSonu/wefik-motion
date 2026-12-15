@@ -61,6 +61,11 @@ export function Playground({
       setRevision((current) => current + 1)
     }
   }
+  // Playing again is a fresh mount, so an animation that runs once on load or on view runs once more.
+  const replay = () => {
+    setCrashed(false)
+    setRevision((current) => current + 1)
+  }
   const newTab = `/preview/${name}#${encodeURIComponent(JSON.stringify({ values, background }))}`
 
   return (
@@ -88,6 +93,11 @@ export function Playground({
                   </Tooltip>
                 ))}
                 <span aria-hidden="true" className="mx-0.5 w-px bg-border" />
+                <Tooltip label="Replay animation">
+                  <button type="button" aria-label="Replay animation" onClick={replay} className={tool}>
+                    <Icon name="replay" />
+                  </button>
+                </Tooltip>
                 <Tooltip label="Open in a new tab" side="top-end">
                   <a href={newTab} target="_blank" rel="noreferrer" aria-label="Open preview in a new tab" className={tool}>
                     <Icon name="open" />
@@ -115,7 +125,7 @@ export function Playground({
                   <Demo {...values} />
                 </PreviewBoundary>
               ) : (
-                <DeviceFrame name={name} device={device} values={values} background={background} />
+                <DeviceFrame key={revision} name={name} device={device} values={values} background={background} />
               )}
             </div>
           </div>
