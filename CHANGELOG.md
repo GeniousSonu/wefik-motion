@@ -3,7 +3,7 @@
 ## Unreleased
 
 - Code blocks can be read as TypeScript or JavaScript. The choice is remembered and applies to every block.
-- A new Wefik Motion logo (a ball and its trail) in the header, the favicon and the home page art.
+- A new Wefik Motion logo (three stacked diamonds) in the header, the favicon and the home page art.
 - A Replay button above the preview runs one-time animations again (text scramble, character reveal and the like).
 - The settings panel has its own dropdown list in place of the browser menu.
 

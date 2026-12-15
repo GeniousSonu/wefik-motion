@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { CopyButton } from '@/components/docs/CopyButton'
 import { catalog } from '@/catalog/index'
-import { HeroTrail } from './HeroTrail'
+import { HeroLayers } from './HeroLayers'
 import { resolveBaseUrl } from '../../../scripts/to-registry'
 
 export function Hero() {
@@ -9,9 +9,9 @@ export function Hero() {
 
   return (
     <section aria-label="Introduction" className="relative isolate overflow-hidden px-4 pt-20 pb-16 text-center md:pt-28 md:pb-24">
-      {/* The ball-and-trail mark and a soft light, faded out towards every edge so no box shows. */}
+      {/* The stacked-diamonds mark and a soft light, faded out towards every edge so no box shows. */}
       <div aria-hidden="true" className="hero-fade pointer-events-none absolute inset-0 -z-10">
-        <HeroTrail className="absolute top-10 left-1/2 w-[min(130vw,64rem)] max-w-none -translate-x-1/2 opacity-[0.14]" />
+        <HeroLayers className="absolute top-6 left-1/2 w-[min(130vw,64rem)] max-w-none -translate-x-1/2 opacity-[0.16]" />
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_30%,var(--glow),transparent_60%)]" />
       </div>
       <h1 className="font-display text-7xl leading-[0.9] font-extrabold uppercase md:text-[9.5rem]">

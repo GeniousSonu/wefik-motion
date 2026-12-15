@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { ComponentCard } from '@/components/docs/ComponentCard'
-import { HeroTrail } from '@/components/home/HeroTrail'
+import { HeroLayers } from '@/components/home/HeroLayers'
 import { parseChangelog } from '@/lib/changelog'
 import { mockMedia } from '../helpers/match-media'
 import { mockObserver } from '../helpers/observer'
@@ -20,14 +20,14 @@ const hero = () => document.querySelector('svg') as SVGElement
 
 test('the hero art is decorative, spreads with the mouse and holds still with reduced motion', () => {
   mockMedia({ '(prefers-reduced-motion: reduce)': false, '(hover: hover) and (pointer: fine)': true })
-  const first = render(<HeroTrail />)
+  const first = render(<HeroLayers />)
   expect(hero()).toHaveAttribute('aria-hidden', 'true')
   fireEvent.pointerMove(window, { clientX: 500, clientY: 200 })
   expect(hero().style.getPropertyValue('--spread')).not.toBe('')
   first.unmount()
 
   mockMedia({ '(prefers-reduced-motion: reduce)': true })
-  render(<HeroTrail />)
+  render(<HeroLayers />)
   fireEvent.pointerMove(window, { clientX: 500, clientY: 200 })
   expect(hero().style.getPropertyValue('--spread')).toBe('')
 })
