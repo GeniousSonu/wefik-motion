@@ -82,3 +82,8 @@ test.each(catalog.map((item) => [item.name, item.usage] as const))('%s: the usag
   expect(emit(toJs(usage)).diagnostics).toEqual([])
   expect(emit(toJs(usage)).outputText).toBe(emit(usage).outputText)
 })
+
+test('an import that ends in several type-only names keeps just the value names', () => {
+  expect(toJs(`import { useRef, type KeyboardEvent, type ReactNode, type RefObject } from 'react'\n`)).toBe(`import { useRef } from 'react'\n`)
+  expect(toJs(`import { type A, useRef, type B, type C, useState } from 'react'\n`)).toBe(`import { useRef, useState } from 'react'\n`)
+})

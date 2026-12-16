@@ -69,11 +69,16 @@ export function toJs(source: string): string {
           cut(clause.name!.end, named.end)
           return
         }
-        named.elements.forEach((element, index) => {
+        const all = named.elements
+        const lastKept = all.reduce((found, element, index) => (element.isTypeOnly ? found : index), -1)
+        all.forEach((element, index) => {
           if (!element.isTypeOnly) return
-          const next = named.elements[index + 1]
-          if (next) cut(element.getStart(file), next.getStart(file))
-          else cut(named.elements[index - 1].end, element.end)
+          // A run of type names at the end goes in one cut, from the last value name's end.
+          if (index > lastKept) {
+            if (index === lastKept + 1) cut(all[lastKept].end, all[all.length - 1].end)
+            return
+          }
+          cut(element.getStart(file), all[index + 1].getStart(file))
         })
       }
       return

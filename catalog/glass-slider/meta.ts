@@ -35,5 +35,5 @@ export function Example() {
   const [volume, setVolume] = useState(60)
   return <GlassSlider aria-label="Volume" value={volume} onChange={(event) => setVolume(Number(event.target.value))} />
 }`,
-  related: ['glass-button', 'glass-card'],
+  related: ['glass-switch', 'glass-button'],
 }
