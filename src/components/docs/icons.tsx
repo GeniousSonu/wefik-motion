@@ -10,6 +10,7 @@ const paths = {
   backgrounds: 'M4 18c4-8 6-8 8-3s4 4 8-6',
   scroll: 'M8 4h8v16H8zM12 8v4',
   inputs: 'M4 8h9m4 0h3M4 16h3m4 0h9M15 5v6M9 13v6',
+  'liquid-glass': 'M12 3c3 4 6 7 6 11a6 6 0 01-12 0c0-4 3-7 6-11zM9.5 14.5a2.5 2.5 0 002.5 2.5',
   copy: 'M9 9h11v11H9zM5 15H4V4h11v1',
   check: 'M5 13l4 4L19 7',
   command: 'M9 9V6a3 3 0 10-3 3h3zm0 0h6m-6 0v6m6-6V6a3 3 0 113 3h-3zm0 0v6m0 0h3a3 3 0 11-3 3v-3zm0 0H9m0 0H6a3 3 0 103 3v-3z',

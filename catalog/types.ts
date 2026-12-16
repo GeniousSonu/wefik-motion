@@ -8,6 +8,7 @@ export type Category =
   | 'backgrounds'
   | 'scroll'
   | 'inputs'
+  | 'liquid-glass'
 
 export type Control = (
   | { type: 'range'; prop: string; label: string; min: number; max: number; step: number; default: number }

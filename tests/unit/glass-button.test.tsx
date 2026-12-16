@@ -5,7 +5,7 @@ import { useRefraction } from '@/hooks/wefik/use-refraction'
 import { hydrationErrors } from '../helpers/hydrate'
 import { mockMedia } from '../helpers/match-media'
 
-vi.mock('@/hooks/wefik/use-refraction', () => ({ useRefraction: vi.fn(() => ({ url: 'data:x', scale: 4 })) }))
+vi.mock('@/hooks/wefik/use-refraction', () => ({ useRefraction: vi.fn(() => ({ url: 'data:x', scale: 4, width: 20, height: 20 })) }))
 
 const REDUCE = '(prefers-reduced-motion: reduce)'
 const button = () => screen.getByRole('button', { name: 'Save' })

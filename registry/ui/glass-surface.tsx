@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils'
 
 // Colours live in CSS variables so the layers below read the same in every theme.
 const light = '[--glass-tint:rgba(255,255,255,0.18)] [--glass-line:rgba(255,255,255,0.65)] [--glass-shine:rgba(255,255,255,0.9)] [--glass-solid:#f4f4f5] [--glass-fg:#171717] [--glass-shadow:rgba(15,23,42,0.2)]'
-const themes = {
+export const glassThemes = {
   light,
   dark: '[--glass-tint:rgba(23,23,23,0.28)] [--glass-line:rgba(255,255,255,0.28)] [--glass-shine:rgba(255,255,255,0.4)] [--glass-solid:#262626] [--glass-fg:#fafafa] [--glass-shadow:rgba(0,0,0,0.45)]',
   auto: `${light} dark:[--glass-tint:rgba(23,23,23,0.28)] dark:[--glass-line:rgba(255,255,255,0.28)] dark:[--glass-shine:rgba(255,255,255,0.4)] dark:[--glass-solid:#262626] dark:[--glass-fg:#fafafa] dark:[--glass-shadow:rgba(0,0,0,0.45)]`,
@@ -41,14 +41,14 @@ export function GlassSurface({ as: Root = 'div', refract = false, radius = 16, t
       ref={ref as React.RefObject<never>}
       data-glass={solid ? 'solid' : lens ? 'refract' : 'lite'}
       data-theme={theme}
-      className={cn('relative isolate text-(color:--glass-fg)', themes[theme], className)}
+      className={cn('relative isolate text-(color:--glass-fg)', glassThemes[theme], className)}
       style={{ borderRadius: radius, boxShadow: `0 ${lens ? 4 : 10}px ${lens ? 14 : 30}px var(--glass-shadow)`, ...style }}
     >
       {lens && (
         <svg aria-hidden="true" width="0" height="0" className="pointer-events-none absolute">
           <defs>
             <filter id={id} x="0%" y="0%" width="100%" height="100%" colorInterpolationFilters="sRGB">
-              <feImage href={lens.url} x="0%" y="0%" width="100%" height="100%" preserveAspectRatio="none" result="surface" />
+              <feImage href={lens.url} x="0" y="0" width={lens.width} height={lens.height} preserveAspectRatio="none" result="surface" />
               <feDisplacementMap in="SourceGraphic" in2="surface" scale={lens.scale} xChannelSelector="R" yChannelSelector="G" />
             </filter>
           </defs>

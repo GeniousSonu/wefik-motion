@@ -4,7 +4,7 @@ export const glassCard: ComponentMeta = {
   name: 'glass-card',
   title: 'Glass Card',
   description: 'A frosted glass panel with a bright curved rim, for grouping controls in app UI.',
-  category: 'cards',
+  category: 'liquid-glass',
   addedIn: '0.2.0',
   dependencies: [],
   registryDependencies: ['utils', 'glass-surface'],

@@ -3,7 +3,7 @@ import { GlassCard } from '@/components/ui/glass-card'
 import { useRefraction } from '@/hooks/wefik/use-refraction'
 import { mockMedia } from '../helpers/match-media'
 
-vi.mock('@/hooks/wefik/use-refraction', () => ({ useRefraction: vi.fn(() => ({ url: 'data:x', scale: 4 })) }))
+vi.mock('@/hooks/wefik/use-refraction', () => ({ useRefraction: vi.fn(() => ({ url: 'data:x', scale: 4, width: 20, height: 20 })) }))
 
 beforeEach(() => mockMedia({}))
 

@@ -1,9 +1,8 @@
 import { act, render } from '@testing-library/react'
 import { GlassButton } from '@/components/ui/glass-button'
 import { GlassCard } from '@/components/ui/glass-card'
-import { GlassSegmented } from '@/components/ui/glass-segmented'
+import { GlassSearch } from '@/components/ui/glass-search'
 import { GlassSlider } from '@/components/ui/glass-slider'
-import { GlassSwitch } from '@/components/ui/glass-switch'
 import { REFRACTOR_LIMIT } from '@/lib/wefik/glass'
 import { mockMedia } from '../helpers/match-media'
 
@@ -29,19 +28,15 @@ class IntersectionStub extends ObserverStub {
   }
 }
 
-const options = [
-  { value: 'a', label: 'A' },
-  { value: 'b', label: 'B' },
-]
-
 function Screen() {
   return (
     <>
       {Array.from({ length: 6 }, (_, index) => (
         <GlassCard key={`c${index}`} header="Card">
           <GlassSlider aria-label={`Slider ${index}`} />
-          <GlassSwitch aria-label={`Switch ${index}`} />
-          <GlassSegmented label={`Segmented ${index}`} options={options} />
+          <GlassSlider aria-label={`Second slider ${index}`} />
+          <GlassSlider aria-label={`Third slider ${index}`} />
+          <GlassSearch label={`Search ${index}`} />
           <GlassButton>Button</GlassButton>
         </GlassCard>
       ))}

@@ -10,4 +10,5 @@ export const categoryLabels: Record<Category, string> = {
   backgrounds: 'Backgrounds',
   scroll: 'Scroll',
   inputs: 'Inputs',
+  'liquid-glass': 'Liquid Glass',
 }

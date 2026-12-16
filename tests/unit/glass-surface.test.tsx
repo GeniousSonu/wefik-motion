@@ -7,7 +7,7 @@ import { mockMedia } from '../helpers/match-media'
 vi.mock('@/hooks/wefik/use-refraction', () => ({ useRefraction: vi.fn(() => null) }))
 
 const refraction = vi.mocked(useRefraction)
-const map = { url: 'data:x', scale: 10 }
+const map = { url: 'data:x', scale: 10, width: 44, height: 28 }
 const root = () => screen.getByTestId('surface')
 const backdrop = () => root().querySelector<HTMLElement>('[data-layer=backdrop]')!
 
@@ -29,6 +29,9 @@ test('refracts when asked and the hook returns a map', () => {
   render(<GlassSurface data-testid="surface" refract />)
   expect(root()).toHaveAttribute('data-glass', 'refract')
   expect(root().querySelector('feImage')).toHaveAttribute('href', 'data:x')
+  // Pixels, not percentages: a percentage is measured against the zero-size svg and smears the lens.
+  expect(root().querySelector('feImage')).toHaveAttribute('width', '44')
+  expect(root().querySelector('feImage')).toHaveAttribute('height', '28')
   expect(root().querySelector('feDisplacementMap')).toHaveAttribute('scale', '10')
   const id = root().querySelector('filter')!.id
   expect(backdrop().style.backdropFilter).toContain(`url("#${id}")`)

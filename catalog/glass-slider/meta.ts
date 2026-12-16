@@ -4,7 +4,7 @@ export const glassSlider: ComponentMeta = {
   name: 'glass-slider',
   title: 'Glass Slider',
   description: 'A range input whose thumb is a lens of liquid glass that swells under your finger.',
-  category: 'inputs',
+  category: 'liquid-glass',
   addedIn: '0.2.0',
   dependencies: [],
   registryDependencies: ['utils', 'glass-surface', 'use-motion-safe'],
@@ -35,5 +35,5 @@ export function Example() {
   const [volume, setVolume] = useState(60)
   return <GlassSlider aria-label="Volume" value={volume} onChange={(event) => setVolume(Number(event.target.value))} />
 }`,
-  related: ['glass-switch', 'glass-card'],
+  related: ['glass-button', 'glass-card'],
 }

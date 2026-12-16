@@ -4,7 +4,7 @@ export const glassButton: ComponentMeta = {
   name: 'glass-button',
   title: 'Glass Button',
   description: 'A frosted glass button with a bright rim that presses in and brightens.',
-  category: 'buttons',
+  category: 'liquid-glass',
   addedIn: '0.2.0',
   dependencies: [],
   registryDependencies: ['utils', 'glass-surface', 'use-motion-safe'],

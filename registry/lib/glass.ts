@@ -62,10 +62,18 @@ export function glassField({ width, height, radius, bevel = 0.16, refraction = 1
   return { width: w, height: h, pixels, scale: 2 * extent }
 }
 
-const maps = new Map<string, { url: string; scale: number } | null>()
+/** A displacement map and the size, in CSS pixels, it covers. */
+export interface GlassMap {
+  url: string
+  scale: number
+  width: number
+  height: number
+}
+
+const maps = new Map<string, GlassMap | null>()
 
 /** A PNG data URL of the displacement map, built once per distinct shape. Null when the part is too big, or canvas is missing. */
-export function glassMap(shape: GlassShape): { url: string; scale: number } | null {
+export function glassMap(shape: GlassShape): GlassMap | null {
   const { width, height } = shape
   if (!(width > 0 && height > 0) || !Number.isFinite(width + height)) return null
   if (Math.max(width, height) > MAX_REFRACT_SIZE) return null
@@ -79,12 +87,12 @@ export function glassMap(shape: GlassShape): { url: string; scale: number } | nu
   canvas.width = field.width
   canvas.height = field.height
   const context = canvas.getContext('2d')
-  let result: { url: string; scale: number } | null = null
+  let result: GlassMap | null = null
   if (context) {
     const image = context.createImageData(field.width, field.height)
     image.data.set(field.pixels)
     context.putImageData(image, 0, 0)
-    result = { url: canvas.toDataURL(), scale: field.scale }
+    result = { url: canvas.toDataURL(), scale: field.scale, width: Math.round(width), height: Math.round(height) }
   }
   if (maps.size >= MAP_CACHE_LIMIT) maps.delete(maps.keys().next().value!)
   maps.set(key, result)

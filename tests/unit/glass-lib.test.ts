@@ -44,6 +44,7 @@ describe('glassMap', () => {
   test('caches by shape', () => {
     const toDataURL = fakeCanvas()
     const a = glassMap(shape)
+    expect(a).toMatchObject({ width: 100, height: 40 })
     expect(glassMap({ ...shape })).toBe(a)
     expect(toDataURL).toHaveBeenCalledTimes(1)
     expect(glassMap({ ...shape, radius: 10 })).not.toBe(a)
