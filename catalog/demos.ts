@@ -26,4 +26,5 @@ export const demos: Record<string, Demo> = {
   'glass-card': load(() => import('./glass-card/demo')),
   'glass-slider': load(() => import('./glass-slider/demo')),
   'glass-switch': load(() => import('./glass-switch/demo')),
+  'glass-segmented': load(() => import('./glass-segmented/demo')),
 }
