@@ -105,4 +105,12 @@ export const sharedItems: SharedItem[] = [
     registryDependencies: ['glass', 'use-on-screen', 'use-media-query'],
     files: [{ path: 'registry/hooks/use-refraction.ts', type: 'registry:hook', target: '@hooks/wefik/use-refraction.ts' }],
   },
+  {
+    name: 'glass-surface',
+    title: 'Glass surface',
+    description: 'The glass layers the Glass components are built on.',
+    dependencies: [],
+    registryDependencies: ['utils', 'use-refraction', 'use-media-query'],
+    files: [{ path: 'registry/ui/glass-surface.tsx', type: 'registry:ui' }],
+  },
 ]
