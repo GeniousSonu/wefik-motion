@@ -1,4 +1,4 @@
-import { acquireRefractor, glassField, glassMap, MAX_MAP_SIZE, REFRACTOR_LIMIT, supportsRefraction } from '@/lib/wefik/glass'
+import { acquireRefractor, glassField, glassMap, MAP_CACHE_LIMIT, MAX_MAP_SIZE, REFRACTOR_LIMIT, supportsRefraction } from '@/lib/wefik/glass'
 
 const shape = { width: 100, height: 40, radius: 20 }
 
@@ -87,4 +87,13 @@ describe('acquireRefractor', () => {
     again!()
     releases.slice(2).forEach((release) => release!())
   })
+})
+
+test('the map cache is bounded, so many sizes cannot grow memory without limit', () => {
+  const toDataURL = fakeCanvas()
+  glassMap({ width: 31, height: 31, radius: 8 })
+  for (let size = 32; size < 32 + MAP_CACHE_LIMIT; size++) glassMap({ width: size, height: 31, radius: 8 })
+  const before = toDataURL.mock.calls.length
+  glassMap({ width: 31, height: 31, radius: 8 })
+  expect(toDataURL.mock.calls.length).toBe(before + 1)
 })

@@ -15,6 +15,8 @@ export interface GlassShape {
 export const MAX_MAP_SIZE = 160
 /** Parts longer than this do not refract; they stay lite glass. */
 export const MAX_REFRACT_SIZE = 200
+/** How many distinct shapes keep a cached map. The oldest is dropped first. */
+export const MAP_CACHE_LIMIT = 64
 /** How many parts may refract at once. */
 export const REFRACTOR_LIMIT = 12
 
@@ -84,6 +86,7 @@ export function glassMap(shape: GlassShape): { url: string; scale: number } | nu
     context.putImageData(image, 0, 0)
     result = { url: canvas.toDataURL(), scale: field.scale }
   }
+  if (maps.size >= MAP_CACHE_LIMIT) maps.delete(maps.keys().next().value!)
   maps.set(key, result)
   return result
 }
