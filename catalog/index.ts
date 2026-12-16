@@ -1,3 +1,4 @@
+import { glassSwitch } from './glass-switch/meta'
 import { glassSlider } from './glass-slider/meta'
 import { glassCard } from './glass-card/meta'
 import { colorPicker } from './color-picker/meta'
@@ -15,7 +16,7 @@ import { liquidMetalButton } from './liquid-metal-button/meta'
 import { magneticButton } from './magnetic-button/meta'
 import type { ComponentMeta, SharedItem } from './types'
 
-export const catalog: ComponentMeta[] = [magneticButton, liquidMetalButton, pushButton, textScramble, characterReveal, animatedCounter, cursorSpotlight, tiltCard, glassDock, auroraBackground, imageTrail, imageDissolve, colorPicker, glassCard, glassSlider]
+export const catalog: ComponentMeta[] = [magneticButton, liquidMetalButton, pushButton, textScramble, characterReveal, animatedCounter, cursorSpotlight, tiltCard, glassDock, auroraBackground, imageTrail, imageDissolve, colorPicker, glassCard, glassSlider, glassSwitch]
 
 /** Hooks and utilities that components install alongside themselves. */
 export const sharedItems: SharedItem[] = [

@@ -25,4 +25,5 @@ export const demos: Record<string, Demo> = {
   'color-picker': load(() => import('./color-picker/demo')),
   'glass-card': load(() => import('./glass-card/demo')),
   'glass-slider': load(() => import('./glass-slider/demo')),
+  'glass-switch': load(() => import('./glass-switch/demo')),
 }
