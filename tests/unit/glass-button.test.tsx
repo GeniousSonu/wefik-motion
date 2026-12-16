@@ -73,3 +73,10 @@ test('idle: no animation frames and no window listeners; reduced motion turns it
 test('hydrates without a mismatch', async () => {
   expect(await hydrationErrors(<GlassButton>Save</GlassButton>)).toEqual([])
 })
+
+test('pressing glows through an overlay, not a filter, so the glass behind keeps showing', () => {
+  render(<GlassButton>Save</GlassButton>)
+  fireEvent.pointerDown(button())
+  expect(button().className).not.toMatch(/brightness|blur/)
+  expect(button().querySelector('[data-slot=press-glow]')).not.toBeNull()
+})
