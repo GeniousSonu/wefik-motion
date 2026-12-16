@@ -16,6 +16,8 @@ const themes = {
 export type GlassSurfaceProps = Omit<React.ComponentProps<'div'>, 'ref'> & {
   /** Ask for refraction. It happens only where the browser, size and page budget allow, so plan for plain glass too. */
   refract?: boolean
+  /** The element to render. A span can sit inside a button. */
+  as?: 'div' | 'span'
   /** Corner radius in pixels. A large value makes a pill. */
   radius?: number
   /** The glass colours: follow the page's theme, or stay light or dark. */
@@ -25,7 +27,7 @@ export type GlassSurfaceProps = Omit<React.ComponentProps<'div'>, 'ref'> & {
 const layer = 'pointer-events-none absolute inset-0 -z-10 rounded-[inherit]'
 
 /** The glass itself: blur, tint and a bright rim, with the lens effect on top for small parts. */
-export function GlassSurface({ refract = false, radius = 16, theme = 'auto', className, style, children, ...props }: GlassSurfaceProps) {
+export function GlassSurface({ as: Root = 'div', refract = false, radius = 16, theme = 'auto', className, style, children, ...props }: GlassSurfaceProps) {
   const ref = useRef<HTMLDivElement>(null)
   const id = `glass-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`
   const solid = useMediaQuery('(prefers-reduced-transparency: reduce)')
@@ -34,9 +36,9 @@ export function GlassSurface({ refract = false, radius = 16, theme = 'auto', cla
   const filter = lens ? `url("#${id}") blur(2px) saturate(1.4)` : 'blur(14px) saturate(1.6)'
 
   return (
-    <div
+    <Root
       {...props}
-      ref={ref}
+      ref={ref as React.RefObject<never>}
       data-glass={solid ? 'solid' : lens ? 'refract' : 'lite'}
       data-theme={theme}
       className={cn('relative isolate text-(color:--glass-fg)', themes[theme], className)}
@@ -71,6 +73,6 @@ export function GlassSurface({ refract = false, radius = 16, theme = 'auto', cla
         style={{ boxShadow: 'inset 0 0 0 1px var(--glass-line), inset 0 1.5px 1px var(--glass-shine), inset 0 -1px 2px var(--glass-line)' }}
       />
       {children}
-    </div>
+    </Root>
   )
 }

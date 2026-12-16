@@ -63,3 +63,8 @@ test('passes theme, className and props to the root', () => {
   expect(root()).toHaveClass('extra')
   expect(root()).toHaveAttribute('id', 'panel')
 })
+
+test('can render as a span, so it can sit inside a button', () => {
+  render(<GlassSurface data-testid="surface" as="span" />)
+  expect(root().tagName).toBe('SPAN')
+})

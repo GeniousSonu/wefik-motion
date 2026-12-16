@@ -31,5 +31,5 @@ const options = [
 export function Example() {
   return <GlassSegmented label="Range" options={options} />
 }`,
-  related: ['glass-switch', 'glass-slider'],
+  related: ['glass-switch', 'glass-slider', 'glass-button'],
 }
