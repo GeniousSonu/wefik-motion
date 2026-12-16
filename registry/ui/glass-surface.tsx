@@ -30,7 +30,7 @@ export function GlassSurface({ refract = false, radius = 16, theme = 'auto', cla
   const id = `glass-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`
   const solid = useMediaQuery('(prefers-reduced-transparency: reduce)')
   const map = useRefraction(ref, { radius, enabled: refract && !solid })
-  const lens = !solid && map
+  const lens = refract && !solid && map
   const filter = lens ? `url("#${id}") blur(2px) saturate(1.4)` : 'blur(14px) saturate(1.6)'
 
   return (

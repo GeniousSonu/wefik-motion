@@ -23,4 +23,5 @@ export const demos: Record<string, Demo> = {
   'image-trail': load(() => import('./image-trail/demo')),
   'image-dissolve': load(() => import('./image-dissolve/demo')),
   'color-picker': load(() => import('./color-picker/demo')),
+  'glass-card': load(() => import('./glass-card/demo')),
 }
