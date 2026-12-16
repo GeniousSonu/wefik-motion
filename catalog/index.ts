@@ -89,4 +89,12 @@ export const sharedItems: SharedItem[] = [
     registryDependencies: [],
     files: [{ path: 'registry/lib/shader.ts', type: 'registry:lib', target: '@lib/wefik/shader.ts' }],
   },
+  {
+    name: 'glass',
+    title: 'Glass optics',
+    description: 'Displacement maps and limits for liquid glass.',
+    dependencies: [],
+    registryDependencies: [],
+    files: [{ path: 'registry/lib/glass.ts', type: 'registry:lib', target: '@lib/wefik/glass.ts' }],
+  },
 ]
