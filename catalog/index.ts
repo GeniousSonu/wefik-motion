@@ -1,3 +1,9 @@
+import { glassSwitch } from './glass-switch/meta'
+import { glassIcons } from './glass-icons/meta'
+import { glassSearch } from './glass-search/meta'
+import { glassButton } from './glass-button/meta'
+import { glassSlider } from './glass-slider/meta'
+import { glassCard } from './glass-card/meta'
 import { colorPicker } from './color-picker/meta'
 import { imageDissolve } from './image-dissolve/meta'
 import { imageTrail } from './image-trail/meta'
@@ -13,7 +19,7 @@ import { liquidMetalButton } from './liquid-metal-button/meta'
 import { magneticButton } from './magnetic-button/meta'
 import type { ComponentMeta, SharedItem } from './types'
 
-export const catalog: ComponentMeta[] = [magneticButton, liquidMetalButton, pushButton, textScramble, characterReveal, animatedCounter, cursorSpotlight, tiltCard, glassDock, auroraBackground, imageTrail, imageDissolve, colorPicker]
+export const catalog: ComponentMeta[] = [magneticButton, liquidMetalButton, pushButton, textScramble, characterReveal, animatedCounter, cursorSpotlight, tiltCard, glassDock, auroraBackground, imageTrail, imageDissolve, colorPicker, glassSearch, glassIcons, glassSlider, glassSwitch, glassButton, glassCard]
 
 /** Hooks and utilities that components install alongside themselves. */
 export const sharedItems: SharedItem[] = [
@@ -88,5 +94,29 @@ export const sharedItems: SharedItem[] = [
     dependencies: [],
     registryDependencies: [],
     files: [{ path: 'registry/lib/shader.ts', type: 'registry:lib', target: '@lib/wefik/shader.ts' }],
+  },
+  {
+    name: 'glass',
+    title: 'Glass optics',
+    description: 'Displacement maps and limits for liquid glass.',
+    dependencies: [],
+    registryDependencies: [],
+    files: [{ path: 'registry/lib/glass.ts', type: 'registry:lib', target: '@lib/wefik/glass.ts' }],
+  },
+  {
+    name: 'use-refraction',
+    title: 'useRefraction',
+    description: 'Decides whether a small glass part refracts, and builds its map.',
+    dependencies: [],
+    registryDependencies: ['glass', 'use-on-screen', 'use-media-query'],
+    files: [{ path: 'registry/hooks/use-refraction.ts', type: 'registry:hook', target: '@hooks/wefik/use-refraction.ts' }],
+  },
+  {
+    name: 'glass-surface',
+    title: 'Glass surface',
+    description: 'The glass layers the Glass components are built on.',
+    dependencies: [],
+    registryDependencies: ['utils', 'use-refraction', 'use-media-query'],
+    files: [{ path: 'registry/ui/glass-surface.tsx', type: 'registry:ui' }],
   },
 ]

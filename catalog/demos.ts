@@ -23,4 +23,10 @@ export const demos: Record<string, Demo> = {
   'image-trail': load(() => import('./image-trail/demo')),
   'image-dissolve': load(() => import('./image-dissolve/demo')),
   'color-picker': load(() => import('./color-picker/demo')),
+  'glass-card': load(() => import('./glass-card/demo')),
+  'glass-slider': load(() => import('./glass-slider/demo')),
+  'glass-button': load(() => import('./glass-button/demo')),
+  'glass-search': load(() => import('./glass-search/demo')),
+  'glass-icons': load(() => import('./glass-icons/demo')),
+  'glass-switch': load(() => import('./glass-switch/demo')),
 }
