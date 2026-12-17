@@ -5,7 +5,7 @@ import { demos } from '@/catalog/demos'
 import { catalog } from '@/catalog/index'
 import { ControlField } from '@/components/docs/ControlField'
 import { PreviewBoundary } from '@/components/docs/PreviewBoundary'
-import { useOnScreen } from '@/hooks/wefik/use-on-screen'
+import { useNearOnce } from '@/hooks/wefik/use-on-screen'
 import { SectionHead } from './SectionHead'
 
 const item = catalog.find((entry) => entry.name === 'liquid-metal-button')!
@@ -13,7 +13,7 @@ const item = catalog.find((entry) => entry.name === 'liquid-metal-button')!
 /** One component in a big frame, next to the same controls the component pages have. */
 export function LiveDemo() {
   const stage = useRef<HTMLDivElement>(null)
-  const visible = useOnScreen(stage)
+  const visible = useNearOnce(stage)
   const [values, setValues] = useState<Record<string, unknown>>(() => Object.fromEntries(item.controls.map((control) => [control.prop, control.default])))
   const Demo = demos[item.name]
 

@@ -17,6 +17,7 @@ const paths = {
   desktop: 'M4 5h16v11H4zM9 20h6m-3-4v4',
   tablet: 'M6 3h12v18H6zM11 18h2',
   phone: 'M8 3h8v18H8zM11 18h2',
+  link: 'M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1',
   open: 'M14 4h6v6m0-6-9 9M18 14v6H4V6h6',
   replay: 'M4 12a8 8 0 108-8 8 8 0 00-5.7 2.4L4 9m0-5v5h5',
   expand: 'M14 4h6v6m0-6-6 6M10 20H4v-6m0 6 6-6',

@@ -1,6 +1,6 @@
 import { act, render, renderHook } from '@testing-library/react'
 import { useRef } from 'react'
-import { useOnScreen } from '@/hooks/wefik/use-on-screen'
+import { useNearOnce, useOnScreen } from '@/hooks/wefik/use-on-screen'
 import { useRafLoop } from '@/hooks/wefik/use-raf-loop'
 import { mockRaf } from '../helpers/raf'
 
@@ -66,5 +66,66 @@ test('counts as on screen where the observer is missing', async () => {
   vi.stubGlobal('IntersectionObserver', undefined)
   const { container } = render(<Probe />)
   await act(async () => {})
+  expect(container).toHaveTextContent('true')
+})
+
+function stubObserver() {
+  const seen: { margin?: string; report: (visible: boolean) => void; disconnect: ReturnType<typeof vi.fn> }[] = []
+  vi.stubGlobal(
+    'IntersectionObserver',
+    class {
+      entry = { margin: undefined as string | undefined, report: (visible: boolean): void => void visible, disconnect: vi.fn() }
+      constructor(callback: (entries: { isIntersecting: boolean }[]) => void, options?: { rootMargin?: string }) {
+        this.entry.margin = options?.rootMargin
+        this.entry.report = (visible) => callback([{ isIntersecting: visible }])
+        seen.push(this.entry)
+      }
+      observe() {}
+      disconnect = () => this.entry.disconnect()
+    },
+  )
+  return seen
+}
+
+test('passes its margin to the observer', () => {
+  const seen = stubObserver()
+  function Margin() {
+    const ref = useRef<HTMLDivElement>(null)
+    return <div ref={ref}>{String(useOnScreen(ref, { margin: '300px 0px' }))}</div>
+  }
+  render(<Margin />)
+  expect(seen[0].margin).toBe('300px 0px')
+})
+
+test('counts as off screen while the tab is hidden, when asked to', () => {
+  const seen = stubObserver()
+  function Paused() {
+    const ref = useRef<HTMLDivElement>(null)
+    return <div ref={ref}>{String(useOnScreen(ref, { pauseWhenHidden: true }))}</div>
+  }
+  const { container } = render(<Paused />)
+  act(() => seen[0].report(true))
+  expect(container).toHaveTextContent('true')
+  setHidden(true)
+  expect(container).toHaveTextContent('false')
+  setHidden(false)
+  expect(container).toHaveTextContent('true')
+})
+
+test('useNearOnce turns true once, then stops observing', () => {
+  const seen = stubObserver()
+  function Near() {
+    const ref = useRef<HTMLDivElement>(null)
+    return <div ref={ref}>{String(useNearOnce(ref, '500px 0px'))}</div>
+  }
+  const { container } = render(<Near />)
+  expect(seen[0].margin).toBe('500px 0px')
+  expect(container).toHaveTextContent('false')
+  act(() => seen[0].report(false))
+  expect(container).toHaveTextContent('false')
+  act(() => seen[0].report(true))
+  expect(container).toHaveTextContent('true')
+  expect(seen[0].disconnect).toHaveBeenCalled()
+  act(() => seen[0].report(false))
   expect(container).toHaveTextContent('true')
 })

@@ -3,7 +3,6 @@
 ## Unreleased
 
 - Liquid Glass, a new group: Glass Search (a bubble that stretches into a search bar), Glass Slider, Glass Button and Glass Card. Small glass parts bend the page behind them in Chromium and fall back to frosted glass elsewhere; wide or large parts are always frosted, so a screen full of controls stays smooth.
-- A theme button on every preview switches just the component between light and dark, without changing the whole site. The Background buttons only change the background.
 - Color Picker: `theme` (auto, light or dark) and `surface` (paint the panel any colour; text and controls adjust to stay readable).
 - Image Dissolve now follows whichever box it sits in, not only the page. Its preview scrolls like a real page, with a switch to hand control to the Progress slider. It now finishes dissolving as the picture reaches the top of the view, instead of only after it has left, and a fast scroll past no longer leaves it half-dissolved.
 - More options on every component: button size, style and shape; tilt card perspective and glare strength; spotlight falloff; dock icon size; image trail size and tilt; character reveal speed and direction; aurora blur. The preview panels also gained controls for colours, fonts, prefixes and more.
@@ -12,6 +11,9 @@
 - A new Wefik Motion logo (three stacked diamonds) in the header, the favicon and the home page art.
 - A Replay button above the preview runs one-time animations again (text scramble, character reveal and the like).
 - The settings panel has its own dropdown list in place of the browser menu.
+- Smoother previews: component cards mount a little before they scroll into view and then stay mounted, pausing their own animation off screen, instead of being rebuilt every time they scroll past. `useOnScreen` takes optional `margin` and `pauseWhenHidden`; the new `useNearOnce` mounts once and stays true.
+- The shader hook is cheaper per frame: uniform locations are looked up once, the viewport is set only on resize, and the context drops antialiasing, depth and stencil. New `maxPixelRatio` option (default 2) caps how many device pixels it draws.
+- Drag the grip beside the preview card to see a component at any width, from 320 pixels up. The plain card narrows from the left with a live width label, a dashed grid fills the room it leaves, and the page does not move. The grip works with the arrow keys too (Shift for bigger steps, Home and End for the ends). A narrowed component is a real window of that width, so breakpoints fire as on a screen that size; dragging back to the full width returns the live component. The Desktop, Tablet and Phone buttons, the Background row and the per-preview light and dark button are gone: every preview follows the site's theme.
 
 ## 0.1.0 (2026-12-15)
 

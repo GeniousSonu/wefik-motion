@@ -1,23 +1,17 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState } from 'react'
-import type { Background, PreviewTheme } from '@/lib/preview-config'
-
-export const devices = { Phone: { width: 390, height: 720 }, Tablet: { width: 768, height: 720 } }
+import { useCallback, useEffect, useRef } from 'react'
 
 /**
- * The preview in a window of its own, so breakpoints and viewport units behave as on that device.
- * It is scaled down when the page is narrower than the device.
+ * The preview in a window of its own, as big as the card it fills, so breakpoints and viewport units behave as on a screen of that width.
+ * The card around it is what gets narrower; this just fills it.
  */
-export function DeviceFrame({ name, device, values, background, theme }: { name: string; device: keyof typeof devices; values: Record<string, unknown>; background: Background; theme: PreviewTheme }) {
-  const { width, height } = devices[device]
-  const box = useRef<HTMLDivElement>(null)
+export function DeviceFrame({ name, values }: { name: string; values: Record<string, unknown> }) {
   const frame = useRef<HTMLIFrameElement>(null)
-  const [scale, setScale] = useState(1)
 
   const send = useCallback(() => {
-    frame.current?.contentWindow?.postMessage({ type: 'wefik:preview', values, background, theme }, location.origin)
-  }, [values, background, theme])
+    frame.current?.contentWindow?.postMessage({ type: 'wefik:preview', values }, location.origin)
+  }, [values])
 
   useEffect(() => {
     send()
@@ -29,26 +23,16 @@ export function DeviceFrame({ name, device, values, background, theme }: { name:
     return () => window.removeEventListener('message', onMessage)
   }, [send])
 
-  useEffect(() => {
-    if (typeof ResizeObserver === 'undefined') return
-    const observer = new ResizeObserver(([entry]) => setScale(Math.min(1, entry.contentRect.width / width)))
-    observer.observe(box.current!)
-    return () => observer.disconnect()
-  }, [width])
+  // The frame is a page of its own, so it hears about a theme change from here: the site's `dark` class is copied across as it changes.
+  const syncTheme = useCallback(() => {
+    frame.current?.contentDocument?.documentElement?.classList.toggle('dark', document.documentElement.classList.contains('dark'))
+  }, [])
 
-  return (
-    <div ref={box} className="w-full overflow-hidden">
-      <div className="mx-auto" style={{ width: width * scale, height: height * scale }}>
-        <iframe
-          ref={frame}
-          title={`${device} preview`}
-          src={`/preview/${name}`}
-          width={width}
-          height={height}
-          className="block origin-top-left rounded-lg bg-code ring-1 ring-border"
-          style={{ transform: `scale(${scale})` }}
-        />
-      </div>
-    </div>
-  )
+  useEffect(() => {
+    const observer = new MutationObserver(syncTheme)
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
+    return () => observer.disconnect()
+  }, [syncTheme])
+
+  return <iframe ref={frame} title="Resized preview" src={`/preview/${name}`} onLoad={syncTheme} className="block h-full w-full bg-code" />
 }

@@ -7,9 +7,9 @@ import { mockWebGL } from '../helpers/webgl'
 
 const tick = () => act(async () => {})
 
-function Probe({ active = true }: { active?: boolean }) {
+function Probe({ active = true, maxPixelRatio }: { active?: boolean; maxPixelRatio?: number }) {
   const ref = useRef<HTMLCanvasElement>(null)
-  const { supported } = useShaderCanvas(ref, { fragment: 'void main(){}', uniforms: (time) => ({ u_time: time }), active })
+  const { supported } = useShaderCanvas(ref, { fragment: 'void main(){}', uniforms: (time) => ({ u_time: time }), active, maxPixelRatio })
   return (
     <>
       <canvas ref={ref} data-testid="canvas" />
@@ -81,4 +81,40 @@ test('a lost context stops the loop', async () => {
   await tick()
   expect(screen.getByRole('status')).toHaveTextContent('false')
   expect(raf.pending()).toBe(0)
+})
+
+test('looks each uniform up once, however many frames are drawn', async () => {
+  const raf = mockRaf()
+  const gl = mockWebGL()
+  render(<Probe />)
+  await tick()
+  raf.frame(10)
+  raf.frame(26)
+  raf.frame(42)
+  const names = gl.getUniformLocation.mock.calls.map((call) => call[1])
+  expect(names.filter((name) => name === 'u_time')).toHaveLength(1)
+  expect(names.filter((name) => name === 'u_resolution')).toHaveLength(1)
+})
+
+test('asks for a context without antialiasing, depth or stencil', async () => {
+  mockRaf()
+  mockWebGL()
+  render(<Probe />)
+  await tick()
+  expect(HTMLCanvasElement.prototype.getContext).toHaveBeenCalledWith('webgl', { antialias: false, depth: false, stencil: false })
+})
+
+test('sets the viewport only when the size changes, and caps the pixel ratio', async () => {
+  const raf = mockRaf()
+  const gl = mockWebGL()
+  vi.stubGlobal('devicePixelRatio', 3)
+  vi.spyOn(HTMLCanvasElement.prototype, 'clientWidth', 'get').mockReturnValue(200)
+  vi.spyOn(HTMLCanvasElement.prototype, 'clientHeight', 'get').mockReturnValue(100)
+  render(<Probe maxPixelRatio={1} />)
+  await tick()
+  raf.frame(10)
+  raf.frame(26)
+  expect(gl.viewport).toHaveBeenCalledTimes(1)
+  expect(gl.viewport).toHaveBeenCalledWith(0, 0, 200, 100)
+  expect(gl.uniform2f).toHaveBeenCalledWith('u_resolution', 200, 100)
 })
