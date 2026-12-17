@@ -336,7 +336,7 @@ test('Replay runs a one-time animation again', async ({ page }) => {
 test('Image Dissolve dissolves as the preview itself is scrolled, and its options change what you see', async ({ page }) => {
   await page.goto('/components/image-dissolve')
   const stage = page.getByTestId('stage')
-  const picture = stage.getByAltText('A cyan mountain on violet')
+  const picture = stage.getByAltText('Dark navy plates over ember shards')
   const opacity = async () => Number(await picture.evaluate((image) => (image as HTMLElement).style.opacity))
   // Until the page has started up, the pictures show their final state.
   await expect.poll(opacity).toBe(0)
