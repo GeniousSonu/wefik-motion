@@ -1,6 +1,6 @@
 # Image credits
 
-All images are CC0 1.0 (public domain), found through Openverse, and converted to WebP. Attribution is not required; it is listed here for the record.
+All images are CC0 1.0 (public domain), found through Openverse, and resized to 800 px wide and compressed as WebP (quality 74). Attribution is not required; it is listed here for the record.
 
 | File | Title | Creator | Source |
 |---|---|---|---|
