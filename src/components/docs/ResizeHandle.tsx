@@ -30,6 +30,11 @@ export function ResizeHandle({ bounds, onResize, onDragChange, className = '', s
     resize.current = onResize
     dragChange.current = onDragChange
   })
+  // A separator that can be focused must say where it stands from the start, not only after the first move.
+  useEffect(() => {
+    const measure = () => setNow((current) => current ?? bounds())
+    measure()
+  }, [bounds])
   // Nothing ends the drag when the handle unmounts: a drag that starts on the live component carries on into the frame that replaces it.
   // The pointer going up ends it.
 
@@ -74,7 +79,8 @@ export function ResizeHandle({ bounds, onResize, onDragChange, className = '', s
       aria-valuemin={MIN_PREVIEW_WIDTH}
       aria-valuemax={now?.max}
       aria-valuenow={now?.width}
-      tabIndex={0}
+      // Until it has measured itself it has no value to report, so it cannot be focused yet.
+      tabIndex={now ? 0 : undefined}
       data-dragging={dragging || undefined}
       className={`group absolute inset-y-0 z-10 hidden w-6 cursor-ew-resize touch-none items-center justify-center outline-none md:flex ${className}`}
       style={style}
