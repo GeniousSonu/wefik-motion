@@ -6,7 +6,7 @@ export interface NavGroup {
   /** Names the group's icon. */
   id: 'start' | Category
   label: string
-  items: { href: string; title: string }[]
+  items: { href: string; title: string; /** A section heading shown above this item when it differs from the one before. */ group?: string }[]
 }
 
 export const guides = [
@@ -22,6 +22,6 @@ export const navigation: NavGroup[] = [
   ...[...new Set(catalog.map((item) => item.category))].map((category) => ({
     id: category,
     label: categoryLabels[category],
-    items: catalog.filter((item) => item.category === category).map((item) => ({ href: `/components/${item.name}`, title: item.title })),
+    items: catalog.filter((item) => item.category === category).map((item) => ({ href: `/components/${item.name}`, title: item.title, group: item.group })),
   })),
 ]

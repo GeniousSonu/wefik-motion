@@ -19,8 +19,9 @@ export function NavTree({ groups }: { groups: NavGroup[] }) {
           </summary>
           {/* The guide line ties the pages to their group. */}
           <ul className="mt-1 ml-5 space-y-0.5 border-l border-border pl-2">
-            {group.items.map((item) => (
+            {group.items.map((item, index) => (
               <li key={item.href}>
+                {item.group && item.group !== group.items[index - 1]?.group && <p className="px-3 pt-2 pb-1 text-[11px] font-medium tracking-wide text-muted uppercase">{item.group}</p>}
                 <Link
                   href={item.href}
                   aria-current={path === item.href ? 'page' : undefined}
