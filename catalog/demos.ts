@@ -29,4 +29,11 @@ export const demos: Record<string, Demo> = {
   'glass-search': load(() => import('./glass-search/demo')),
   'glass-icons': load(() => import('./glass-icons/demo')),
   'glass-switch': load(() => import('./glass-switch/demo')),
+  'step-slider': load(() => import('./step-slider/demo')),
+  'liquid-slider': load(() => import('./liquid-slider/demo')),
+  'elastic-slider': load(() => import('./elastic-slider/demo')),
+  'dial-slider': load(() => import('./dial-slider/demo')),
+  'dual-range': load(() => import('./dual-range/demo')),
+  'waveform-slider': load(() => import('./waveform-slider/demo')),
+  'level-slider': load(() => import('./level-slider/demo')),
 }

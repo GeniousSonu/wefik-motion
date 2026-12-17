@@ -54,6 +54,8 @@ export interface Snippet {
 
 export interface ComponentMeta extends SharedItem {
   category: Category
+  /** A section inside the category, such as "Range" under Inputs. Components with the same group sit together in the sidebar. */
+  group?: string
   addedIn: string
   props: PropDoc[]
   controls: Control[]

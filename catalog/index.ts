@@ -1,3 +1,10 @@
+import { stepSlider } from './step-slider/meta'
+import { liquidSlider } from './liquid-slider/meta'
+import { elasticSlider } from './elastic-slider/meta'
+import { dialSlider } from './dial-slider/meta'
+import { dualRange } from './dual-range/meta'
+import { waveformSlider } from './waveform-slider/meta'
+import { levelSlider } from './level-slider/meta'
 import { glassSwitch } from './glass-switch/meta'
 import { glassIcons } from './glass-icons/meta'
 import { glassSearch } from './glass-search/meta'
@@ -19,7 +26,7 @@ import { liquidMetalButton } from './liquid-metal-button/meta'
 import { magneticButton } from './magnetic-button/meta'
 import type { ComponentMeta, SharedItem } from './types'
 
-export const catalog: ComponentMeta[] = [magneticButton, liquidMetalButton, pushButton, textScramble, characterReveal, animatedCounter, cursorSpotlight, tiltCard, glassDock, auroraBackground, imageTrail, imageDissolve, colorPicker, glassSearch, glassIcons, glassSlider, glassSwitch, glassButton, glassCard]
+export const catalog: ComponentMeta[] = [magneticButton, liquidMetalButton, pushButton, textScramble, characterReveal, animatedCounter, cursorSpotlight, tiltCard, glassDock, auroraBackground, imageTrail, imageDissolve, colorPicker, glassSlider, stepSlider, liquidSlider, elasticSlider, dialSlider, dualRange, waveformSlider, levelSlider, glassSearch, glassIcons, glassSwitch, glassButton, glassCard]
 
 /** Hooks and utilities that components install alongside themselves. */
 export const sharedItems: SharedItem[] = [
@@ -46,6 +53,22 @@ export const sharedItems: SharedItem[] = [
     dependencies: [],
     registryDependencies: ['use-media-query'],
     files: [{ path: 'registry/hooks/use-fine-pointer.ts', type: 'registry:hook', target: '@hooks/wefik/use-fine-pointer.ts' }],
+  },
+  {
+    name: 'range',
+    title: 'Range helpers',
+    description: 'Clamping, snapping and positions along a slider track.',
+    dependencies: [],
+    registryDependencies: [],
+    files: [{ path: 'registry/lib/range.ts', type: 'registry:lib', target: '@lib/wefik/range.ts' }],
+  },
+  {
+    name: 'use-range',
+    title: 'useRange',
+    description: 'The shared behaviour of the sliders: a controlled or uncontrolled value, pointer dragging, keys and ARIA, and an eased position.',
+    dependencies: ['motion'],
+    registryDependencies: ['use-motion-safe', 'range', 'springs'],
+    files: [{ path: 'registry/hooks/use-range.ts', type: 'registry:hook', target: '@hooks/wefik/use-range.ts' }],
   },
   {
     name: 'springs',

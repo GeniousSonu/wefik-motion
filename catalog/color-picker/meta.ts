@@ -5,6 +5,7 @@ export const colorPicker: ComponentMeta = {
   title: 'Color Picker',
   description: 'A panel for choosing a colour from a grid, a spectrum or sliders, with opacity and saved colours.',
   category: 'inputs',
+  group: 'Color',
   addedIn: '0.2.0',
   dependencies: [],
   registryDependencies: ['utils', 'color'],

@@ -1,0 +1,78 @@
+import type { ComponentMeta } from '../types'
+
+export const levelSlider: ComponentMeta = {
+  name: 'level-slider',
+  title: 'Vertical Level',
+  description: 'A tall level meter you drag up and down: lights fill from the bottom and blend from one colour to another, and a bubble beside the handle reads the level.',
+  category: 'inputs',
+  group: 'Range',
+  addedIn: '0.3.0',
+  dependencies: ['motion'],
+  registryDependencies: ['utils', 'use-range', 'range'],
+  files: [{ path: 'registry/ui/level-slider.tsx', type: 'registry:ui' }],
+  props: [
+    { name: 'min', type: 'number', default: '0', description: 'Smallest value.' },
+    { name: 'max', type: 'number', default: '100', description: 'Largest value.' },
+    { name: 'step', type: 'number', default: '1', description: 'Size of each step.' },
+    { name: 'value', type: 'number', description: 'Controlled value. Pair it with onValueChange.' },
+    { name: 'defaultValue', type: 'number', description: 'Starting value when uncontrolled. Defaults to the middle.' },
+    { name: 'onValueChange', type: '(value: number) => void', description: 'Called with the new value as it changes.' },
+    { name: 'disabled', type: 'boolean', default: 'false', description: 'Blocks input and dims the slider.' },
+    { name: 'name', type: 'string', description: 'Adds a hidden input, so the slider posts with a form.' },
+    { name: 'stiffness', type: 'number', default: '500', description: 'How stiff the settling spring is, when the handle eases onto a value after a key or a let-go. Higher is snappier.' },
+    { name: 'damping', type: 'number', default: '32', description: 'How quickly the settling spring dies down. Lower wobbles more.' },
+    { name: 'segments', type: 'number', default: '24', description: 'How many lights the meter has.' },
+    { name: 'width', type: 'number', default: '56', description: 'The meter\'s width, in pixels.' },
+    { name: 'height', type: 'number', default: '256', description: 'The meter\'s height, in pixels.' },
+    { name: 'gap', type: 'number', default: '4', description: 'The space between lights, in pixels.' },
+    { name: 'segmentRadius', type: 'number', default: '3', description: 'How round each light is, in pixels.' },
+    { name: 'radius', type: 'number', default: '16', description: 'How round the meter\'s body is, in pixels.' },
+    { name: 'glow', type: 'number', default: '8', description: 'A soft light around each lit segment, in pixels. 0 for none.' },
+    { name: 'showHandle', type: 'boolean', default: 'true', description: 'The bar across the meter you drag.' },
+    { name: 'showValue', type: 'boolean', default: 'true', description: 'The bubble that reads the level.' },
+    { name: 'valueSide', type: '\'right\' | \'left\'', default: '\'right\'', description: 'Which side the bubble sits on.' },
+    { name: 'lowColor', type: 'string', default: '\'#84cc16\'', description: 'The colour of the lowest light. The rest blend toward the top colour.' },
+    { name: 'highColor', type: 'string', default: '\'#ea580c\'', description: 'The colour of the highest light.' },
+    { name: 'unit', type: 'string', description: 'Shown after the number. Nothing by default.' },
+    { name: 'prefix', type: 'string', description: 'Shown before the number. Nothing by default.' },
+    { name: 'decimals', type: 'number', default: '0', description: 'How many digits follow the decimal point.' },
+    { name: 'trackColor', type: 'string', description: 'The colour of the empty part.' },
+    { name: 'thumbColor', type: 'string', description: 'The colour of the handle.' },
+  ],
+  controls: [
+    { type: 'range', prop: 'min', label: 'Min', min: 0, max: 50, step: 5, default: 0 },
+    { type: 'range', prop: 'max', label: 'Max', min: 60, max: 200, step: 10, default: 100 },
+    { type: 'range', prop: 'step', label: 'Step', min: 1, max: 20, step: 1, default: 1 },
+    { type: 'boolean', prop: 'disabled', label: 'Disabled', default: false },
+    { type: 'range', prop: 'stiffness', label: 'Settle stiffness', min: 100, max: 1000, step: 10, default: 500 },
+    { type: 'range', prop: 'damping', label: 'Settle damping', min: 5, max: 60, step: 1, default: 32 },
+    { type: 'range', prop: 'segments', label: 'Segments', min: 4, max: 60, step: 1, default: 24 },
+    { type: 'range', prop: 'width', label: 'Width', min: 24, max: 120, step: 1, default: 56 },
+    { type: 'range', prop: 'height', label: 'Height', min: 120, max: 420, step: 5, default: 256 },
+    { type: 'range', prop: 'gap', label: 'Gap', min: 0, max: 10, step: 1, default: 4 },
+    { type: 'range', prop: 'segmentRadius', label: 'Light radius', min: 0, max: 12, step: 1, default: 3 },
+    { type: 'range', prop: 'radius', label: 'Body radius', min: 0, max: 40, step: 1, default: 16 },
+    { type: 'range', prop: 'glow', label: 'Glow', min: 0, max: 24, step: 1, default: 8 },
+    { type: 'boolean', prop: 'showHandle', label: 'Handle', default: true },
+    { type: 'boolean', prop: 'showValue', label: 'Value bubble', default: true },
+    { type: 'select', prop: 'valueSide', label: 'Bubble side', options: ['right', 'left'], default: 'right' },
+    { type: 'color', prop: 'lowColor', label: 'Low colour', default: '#84cc16' },
+    { type: 'color', prop: 'highColor', label: 'High colour', default: '#ea580c' },
+    { type: 'text', prop: 'unit', label: 'Unit', default: '%' },
+    { type: 'text', prop: 'prefix', label: 'Prefix', default: '' },
+    { type: 'range', prop: 'decimals', label: 'Decimals', min: 0, max: 3, step: 1, default: 0 },
+    { type: 'select', prop: 'trackTone', label: 'Track colour', options: ['auto', 'zinc', 'slate', 'lime', 'sky', 'rose', 'amber', 'violet'], default: 'auto', demoOnly: true },
+    { type: 'select', prop: 'thumbTone', label: 'Handle colour', options: ['auto', 'white', 'black', 'lime', 'sky', 'rose', 'amber', 'violet'], default: 'auto', demoOnly: true },
+  ],
+  snippet: { attributes: 'aria-label="Level" unit="%"' },
+  usage: `'use client'
+
+import { useState } from 'react'
+import { LevelSlider } from '@/components/ui/level-slider'
+
+export function Example() {
+  const [value, setValue] = useState(40)
+  return <LevelSlider aria-label="Level" value={value} onValueChange={setValue} unit="%" />
+}`,
+  related: ['dial-slider', 'liquid-slider'],
+}
