@@ -34,3 +34,40 @@ Public domain or CC0, from NASA and Wikimedia Commons.
 | circle-fractal.webp | Pseudo Kleinian HQ OpenCL 15K 20201129.png | <a href="//commons.wikimedia.org/wiki/User:PantheraLeo135953 | https://commons.wikimedia.org/wiki/File:Pseudo_Kleinian_HQ_OpenCL_15K_20201129.png | CC0 |
 | menger-green.webp | Menger 4D + Fractal Params 8K OpenCL HQ 20200516.png | <a href="//commons.wikimedia.org/wiki/User:PantheraLeo135953 | https://commons.wikimedia.org/wiki/File:Menger_4D_%2B_Fractal_Params_8K_OpenCL_HQ_20200516.png | CC0 |
 | snowflake.webp | Snowflake macro (Unsplash).jpg | Aaron Burden <a rel="nofollow" class="external text" href="h | https://commons.wikimedia.org/wiki/File:Snowflake_macro_(Unsplash).jpg | CC0 |
+
+## Landscapes, mountains and flowers (Pexels)
+
+Free to use without attribution under the [Pexels licence](https://www.pexels.com/license/). Each link opens the photo and its photographer.
+
+| File | Photo |
+|---|---|
+| landscape-misty-chapel.webp | https://www.pexels.com/photo/6759662/ |
+| landscape-golden-terraces.webp | https://www.pexels.com/photo/38504182/ |
+| landscape-dry-valley.webp | https://www.pexels.com/photo/39026284/ |
+| landscape-storm-valley.webp | https://www.pexels.com/photo/11991514/ |
+| landscape-farm-hills.webp | https://www.pexels.com/photo/10294221/ |
+| landscape-stormy-fields.webp | https://www.pexels.com/photo/33797291/ |
+| landscape-green-ridges.webp | https://www.pexels.com/photo/17409279/ |
+| landscape-heather-mist.webp | https://www.pexels.com/photo/36114793/ |
+| landscape-dune-road.webp | https://www.pexels.com/photo/2376272/ |
+| landscape-rolling-meadows.webp | https://www.pexels.com/photo/27349112/ |
+| mountain-blue-peaks.webp | https://www.pexels.com/photo/39981697/ |
+| mountain-snowcap-valley.webp | https://www.pexels.com/photo/19961158/ |
+| mountain-alpine-green.webp | https://www.pexels.com/photo/33603099/ |
+| mountain-dark-ridge.webp | https://www.pexels.com/photo/3218443/ |
+| mountain-lake-range.webp | https://www.pexels.com/photo/12993550/ |
+| mountain-snow-summit.webp | https://www.pexels.com/photo/12784538/ |
+| mountain-wide-range.webp | https://www.pexels.com/photo/34448034/ |
+| mountain-ridge-clouds.webp | https://www.pexels.com/photo/33999682/ |
+| mountain-rocky-spires.webp | https://www.pexels.com/photo/35116725/ |
+| mountain-alpine-dusk.webp | https://www.pexels.com/photo/38230491/ |
+| flower-purple-asters.webp | https://www.pexels.com/photo/40016570/ |
+| flower-white-chrysanthemum.webp | https://www.pexels.com/photo/35678159/ |
+| flower-aster-bloom.webp | https://www.pexels.com/photo/40076722/ |
+| flower-warm-daisies.webp | https://www.pexels.com/photo/40223826/ |
+| flower-pink-chrysanthemum.webp | https://www.pexels.com/photo/34643064/ |
+| flower-red-bloom.webp | https://www.pexels.com/photo/1651038/ |
+| flower-cosmos.webp | https://www.pexels.com/photo/40399395/ |
+| flower-yellow-daisies.webp | https://www.pexels.com/photo/30650522/ |
+| flower-geranium.webp | https://www.pexels.com/photo/38185865/ |
+| flower-gerbera.webp | https://www.pexels.com/photo/12028905/ |
