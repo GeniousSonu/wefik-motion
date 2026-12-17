@@ -8,7 +8,7 @@ import { LevelSlider } from '@/components/ui/level-slider'
 import { LiquidSlider } from '@/components/ui/liquid-slider'
 import { StepSlider } from '@/components/ui/step-slider'
 import { barHeights, WaveformSlider } from '@/components/ui/waveform-slider'
-import { clamp, fromFraction, seededNoise, snapTo, toFraction } from '@/lib/wefik/range'
+import { clamp, colorVars, formatValue, fromFraction, seededNoise, snapTo, toFraction } from '@/lib/wefik/range'
 import { mockMedia } from '../helpers/match-media'
 
 beforeEach(() => mockMedia({ '(prefers-reduced-motion: reduce)': false }))
@@ -154,11 +154,19 @@ describe('Waveform', () => {
     const { container } = render(<WaveformSlider aria-label="Seek" bars={20} defaultValue={50} />)
     const bars = container.querySelectorAll('[aria-hidden=true] > span')
     expect(bars).toHaveLength(20)
-    expect([...bars].filter((bar) => bar.className.includes('bg-[#65a30d]'))).toHaveLength(10)
+    expect([...bars].filter((bar) => bar.className.includes('bg-[var(--a)]'))).toHaveLength(10)
   })
 })
 
 describe('Dual Range', () => {
+  test('the chrome look has ends inside the pill, and stars in the bar', () => {
+    const { container } = render(<DualRange label="Price" unit="px" sparkles={10} />)
+    expect(screen.getByText('0px')).toBeInTheDocument()
+    expect(screen.getByText('100px')).toBeInTheDocument()
+    expect(container.querySelectorAll('[data-spark]')).toHaveLength(10)
+    expect(screen.getAllByRole('slider')).toHaveLength(2)
+  })
+
   const thumbs = () => screen.getAllByRole('slider')
 
   test('has a thumb for each end, named for screen readers', () => {
@@ -169,7 +177,7 @@ describe('Dual Range', () => {
 
   test('the ends never cross, and keep the minimum gap', () => {
     const onValueChange = vi.fn()
-    render(<DualRange label="Price" defaultValue={[40, 60]} minGap={10} onValueChange={onValueChange} />)
+    render(<DualRange variant="plain" label="Price" defaultValue={[40, 60]} minGap={10} onValueChange={onValueChange} />)
     fireEvent.keyDown(thumbs()[0], { key: 'End' })
     expect(onValueChange).toHaveBeenLastCalledWith([50, 60])
     fireEvent.keyDown(thumbs()[1], { key: 'Home' })
@@ -181,7 +189,7 @@ describe('Dual Range', () => {
   test('the pointer moves the nearer thumb', () => {
     function Controlled() {
       const [value, setValue] = useState<[number, number]>([20, 80])
-      return <DualRange label="Price" value={value} onValueChange={setValue} />
+      return <DualRange variant="plain" label="Price" value={value} onValueChange={setValue} />
     }
     const { container } = render(<Controlled />)
     const track = container.querySelector<HTMLElement>('[data-slot=dual-range] > div')!
@@ -211,5 +219,59 @@ describe('the sidebar', () => {
     // A group sits together: it never starts twice.
     const order = inputs.items.map((item) => item.group)
     expect(order.filter((group, index) => group !== order[index - 1])).toEqual([...new Set(order)])
+  })
+})
+
+describe('customisation', () => {
+  test('formatValue rounds, and wraps the number in a prefix and a unit', () => {
+    expect(formatValue(3.14159, { decimals: 2, prefix: '$', unit: ' k' })).toBe('$3.14 k')
+    expect(formatValue(5)).toBe('5')
+    expect(formatValue(5, { decimals: -3 })).toBe('5')
+  })
+
+  test('colorVars only sets the colours that were given', () => {
+    expect(colorVars({})).toEqual({})
+    expect(colorVars({ accent: '#f00', thumbColor: '#00f' })).toEqual({ '--a': '#f00', '--k': '#00f' })
+  })
+
+  test('colours reach the slider as CSS variables', () => {
+    const { container } = render(<LiquidSlider aria-label="Volume" accent="#ff0000" trackColor="#00ff00" thumbColor="#0000ff" />)
+    const root = container.firstElementChild as HTMLElement
+    expect(root.style.getPropertyValue('--a')).toBe('#ff0000')
+    expect(root.style.getPropertyValue('--t')).toBe('#00ff00')
+    expect(root.style.getPropertyValue('--k')).toBe('#0000ff')
+  })
+
+  test('the value can be written out with a prefix, unit and decimals', () => {
+    render(<LiquidSlider aria-label="Volume" defaultValue={42} showValue prefix="~" unit=" dB" decimals={1} />)
+    expect(screen.getByText('~42.0 dB')).toBeInTheDocument()
+    render(<LevelSlider aria-label="Level" defaultValue={7} unit="%" />)
+    expect(screen.getByText('7%')).toBeInTheDocument()
+  })
+
+  test('Stepped Glass can write every step out, under the track', () => {
+    render(<StepSlider aria-label="Quality" steps={['A', 'B', 'C', 'D']} labels="all" labelPosition="bottom" />)
+    for (const step of ['A', 'B', 'C', 'D']) expect(screen.getByText(step)).toBeInTheDocument()
+  })
+
+  test('Dual Range can keep its bubbles up, show ends and draw ticks', () => {
+    const { container } = render(<DualRange variant="plain" label="Price" defaultValue={[10, 90]} bubbles="always" showEnds ticks={5} prefix="$" />)
+    expect(screen.getAllByText('$10').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('$90').length).toBeGreaterThan(0)
+    expect(container.querySelectorAll('[data-slot=dual-range] span[style*="left"]').length).toBeGreaterThanOrEqual(5)
+    expect(render(<DualRange variant="plain" label="Price" bubbles="never" />).container.textContent).toBe('')
+  })
+
+  test('the dial turns the sweep you ask for and shows its ends', () => {
+    expect(dialFraction({ clientX: 100, clientY: 50 }, { left: 0, top: 0, width: 100, height: 100 } as DOMRect, 180)).toBe(1)
+    render(<DialSlider aria-label="Gain" defaultValue={10} showRange unit="%" min={5} max={95} />)
+    expect(screen.getByText('5%')).toBeInTheDocument()
+    expect(screen.getByText('95%')).toBeInTheDocument()
+  })
+
+  test('the waveform draws as many bars as it is asked for, with a playhead', () => {
+    const { container } = render(<WaveformSlider aria-label="Seek" bars={30} showPlayhead />)
+    expect(container.querySelectorAll('[aria-hidden=true] > span')).toHaveLength(30)
+    expect(container.querySelector('span.w-0\\.5')).not.toBeNull()
   })
 })

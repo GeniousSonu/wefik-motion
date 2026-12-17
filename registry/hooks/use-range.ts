@@ -1,7 +1,7 @@
 'use client'
 
 import { animate, useMotionValue, type Transition } from 'motion/react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useMotionSafe } from '@/hooks/wefik/use-motion-safe'
 import { clamp, fromFraction, snapTo, toFraction } from '@/lib/wefik/range'
 import { springs } from '@/lib/wefik/springs'
@@ -19,6 +19,10 @@ export type RangeProps = {
   disabled?: boolean
   /** Adds a hidden input, so the slider posts with a form. */
   name?: string
+  /** How stiff the settling spring is, when the handle eases onto a value after a key or a let-go. Higher is snappier. */
+  stiffness?: number
+  /** How quickly the settling spring dies down. Lower wobbles more. */
+  damping?: number
 }
 
 export type UseRangeOptions = RangeProps & {
@@ -37,7 +41,8 @@ const noop = () => {}
  * The shared behaviour of the sliders: a value that is controlled or not, pointer dragging, and the keys and ARIA of a slider.
  * Put `trackProps` on the area the pointer drags and `thumbProps` on the one element that takes focus.
  */
-export function useRange({ min = 0, max = 100, step = 1, value, defaultValue, onValueChange, disabled, orientation = 'horizontal', fractionFrom, onScrub = noop, spring = springs.snap }: UseRangeOptions) {
+export function useRange({ min = 0, max = 100, step = 1, value, defaultValue, onValueChange, disabled, orientation = 'horizontal', fractionFrom, onScrub = noop, spring: base = springs.snap, stiffness, damping }: UseRangeOptions) {
+  const spring = useMemo<Transition>(() => (stiffness === undefined && damping === undefined ? base : { type: 'spring', stiffness: stiffness ?? 500, damping: damping ?? 32 }), [base, stiffness, damping])
   const [own, setOwn] = useState(() => snapTo(defaultValue ?? (min + max) / 2, min, max, step))
   const [dragging, setDragging] = useState(false)
   const trackRef = useRef<HTMLDivElement>(null)

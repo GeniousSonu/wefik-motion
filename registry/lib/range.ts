@@ -42,3 +42,27 @@ export function seededNoise(count: number, seed = 1): number[] {
   }
   return Array.from({ length: Math.max(0, Math.floor(count)) }, next)
 }
+
+/** The colours a slider lets you set. Anything left out keeps the slider's own light and dark colours. */
+export type RangeColors = {
+  /** The colour of the filled part, the ring and the lit parts. */
+  accent?: string
+  /** The colour of the empty part. */
+  trackColor?: string
+  /** The colour of the handle. */
+  thumbColor?: string
+}
+
+/** CSS variables for the colours that were set: `--a` accent, `--t` track, `--k` thumb. */
+export function colorVars({ accent, trackColor, thumbColor }: RangeColors): Record<string, string> {
+  const vars: Record<string, string> = {}
+  if (accent) vars['--a'] = accent
+  if (trackColor) vars['--t'] = trackColor
+  if (thumbColor) vars['--k'] = thumbColor
+  return vars
+}
+
+/** A number as it is shown: rounded to `decimals`, with a prefix and a unit around it. */
+export function formatValue(value: number, { decimals = 0, prefix = '', unit = '' }: { decimals?: number; prefix?: string; unit?: string } = {}): string {
+  return `${prefix}${value.toFixed(Math.max(0, Math.min(6, Math.floor(decimals))))}${unit}`
+}

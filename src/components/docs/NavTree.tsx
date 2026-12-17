@@ -5,6 +5,9 @@ import { usePathname } from 'next/navigation'
 import type { NavGroup } from '@/catalog/navigation'
 import { Icon } from './icons'
 
+/** Each section inside a group gets its own icon, so it reads as a heading and not a page. */
+const groupIcons: Record<string, 'range' | 'color'> = { Range: 'range', Color: 'color' }
+
 export function NavTree({ groups }: { groups: NavGroup[] }) {
   const path = usePathname()
 
@@ -21,7 +24,12 @@ export function NavTree({ groups }: { groups: NavGroup[] }) {
           <ul className="mt-1 ml-5 space-y-0.5 border-l border-border pl-2">
             {group.items.map((item, index) => (
               <li key={item.href}>
-                {item.group && item.group !== group.items[index - 1]?.group && <p className="px-3 pt-2 pb-1 text-[11px] font-medium tracking-wide text-muted uppercase">{item.group}</p>}
+                {item.group && item.group !== group.items[index - 1]?.group && (
+                  <p className="mt-2 mb-1 flex items-center gap-2 rounded-md bg-fg/5 px-3 py-1.5 text-xs font-semibold tracking-wide text-fg uppercase">
+                    {item.group in groupIcons && <Icon name={groupIcons[item.group]} className="size-3.5 text-accent" />}
+                    {item.group}
+                  </p>
+                )}
                 <Link
                   href={item.href}
                   aria-current={path === item.href ? 'page' : undefined}
