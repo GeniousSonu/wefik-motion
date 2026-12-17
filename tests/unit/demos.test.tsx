@@ -6,7 +6,7 @@ import { mockMedia } from '../helpers/match-media'
 test('the image dissolve demo is a tall page with the picture partway down, so scrolling shows the effect', () => {
   mockMedia({ '(prefers-reduced-motion: reduce)': false })
   const { container } = render(<ImageDissolveDemo scrub grain={40} />)
-  expect(screen.getByAltText('A cyan mountain on violet')).toBeInTheDocument()
+  expect(screen.getByAltText('Dark navy plates over ember shards')).toBeInTheDocument()
   // Nothing in it is a box or a label of its own: the stage does the scrolling.
   expect(screen.queryByRole('region')).toBeNull()
   expect(container.firstElementChild?.className).toContain('min-h-[')
@@ -15,7 +15,7 @@ test('the image dissolve demo is a tall page with the picture partway down, so s
 test('with scrolling off, the progress control drives a single centred picture', () => {
   mockMedia({ '(prefers-reduced-motion: reduce)': false })
   const { container } = render(<ImageDissolveDemo scrub={false} progress={0.25} grain={40} />)
-  expect((screen.getByAltText('A cyan mountain on violet') as HTMLElement).style.opacity).toBe('0.25')
+  expect((screen.getByAltText('Dark navy plates over ember shards') as HTMLElement).style.opacity).toBe('0.25')
   expect(container.firstElementChild?.className).not.toContain('min-h-[')
 })
 
