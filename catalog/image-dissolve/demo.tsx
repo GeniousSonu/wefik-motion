@@ -28,9 +28,9 @@ export default function ImageDissolveDemo({ scrub = true, progress = 0.5, grain 
 
   // The stage scrolls like a page and the picture sits partway down it, out of sight at first.
   return (
-    <div className="mx-auto flex min-h-[1250px] w-full max-w-md flex-col justify-between py-4">
+    <div className="mx-auto flex min-h-[1450px] w-full max-w-md flex-col justify-between py-4">
       <div className="space-y-6">
-        <p className="text-sm font-medium text-neutral-500">Scroll down ↓</p>
+        <p className="text-sm font-medium text-muted">Scroll down ↓</p>
         <Lines widths={['100%', '92%', '97%', '60%']} />
       </div>
       <ImageDissolve {...picture} grain={grain} className="w-full rounded-2xl" />

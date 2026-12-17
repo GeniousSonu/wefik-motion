@@ -166,7 +166,8 @@ test.describe('component page layout', () => {
     const inside = page.frameLocator('iframe[title="Resized preview"]')
     await expect(inside.getByRole('button', { name: 'Hover near me' })).toBeVisible()
     // The card is 320 wide, less its 1px border on each side.
-    expect(await inside.locator('body').evaluate(() => window.innerWidth)).toBe(318)
+    // The card eases to that width, so wait for it rather than reading it mid-way.
+    await expect.poll(() => inside.locator('body').evaluate(() => window.innerWidth)).toBe(318)
     // The card is narrower but as tall as before, and the room it sits in does not change size.
     const stage = (await page.getByTestId('stage').boundingBox())!
     expect(stage.width).toBeLessThan(400)
