@@ -31,7 +31,7 @@ export function useRefraction(ref: RefObject<HTMLElement | null>, { radius, beve
     () => false,
   )
   const solid = useMediaQuery('(prefers-reduced-transparency: reduce)')
-  const visible = useOnScreen(ref)
+  const visible = useOnScreen(ref, { pauseWhenHidden: true })
   const allowed = enabled && supported && !solid && visible
   const [size, setSize] = useState<{ width: number; height: number } | null>(null)
   const [held, setHeld] = useState(false)

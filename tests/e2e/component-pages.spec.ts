@@ -152,20 +152,30 @@ test.describe('component page layout', () => {
     expect(await sidebar.evaluate((node: HTMLElement) => node.offsetWidth - node.clientWidth)).toBe(0)
   })
 
-  test('the phone view really is phone sized and follows the settings', async ({ page }) => {
+  test('a dragged-narrow preview really is that wide and follows the settings', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'the resize grip is for wide screens')
     const errors = collectErrors(page)
     await page.goto('/components/magnetic-button')
-    // Taps made before React has hydrated are ignored, so try until it takes.
+    const handle = page.getByRole('separator', { name: 'Drag to resize preview' })
+    // Keys pressed before React has hydrated do nothing, so try until a frame appears.
     await expect(async () => {
-      const phone = page.getByRole('button', { name: 'Phone', exact: true })
-      await phone.click()
-      await expect(phone).toHaveAttribute('aria-pressed', 'true', { timeout: 500 })
+      await handle.focus()
+      await handle.press('Home')
+      await expect(page.locator('iframe[title="Resized preview"]')).toBeVisible({ timeout: 500 })
     }).toPass()
-    const inside = page.frameLocator('iframe[title$="preview"]')
+    const inside = page.frameLocator('iframe[title="Resized preview"]')
     await expect(inside.getByRole('button', { name: 'Hover near me' })).toBeVisible()
-    expect(await inside.locator('body').evaluate(() => window.innerWidth)).toBe(390)
+    // The card is 320 wide, less its 1px border on each side.
+    expect(await inside.locator('body').evaluate(() => window.innerWidth)).toBe(318)
+    // The card is narrower but as tall as before, and the room it sits in does not change size.
+    const stage = (await page.getByTestId('stage').boundingBox())!
+    expect(stage.width).toBeLessThan(400)
+    await page.getByRole('separator', { name: 'Drag to resize preview' }).press('End')
+    await expect(page.locator('iframe')).toHaveCount(0)
+    expect(Math.round((await page.getByTestId('stage').boundingBox())!.height)).toBe(Math.round(stage.height))
+    await expect(page.getByTestId('stage').getByRole('button', { name: 'Hover near me' })).toBeVisible()
     await page.getByRole('textbox', { name: 'Label' }).fill('Pocket')
-    await expect(inside.getByRole('button', { name: 'Pocket' })).toBeVisible()
+    await expect(page.getByTestId('stage').getByRole('button', { name: 'Pocket' })).toBeVisible()
     expect(errors).toEqual([])
   })
 })
@@ -222,9 +232,9 @@ test('the wide header is one row, and its tools explain themselves on hover', as
   const tools = (await page.locator('[data-tools]').boundingBox())!
   expect(tools.x + tools.width).toBeGreaterThan(1380)
 
-  const tip = page.getByRole('tooltip', { includeHidden: true }).filter({ hasText: 'Phone' })
+  const tip = page.getByRole('tooltip', { includeHidden: true }).filter({ hasText: 'Replay animation' })
   await expect(tip).toHaveCSS('opacity', '0')
-  await page.getByRole('button', { name: 'Phone', exact: true }).hover()
+  await page.getByRole('button', { name: 'Replay animation', exact: true }).hover()
   await expect(tip).toHaveCSS('opacity', '1')
 })
 
@@ -340,30 +350,17 @@ test('Image Dissolve dissolves as the preview itself is scrolled, and its option
   await expect.poll(opacity).toBe(0.5)
 })
 
-test("the preview's own theme button sets the component's theme, whatever the site theme is", async ({ page }) => {
-  const panel = page.getByTestId('stage').getByRole('group', { name: 'Colors', exact: true })
-  const background = () => panel.evaluate((element) => getComputedStyle(element).backgroundColor)
-  const stageLook = () => page.getByTestId('stage').evaluate((element) => { const style = getComputedStyle(element); return `${style.backgroundColor}|${style.backgroundImage}` })
-  const siteIsDark = (dark: boolean) => expect(page.locator('html')).toHaveClass(dark ? /dark/ : /^((?!dark).)*$/)
-  for (const [site, other, expected] of [
-    ['light', 'dark', 'rgb(38, 38, 38)'],
-    ['dark', 'light', 'rgb(255, 255, 255)'],
+test('the preview follows the site theme, and has no theme or background choice of its own', async ({ page }) => {
+  for (const [site, expected] of [
+    ['light', 'rgb(255, 255, 255)'],
+    ['dark', 'rgb(38, 38, 38)'],
   ] as const) {
     await page.emulateMedia({ colorScheme: site })
     await page.goto('/components/color-picker')
-    await siteIsDark(site === 'dark')
-    const before = await stageLook()
-    // The first click can land before the page has started up.
-    await expect(async () => {
-      await page.getByRole('button', { name: `Switch preview to ${other} theme` }).click({ timeout: 1000 })
-      expect(await background()).toBe(expected)
-    }).toPass()
-    await siteIsDark(site === 'dark')
-    // Only the component changes: the stage's background stays exactly as it was.
-    expect(await stageLook()).toBe(before)
-    // The Background buttons change only the background.
-    await page.getByRole('group', { name: 'Preview background' }).getByRole('button', { name: site }).click()
-    expect(await background()).toBe(expected)
+    await expect(page.locator('html')).toHaveClass(site === 'dark' ? /dark/ : /^((?!dark).)*$/)
+    await expect(page.getByTestId('stage').getByRole('group', { name: 'Colors', exact: true })).toHaveCSS('background-color', expected)
+    await expect(page.getByRole('button', { name: /Switch preview to/ })).toHaveCount(0)
+    await expect(page.getByRole('group', { name: 'Preview background' })).toHaveCount(0)
   }
 })
 

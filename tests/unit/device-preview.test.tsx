@@ -1,4 +1,4 @@
-import { act, render, screen, within } from '@testing-library/react'
+import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { demos } from '@/catalog/demos'
 import type { Control } from '@/catalog/types'
@@ -18,42 +18,70 @@ demos.echo = (props) => <output data-testid="echo">{JSON.stringify(props)}</outp
 const echo = () => JSON.parse(screen.getByTestId('echo').textContent!)
 const playground = () => render(<Playground name="echo" componentName="Echo" controls={controls} props={[]} header={<h1>Echo</h1>}><p>the rest</p></Playground>)
 const frame = () => document.querySelector('iframe')
+/** Narrows the live component a little with the keyboard, which turns it into a frame. */
+const narrow = async () => {
+  screen.getByRole('separator', { name: 'Drag to resize preview' }).focus()
+  await userEvent.keyboard('{ArrowLeft}')
+}
 
-beforeEach(() => mockMedia({}))
+beforeEach(() => {
+  mockMedia({})
+  // jsdom has no layout: say the stage has room for 1000 pixels.
+  vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(1000)
+})
 
 test('the settings live in their own panel beside the page, not inside the preview', () => {
   playground()
   const panel = within(screen.getByRole('complementary', { name: 'Customize' }))
   expect(panel.getByRole('form', { name: 'Controls' })).toBeInTheDocument()
-  expect(panel.getByRole('group', { name: 'Preview background' })).toBeInTheDocument()
+  expect(panel.queryByRole('group', { name: 'Preview background' })).toBeNull()
   expect(screen.getByRole('heading', { name: 'Echo' })).toBeInTheDocument()
   expect(screen.getByText('the rest')).toBeInTheDocument()
 })
 
-test.each([
-  ['Phone', '390'],
-  ['Tablet', '768'],
-])('%s view shows the component in a frame %s pixels wide', async (device, width) => {
+test('the preview is the live component until its edge is dragged, and there are no device buttons', async () => {
   playground()
-  expect(screen.getByRole('button', { name: 'Desktop' })).toHaveAttribute('aria-pressed', 'true')
   expect(frame()).toBeNull()
-  await userEvent.click(screen.getByRole('button', { name: device }))
+  expect(screen.getByTestId('echo')).toBeInTheDocument()
+  for (const name of ['Desktop', 'Tablet', 'Phone']) expect(screen.queryByRole('button', { name })).toBeNull()
+  await narrow()
   expect(frame()).toHaveAttribute('src', '/preview/echo')
-  expect(frame()).toHaveAttribute('width', width)
+  expect(frame()).toHaveAttribute('title', 'Resized preview')
+  expect(screen.getByTestId('stage')).toHaveStyle({ width: '984px' })
   expect(screen.queryByTestId('echo')).toBeNull()
+})
+
+test('the room for the preview keeps its size however narrow the card is dragged', async () => {
+  playground()
+  const size = () => screen.getByTestId('stage').parentElement!.className.match(/h-\[[^\]]+\]/)?.[0]
+  const before = size()
+  expect(before).toBeDefined()
+  await narrow()
+  expect(size()).toBe(before)
+  await userEvent.keyboard('{Home}')
+  expect(screen.getByTestId('stage')).toHaveStyle({ width: '320px' })
+  expect(size()).toBe(before)
+})
+
+test('dragging back out to the full width returns to the live component', async () => {
+  playground()
+  await narrow()
+  await userEvent.keyboard('{End}')
+  expect(frame()).toBeNull()
+  expect(screen.getByTestId('echo')).toBeInTheDocument()
 })
 
 test('the frame receives the settings when ready and when they change', async () => {
   playground()
-  await userEvent.click(screen.getByRole('button', { name: 'Phone' }))
+  await narrow()
   const child = frame()!.contentWindow!
   const post = vi.spyOn(child, 'postMessage')
   act(() => {
     window.dispatchEvent(new MessageEvent('message', { data: { type: 'wefik:ready' }, origin: location.origin, source: child }))
   })
-  expect(post).toHaveBeenLastCalledWith({ type: 'wefik:preview', values: { children: 'Hi', on: true }, background: 'grid', theme: null }, location.origin)
+  expect(post).toHaveBeenLastCalledWith({ type: 'wefik:preview', values: { children: 'Hi', on: true } }, location.origin)
   await userEvent.click(screen.getByRole('checkbox', { name: 'On' }))
-  expect(post).toHaveBeenLastCalledWith({ type: 'wefik:preview', values: { children: 'Hi', on: false }, background: 'grid', theme: null }, location.origin)
+  expect(post).toHaveBeenLastCalledWith({ type: 'wefik:preview', values: { children: 'Hi', on: false } }, location.origin)
 })
 
 test('the preview opens in a new tab with the current settings, and in full screen', async () => {
@@ -63,7 +91,7 @@ test('the preview opens in a new tab with the current settings, and in full scre
   expect(link).toHaveAttribute('target', '_blank')
   const [path, hash] = link.getAttribute('href')!.split('#')
   expect(path).toBe('/preview/echo')
-  expect(JSON.parse(decodeURIComponent(hash))).toEqual({ values: { children: 'Hi', on: false }, background: 'grid', theme: null })
+  expect(JSON.parse(decodeURIComponent(hash))).toEqual({ values: { children: 'Hi', on: false } })
   const full = vi.fn()
   screen.getByTestId('stage').requestFullscreen = full
   await userEvent.click(screen.getByRole('button', { name: 'Full screen' }))
@@ -80,27 +108,25 @@ test('the standalone preview follows its parent and nobody else', () => {
   expect(echo()).toEqual({ children: 'Hi', on: true })
   const send = (origin: string) =>
     act(() => {
-      window.dispatchEvent(new MessageEvent('message', { data: { type: 'wefik:preview', values: { on: false }, background: 'light', theme: 'dark' }, origin, source: window.parent }))
+      window.dispatchEvent(new MessageEvent('message', { data: { type: 'wefik:preview', values: { on: false } }, origin, source: window.parent }))
     })
   send('https://elsewhere.test')
   expect(echo()).toEqual({ children: 'Hi', on: true })
   send(location.origin)
   expect(echo()).toEqual({ children: 'Hi', on: false })
-  expect(screen.getByTestId('preview-screen')).toHaveAttribute('data-background', 'light')
-  // Its theme is set apart from the background.
-  expect(screen.getByTestId('theme-scope').className).toMatch(/(^|\s)dark(\s|$)/)
-  expect(screen.getByTestId('preview-screen').className).not.toMatch(/(^|\s)dark(\s|$)/)
 })
 
-test('the preview theme travels to the frame and to a new tab', async () => {
+test('a resized preview follows the site theme as it changes', async () => {
   playground()
-  await userEvent.click(screen.getByRole('button', { name: 'Phone' }))
-  const child = frame()!.contentWindow!
-  const post = vi.spyOn(child, 'postMessage')
-  await userEvent.click(screen.getByRole('button', { name: 'Switch preview to dark theme' }))
-  expect(post).toHaveBeenLastCalledWith(expect.objectContaining({ theme: 'dark' }), location.origin)
-  const hash = screen.getByRole('link', { name: 'Open preview in a new tab' }).getAttribute('href')!.split('#')[1]
-  expect(JSON.parse(decodeURIComponent(hash)).theme).toBe('dark')
+  await narrow()
+  // jsdom never loads the frame's page, so give it a document to watch.
+  const page = document.implementation.createHTMLDocument('')
+  Object.defineProperty(frame()!, 'contentDocument', { value: page })
+  const child = () => page.documentElement
+  act(() => void document.documentElement.classList.add('dark'))
+  await waitFor(() => expect(child().classList.contains('dark')).toBe(true))
+  act(() => void document.documentElement.classList.remove('dark'))
+  await waitFor(() => expect(child().classList.contains('dark')).toBe(false))
 })
 
 test('the standalone preview reads settings from its address', async () => {

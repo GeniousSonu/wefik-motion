@@ -12,6 +12,8 @@ export interface ShaderOptions {
   active: boolean
   /** Uploaded once; the key is the sampler's uniform name. */
   textures?: Record<string, TexImageSource>
+  /** The most device pixels per CSS pixel to draw. Fewer pixels cost the GPU less. Defaults to 2; a decorative canvas can use 1. */
+  maxPixelRatio?: number
 }
 
 /** Draws a fragment shader over a canvas, with a `supported` flag for the fallback. */
@@ -32,7 +34,8 @@ export function useShaderCanvas(ref: RefObject<HTMLCanvasElement | null>, option
     const canvas = ref.current
     if (!canvas) return
     const report = (value: boolean) => queueMicrotask(() => setSupported(value))
-    const gl = canvas.getContext('webgl')
+    // No antialiasing, depth or stencil: a full-screen shader needs none, and each one costs memory and fill rate.
+    const gl = canvas.getContext('webgl', { antialias: false, depth: false, stencil: false })
     const program = gl && createProgram(gl, fragment)
     if (!gl || !program) {
       report(false)
@@ -65,18 +68,31 @@ export function useShaderCanvas(ref: RefObject<HTMLCanvasElement | null>, option
       gl.uniform1i(gl.getUniformLocation(program, name), unit)
     })
 
+    // Looking a uniform up by name is a string search inside the driver, so each name is asked for once.
+    const locations = new Map<string, WebGLUniformLocation | null>()
+    const locate = (name: string) => {
+      if (!locations.has(name)) locations.set(name, gl.getUniformLocation(program, name))
+      return locations.get(name) ?? null
+    }
+    const resolution = locate('u_resolution')
+    let drawnWidth = -1
+    let drawnHeight = -1
+
     draw.current = (time) => {
-      const ratio = Math.min(window.devicePixelRatio || 1, 2)
+      const ratio = Math.min(window.devicePixelRatio || 1, latest.current.maxPixelRatio ?? 2)
       const width = Math.round(canvas.clientWidth * ratio)
       const height = Math.round(canvas.clientHeight * ratio)
-      if (canvas.width !== width || canvas.height !== height) {
+      // Resizing clears the canvas and resets the viewport, so both happen only when the size really changes.
+      if (drawnWidth !== width || drawnHeight !== height) {
+        drawnWidth = width
+        drawnHeight = height
         canvas.width = width
         canvas.height = height
+        gl.viewport(0, 0, width, height)
+        gl.uniform2f(resolution, width, height)
       }
-      gl.viewport(0, 0, width, height)
-      gl.uniform2f(gl.getUniformLocation(program, 'u_resolution'), width, height)
       for (const [name, value] of Object.entries(latest.current.uniforms(time))) {
-        const location = gl.getUniformLocation(program, name)
+        const location = locate(name)
         if (typeof value === 'number') gl.uniform1f(location, value)
         else if (value.length === 2) gl.uniform2fv(location, value)
         else if (value.length === 3) gl.uniform3fv(location, value)

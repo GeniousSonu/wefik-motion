@@ -273,3 +273,12 @@ input[type="checkbox"] {
 .hero-fade {
   mask-image: radial-gradient(ellipse 60% 70% at 50% 40%, #000 25%, transparent 100%);
 }
+
+/* While a preview is being resized, frames let the pointer through and the cursor stays a resize cursor. */
+html.resizing {
+  cursor: ew-resize;
+  user-select: none;
+}
+html.resizing iframe {
+  pointer-events: none;
+}

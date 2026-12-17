@@ -3,13 +3,13 @@
 import Link from 'next/link'
 import { useRef } from 'react'
 import { demos } from '@/catalog/demos'
-import { useOnScreen } from '@/hooks/wefik/use-on-screen'
+import { useNearOnce } from '@/hooks/wefik/use-on-screen'
 
 /** A large rounded card holding the real component, with its name and line below. */
 export function Showcase({ name, title, description, defaults, className = '' }: { name: string; title: string; description: string; defaults: Record<string, unknown>; className?: string }) {
   const stage = useRef<HTMLDivElement>(null)
-  // Only a card in view runs its animation, and WebGL is let go when it scrolls away.
-  const visible = useOnScreen(stage)
+  // The card mounts just before it scrolls in and then stays: each part pauses its own loop off screen.
+  const visible = useNearOnce(stage)
   const Demo = demos[name]
 
   return (

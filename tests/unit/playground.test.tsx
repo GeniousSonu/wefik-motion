@@ -65,10 +65,21 @@ test('copies the current configuration', async () => {
   expect(await navigator.clipboard.readText()).toBe('<Probe strength={0.8}>Hi</Probe>')
 })
 
-test('the preview background can be switched', async () => {
+test('the share link copies this preview with its current settings', async () => {
+  const user = userEvent.setup()
   render(<Playground name="probe" componentName="Probe" controls={controls} props={props} />)
-  await userEvent.click(screen.getByRole('button', { name: 'light' }))
-  expect(screen.getByTestId('stage')).toHaveAttribute('data-background', 'light')
+  await user.click(screen.getByRole('button', { name: 'Copy share link' }))
+  const link = await navigator.clipboard.readText()
+  expect(link).toMatch(new RegExp(`^${location.origin}/preview/probe#`))
+  expect(JSON.parse(decodeURIComponent(link.split('#')[1]))).toHaveProperty('values')
+})
+
+test('there is no background or theme choice for the preview: it follows the site', () => {
+  render(<Playground name="probe" componentName="Probe" controls={controls} props={props} />)
+  expect(screen.queryByText('Background')).toBeNull()
+  expect(screen.queryByRole('group', { name: 'Preview background' })).toBeNull()
+  expect(screen.queryByRole('button', { name: /Switch preview to/ })).toBeNull()
+  expect(screen.queryByTestId('theme-scope')).toBeNull()
 })
 
 test('a crashing preview shows a message and recovers', () => {
@@ -106,12 +117,14 @@ test('Replay starts the preview over, keeping the settings', async () => {
   expect(screen.getByTestId('counter')).toHaveTextContent('Go')
 })
 
-test('Replay reloads a phone or tablet frame too', async () => {
+test('Replay reloads a resized frame too', async () => {
+  vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(1000)
   render(<Playground name="counter" componentName="Counter" controls={controls} props={props} />)
-  await userEvent.click(screen.getByRole('button', { name: 'Phone' }))
-  const before = screen.getByTitle('Phone preview')
+  screen.getByRole('separator', { name: 'Drag to resize preview' }).focus()
+  await userEvent.keyboard('{ArrowLeft}')
+  const before = screen.getByTitle('Resized preview')
   await userEvent.click(screen.getByRole('button', { name: 'Replay animation' }))
-  expect(screen.getByTitle('Phone preview')).not.toBe(before)
+  expect(screen.getByTitle('Resized preview')).not.toBe(before)
 })
 
 test('Replay also recovers a preview that crashed', async () => {
@@ -130,26 +143,3 @@ test('a scroll-driven component gets a stage that scrolls like a page', () => {
   expect(screen.getByTestId('stage').className).toContain('overflow-y-auto')
 })
 
-test('the preview has its own theme button, separate from the background', async () => {
-  render(<Playground name="probe" componentName="Probe" controls={controls} props={props} />)
-  const stage = screen.getByTestId('stage')
-  const theme = (name: RegExp | string) => screen.getByRole('button', { name })
-  // Only the component's own wrapper carries the theme; the stage and its background never do.
-  const scope = () => screen.getByTestId('theme-scope')
-  const has = (word: string) => new RegExp(`(^|\\s)${word}(\\s|$)`).test(scope().className)
-  const stageThemed = () => /(^|\s)(dark|light)(\s|$)/.test(stage.className)
-  expect(has('dark') || has('light')).toBe(false)
-  // The site is light here, so the button offers dark.
-  await userEvent.click(theme('Switch preview to dark theme'))
-  expect(has('dark')).toBe(true)
-  expect(stageThemed()).toBe(false)
-  await userEvent.click(theme('Switch preview to light theme'))
-  expect(has('light')).toBe(true)
-  expect(has('dark')).toBe(false)
-  expect(stageThemed()).toBe(false)
-  // Choosing a background changes only the background.
-  await userEvent.click(screen.getByRole('button', { name: 'dark' }))
-  expect(has('light')).toBe(true)
-  expect(stage.className).toContain('bg-[#0a0a0a]')
-  expect(document.documentElement.classList.contains('dark')).toBe(false)
-})

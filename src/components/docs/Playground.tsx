@@ -1,9 +1,9 @@
 'use client'
 
-import { useRef, useState, useSyncExternalStore } from 'react'
+import { useRef, useState } from 'react'
 import { demos } from '@/catalog/demos'
 import type { Control, PropDoc, Snippet } from '@/catalog/types'
-import { backgrounds, type Background, type PreviewTheme } from '@/lib/preview-config'
+import { stageBackground } from '@/lib/preview-config'
 import { toJsx } from '@/lib/to-jsx'
 import { controlRow } from './control-row'
 import { ControlField } from './ControlField'
@@ -11,20 +11,12 @@ import { CopyButton } from './CopyButton'
 import { DeviceFrame } from './DeviceFrame'
 import { Icon } from './icons'
 import { PreviewBoundary } from './PreviewBoundary'
+import { ResizeHandle } from './ResizeHandle'
 import { Tooltip } from './Tooltip'
 import { segmentedItem, segmentedList } from './segmented-styles'
 
-const views = [
-  ['Desktop', 'desktop'],
-  ['Tablet', 'tablet'],
-  ['Phone', 'phone'],
-] as const
-/** Tells React when the site's own theme changes, so the button always offers the other one. */
-function watchSiteTheme(notify: () => void) {
-  const observer = new MutationObserver(notify)
-  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
-  return () => observer.disconnect()
-}
+/** Dashed lines, 40px apart, as a mask: the colour comes from the layer it is cut from, so it follows the theme. */
+const dashedGrid = `url("data:image/svg+xml,${encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40'><path d='M39.5 0V40M0 39.5H40' stroke='black' stroke-width='1' stroke-dasharray='4 4' fill='none'/></svg>")}")`
 
 const tool = 'grid size-7 place-items-center rounded-md text-muted transition-colors hover:bg-raised hover:text-fg aria-pressed:bg-raised aria-pressed:text-fg'
 
@@ -55,18 +47,18 @@ export function Playground({
 }) {
   const defaults = () => Object.fromEntries(controls.map((control) => [control.prop, control.default]))
   const [values, setValues] = useState<Record<string, unknown>>(defaults)
-  const [background, setBackground] = useState<Background>('grid')
-  // Null follows the site; the theme button sets the component's own theme without touching the site.
-  const [theme, setTheme] = useState<PreviewTheme>(null)
-  const siteTheme = useSyncExternalStore(watchSiteTheme, () => (document.documentElement.classList.contains('dark') ? 'dark' : 'light'), () => 'light')
-  const shown = theme ?? siteTheme
-  const other = shown === 'dark' ? 'light' : 'dark'
   // A new key gives a crashed preview a fresh start as soon as any value changes.
   const [revision, setRevision] = useState(0)
   const [crashed, setCrashed] = useState(false)
   const [view, setView] = useState<'Preview' | 'Code'>('Preview')
-  const [device, setDevice] = useState<(typeof views)[number][0]>('Desktop')
+  // Null is the live component at full width; a number is a window of that width, so breakpoints fire as on a screen that size.
+  const [width, setWidth] = useState<number | null>(null)
+  const resized = width !== null
+  const [dragging, setDragging] = useState(false)
+  const [shared, setShared] = useState(false)
+  // The stage is the card that narrows; the slot is the room it has, which never changes size.
   const stage = useRef<HTMLDivElement>(null)
+  const slot = useRef<HTMLDivElement>(null)
   const Demo = demos[name]
 
   const change = (next: Record<string, unknown>) => {
@@ -81,7 +73,19 @@ export function Playground({
     setCrashed(false)
     setRevision((current) => current + 1)
   }
-  const newTab = `/preview/${name}#${encodeURIComponent(JSON.stringify({ values, background, theme }))}`
+  // All the room is the live component again; anything narrower is a window of that width.
+  const resize = (next: number, max: number) => setWidth(next >= max ? null : next)
+  // The link opens this preview on its own, with the settings as they are now.
+  const share = async () => {
+    try {
+      await navigator.clipboard.writeText(`${location.origin}${newTab}`)
+      setShared(true)
+      setTimeout(() => setShared(false), 2000)
+    } catch {
+      window.prompt('Copy this link', `${location.origin}${newTab}`)
+    }
+  }
+  const newTab = `/preview/${name}#${encodeURIComponent(JSON.stringify({ values }))}`
 
   return (
     <div className="space-y-12 xl:grid xl:grid-cols-[minmax(0,1fr)_17rem] xl:gap-x-10 xl:space-y-0">
@@ -99,23 +103,15 @@ export function Playground({
               </div>
             )}
             <div hidden={view !== 'Preview'} className="ml-auto">
-              <div role="group" aria-label="Preview size" className="flex gap-1 rounded-lg border border-border bg-surface p-1">
-                {views.map(([label, icon]) => (
-                  <Tooltip key={label} label={label}>
-                    <button type="button" aria-label={label} aria-pressed={label === device} onClick={() => setDevice(label)} className={tool}>
-                      <Icon name={icon} />
-                    </button>
-                  </Tooltip>
-                ))}
-                <span aria-hidden="true" className="mx-0.5 w-px bg-border" />
-                <Tooltip label={`${other[0].toUpperCase()}${other.slice(1)} theme`}>
-                  <button type="button" aria-label={`Switch preview to ${other} theme`} onClick={() => setTheme(other)} className={tool}>
-                    <Icon name={other === 'dark' ? 'moon' : 'sun'} />
-                  </button>
-                </Tooltip>
+              <div role="group" aria-label="Preview tools" className="flex gap-1 rounded-lg border border-border bg-surface p-1">
                 <Tooltip label="Replay animation">
                   <button type="button" aria-label="Replay animation" onClick={replay} className={tool}>
                     <Icon name="replay" />
+                  </button>
+                </Tooltip>
+                <Tooltip label={shared ? 'Link copied' : 'Copy share link'}>
+                  <button type="button" aria-label="Copy share link" onClick={share} className={tool}>
+                    <Icon name={shared ? 'check' : 'link'} />
                   </button>
                 </Tooltip>
                 <Tooltip label="Open in a new tab" side="top-end">
@@ -132,26 +128,47 @@ export function Playground({
             </div>
           </div>
           <div hidden={view !== 'Code'}>{code}</div>
-          {/* A frame inside a frame, around the component. */}
-          <div hidden={view !== 'Preview'} className="rounded-xl border border-border bg-surface p-2 shadow-sm">
+          {/* The slot is all the room the preview has and never changes size. The card inside it narrows, and the room it leaves shows a dashed grid. */}
+          <div hidden={view !== 'Preview'} ref={slot} className="relative flex h-[35rem]">
+            {/* The room behind the card, with its dashed grid: it only shows where the card has pulled back. */}
+            {resized && (
+              <div data-testid="full-size" aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden rounded-xl border border-border bg-raised">
+                <div className="absolute inset-0 bg-border" style={{ maskImage: dashedGrid, WebkitMaskImage: dashedGrid }} />
+              </div>
+            )}
             <div
               ref={stage}
               data-testid="stage"
-              {...(scrolls && device === 'Desktop' && { role: 'region', 'aria-label': 'Scrollable preview', tabIndex: 0 })}
-              data-background={background}
-              className={`rounded-lg border border-border ${scrolls && device === 'Desktop' ? 'block h-[28rem] overflow-y-auto' : 'grid min-h-96 place-items-center overflow-hidden'} ${device === 'Desktop' ? `p-8 ${backgrounds[background]}` : 'bg-code p-3'}`}
+              {...(scrolls && !resized && { role: 'region', 'aria-label': 'Scrollable preview', tabIndex: 0 })}
+              style={{ width: resized ? width : '100%', maxWidth: '100%' }}
+              className={`relative h-full flex-none rounded-xl border border-border shadow-sm ${dragging ? '' : 'transition-[width] duration-300'} ${resized ? 'bg-code' : stageBackground} ${!resized ? (scrolls ? 'block overflow-y-auto p-8' : 'grid place-items-center overflow-hidden p-8') : 'overflow-hidden'}`}
             >
-              {device === 'Desktop' ? (
-                // Only this wrapper takes the theme, so the stage and its background keep the site's look.
-                <div data-testid="theme-scope" className={`contents ${theme ?? ''}`}>
-                  <PreviewBoundary key={revision} onCrash={() => setCrashed(true)}>
-                    <Demo {...values} />
-                  </PreviewBoundary>
-                </div>
+              {!resized ? (
+                <PreviewBoundary key={revision} onCrash={() => setCrashed(true)}>
+                  <Demo {...values} />
+                </PreviewBoundary>
               ) : (
-                <DeviceFrame key={revision} name={name} device={device} values={values} background={background} theme={theme} />
+                <DeviceFrame key={revision} name={name} values={values} />
               )}
             </div>
+            {/* The width, in the room the card has left; it is simply cut off when there is none. */}
+            {resized && (
+              <div className={`pointer-events-none absolute inset-y-0 right-0 flex items-end overflow-hidden px-3 pb-2 ${dragging ? '' : 'transition-[left] duration-300'}`} style={{ left: width }}>
+                <output className="font-mono text-xs whitespace-nowrap text-muted/70">{width}px</output>
+              </div>
+            )}
+            {/* Just outside the card's right edge, taking no room: the box is the same size with or without it. */}
+            <ResizeHandle
+              className={dragging ? '' : 'transition-[left] duration-300'}
+              style={{ left: resized ? `min(100%, ${width}px)` : '100%', marginLeft: 6 }}
+              onDragChange={setDragging}
+              bounds={() => {
+                // All the room the card can have: the slot itself.
+                const max = Math.floor(slot.current!.clientWidth)
+                return { width: resized ? Math.min(width, max) : max, max }
+              }}
+              onResize={resize}
+            />
           </div>
         </div>
       </div>
@@ -159,16 +176,6 @@ export function Playground({
       <aside aria-label="Customize" className="xl:col-start-2 xl:row-span-2 xl:row-start-1">
         <div className="no-scrollbar space-y-2 xl:sticky xl:top-20 xl:max-h-[calc(100dvh-6rem)] xl:overflow-y-auto xl:p-0.5">
           <h2 className="pb-1 text-xs font-semibold tracking-widest text-muted uppercase">Customize</h2>
-          <div className={controlRow}>
-            <span>Background</span>
-            <div role="group" aria-label="Preview background" className="flex gap-0.5">
-              {(Object.keys(backgrounds) as Background[]).map((option) => (
-                <button key={option} type="button" aria-pressed={option === background} onClick={() => setBackground(option)} className={`${segmentedItem} text-xs`}>
-                  {option}
-                </button>
-              ))}
-            </div>
-          </div>
           <form aria-label="Controls" onSubmit={(e) => e.preventDefault()} className="grid gap-2 sm:grid-cols-2 xl:grid-cols-1">
             {controls.map((control) => (
               <ControlField key={control.prop} control={control} value={values[control.prop]} onChange={(value) => change({ ...values, [control.prop]: value })} />

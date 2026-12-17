@@ -1,7 +1,7 @@
 /** A stand-in WebGL context that records the calls tests care about. */
 export function mockWebGL({ compiles = true } = {}) {
   const loseContext = vi.fn()
-  const calls = { deleteProgram: vi.fn(), drawArrays: vi.fn(), uniform1f: vi.fn(), viewport: vi.fn(), texImage2D: vi.fn() }
+  const calls = { deleteProgram: vi.fn(), drawArrays: vi.fn(), uniform1f: vi.fn(), viewport: vi.fn(), texImage2D: vi.fn(), uniform2f: vi.fn(), getUniformLocation: vi.fn((_: unknown, name: string) => name) }
   const gl = new Proxy(
     {
       ...calls,
@@ -9,7 +9,6 @@ export function mockWebGL({ compiles = true } = {}) {
       getProgramParameter: () => true,
       getExtension: () => ({ loseContext }),
       getAttribLocation: () => 0,
-      getUniformLocation: (_: unknown, name: string) => name,
       createShader: () => ({}),
       createProgram: () => ({}),
       createBuffer: () => ({}),
