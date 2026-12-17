@@ -4,7 +4,7 @@ import { ImageDissolve, type ImageDissolveProps } from '@/components/ui/image-di
 
 type Props = Pick<ImageDissolveProps, 'progress' | 'grain'> & { scrub?: boolean }
 
-const picture = { from: '/images/navy-plates.webp', to: '/images/ember-shards.webp', alt: 'Dark navy plates over ember shards' }
+const picture = { from: '/images/3d-renders/navy-plates.webp', to: '/images/3d-renders/ember-shards.webp', alt: 'Dark navy plates over ember shards' }
 
 /** Greyed-out lines that make the stage read as a page. */
 function Lines({ widths }: { widths: string[] }) {
