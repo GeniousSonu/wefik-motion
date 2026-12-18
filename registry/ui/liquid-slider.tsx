@@ -83,7 +83,7 @@ export function LiquidSlider({
   const text = formatValue(range.value, { decimals, unit, prefix })
 
   return (
-    <div className={cn('w-full min-w-48', valuePlacement === 'above' && showValue && 'space-y-1.5')} style={{ ...colorVars({ accent, trackColor, thumbColor }) }}>
+    <div className={cn('w-full min-w-48 [--a:#84cc16] dark:[--a:#a3e635]', valuePlacement === 'above' && showValue && 'space-y-1.5')} style={{ ...colorVars({ accent, trackColor, thumbColor }) }}>
       {showValue && valuePlacement === 'above' && (
         <div aria-hidden="true" className="text-right font-mono text-xs font-medium tabular-nums text-zinc-600 dark:text-zinc-300">
           {text}
@@ -96,7 +96,7 @@ export function LiquidSlider({
         data-slot="liquid-slider"
         style={{ ...range.trackProps.style, ...style, height, borderRadius: radius, boxShadow: glow ? `0 0 ${glow}px color-mix(in srgb, var(--a) 55%, transparent)` : undefined }}
         className={cn(
-          'relative w-full select-none overflow-hidden bg-[var(--t,#e4e4e7)] outline-none ring-1 ring-inset ring-black/10 [--a:#84cc16] focus-visible:ring-2 focus-visible:ring-[var(--a)] dark:bg-[var(--t,#27272a)] dark:ring-white/10 dark:[--a:#a3e635]',
+          'relative w-full select-none overflow-hidden bg-[var(--t,#e4e4e7)] outline-none ring-1 ring-inset ring-black/10 focus-visible:ring-2 focus-visible:ring-[var(--a)] dark:bg-[var(--t,#27272a)] dark:ring-white/10',
           disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer',
           className,
         )}
