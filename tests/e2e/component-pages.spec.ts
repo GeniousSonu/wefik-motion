@@ -30,6 +30,8 @@ for (const path of paths) {
   test.describe(path, () => {
     for (const colorScheme of ['dark', 'light'] as const) {
       test(`is clean and accessible in ${colorScheme}`, async ({ page }) => {
+        // CI has no GPU, so the shader backgrounds render in software while the scan runs and the page is slow to answer.
+        test.setTimeout(90_000)
         await page.emulateMedia({ colorScheme })
         const errors = collectErrors(page)
         await page.goto(path)
