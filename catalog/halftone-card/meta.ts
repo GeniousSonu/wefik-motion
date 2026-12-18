@@ -1,0 +1,56 @@
+import type { ComponentMeta } from '../types'
+
+export const halftoneCard: ComponentMeta = {
+  name: 'halftone-card',
+  title: 'Halftone Card',
+  description: 'A picture drawn as a field of dots that gives way to the real photo, spreading out from wherever the pointer comes in.',
+  category: 'cards',
+  addedIn: '0.3.0',
+  playable: true,
+  dependencies: [],
+  registryDependencies: ['utils'],
+  files: [{ path: 'registry/ui/halftone-card.tsx', type: 'registry:ui' }],
+  props: [
+    { name: 'image', type: "string", description: 'Address of the picture. A picture from another site needs to allow cross-origin use, or the dots are replaced by a simpler look.' },
+    { name: 'alt', type: "string", default: "''", description: 'Describes the picture for people who cannot see it.' },
+    { name: 'title', type: "string", default: "'Name'", description: 'Heading under the picture.' },
+    { name: 'subtitle', type: "string", default: "'Role'", description: 'Line under the heading.' },
+    { name: 'index', type: "string", description: 'A small number or label in the corner of the picture.' },
+    { name: 'href', type: "string", description: 'Where the round button goes. A plain button when left out.' },
+    { name: 'dotSize', type: "number", default: "'7'", description: 'Size of each dot cell in pixels. Smaller is finer.' },
+    { name: 'contrast', type: "number", default: "'1.2'", description: 'Brightness of the dots from 0.5 to 2.5.' },
+    { name: 'invert', type: "boolean", default: "'false'", description: 'Dots mark the light parts of the picture instead of the dark ones.' },
+    { name: 'reveal', type: "'spread' | 'follow' | 'fade'", default: "'spread'", description: 'How the real picture appears: spreading from the pointer, following it, or fading in.' },
+    { name: 'width', type: "number", default: "'280'", description: 'Width of the card in pixels.' },
+    { name: 'radius', type: "number", default: "'28'", description: 'Corner radius of the card in pixels.' },
+    { name: 'aspect', type: "number", default: "'0.8'", description: 'Width divided by height of the picture.' },
+    { name: 'surface', type: "string", description: 'Colour of the card, as a hex value.' },
+    { name: 'textColor', type: "string", description: 'Colour of the dots, text and button.' },
+    { name: 'showArrow', type: "boolean", default: "'true'", description: 'Show the round button.' },
+    { name: 'revealed', type: "boolean", default: "'false'", description: 'Show the real picture without waiting for the pointer.' },
+    { name: 'onAction', type: "() => void", description: 'Called when the round button is pressed and no href is set.' },
+  ],
+  controls: [
+    { type: 'text', prop: 'cardTitle', label: 'Title', default: 'Gerbera Daisy', demoOnly: true },
+    { type: 'text', prop: 'cardSubtitle', label: 'Subtitle', default: 'Botanical series', demoOnly: true },
+    { type: 'text', prop: 'cardIndex', label: 'Index', default: '03', demoOnly: true },
+    { type: 'select', prop: 'reveal', label: 'Reveal', options: ['spread', 'follow', 'fade'], default: 'spread' },
+    { type: 'range', prop: 'dotSize', label: 'Dot size', min: 3, max: 16, step: 1, default: 7 },
+    { type: 'range', prop: 'contrast', label: 'Dot contrast', min: 0.5, max: 2.5, step: 0.1, default: 1.2 },
+    { type: 'boolean', prop: 'invert', label: 'Invert dots', default: false },
+    { type: 'range', prop: 'width', label: 'Width', min: 220, max: 420, step: 10, default: 280 },
+    { type: 'range', prop: 'radius', label: 'Card radius', min: 0, max: 48, step: 2, default: 28 },
+    { type: 'range', prop: 'aspect', label: 'Picture shape', min: 0.6, max: 1.4, step: 0.05, default: 0.8 },
+    { type: 'color', prop: 'surface', label: 'Card colour', default: '' },
+    { type: 'color', prop: 'textColor', label: 'Dot and text colour', default: '' },
+    { type: 'boolean', prop: 'showArrow', label: 'Round button', default: true },
+    { type: 'boolean', prop: 'revealed', label: 'Show picture', default: false },
+  ],
+  snippet: { attributes: 'image="/portrait.jpg"' },
+  usage: `import { HalftoneCard } from '@/components/ui/halftone-card'
+
+export function Example() {
+  return <HalftoneCard image="/portrait.jpg" alt="Ingrid Halvorsen" title="Ingrid Halvorsen" subtitle="Studio Lead" index="03" />
+}`,
+  related: ['gpu-pod-card', 'floating-icons-card'],
+}

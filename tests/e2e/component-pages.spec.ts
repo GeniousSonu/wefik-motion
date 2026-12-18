@@ -30,6 +30,8 @@ for (const path of paths) {
   test.describe(path, () => {
     for (const colorScheme of ['dark', 'light'] as const) {
       test(`is clean and accessible in ${colorScheme}`, async ({ page }) => {
+        // CI has no GPU, so the shader backgrounds render in software while the scan runs and the page is slow to answer.
+        test.setTimeout(90_000)
         await page.emulateMedia({ colorScheme })
         const errors = collectErrors(page)
         await page.goto(path)
@@ -114,9 +116,9 @@ test('search opens from the keyboard and goes to a component', async ({ page }) 
     await page.keyboard.press('Control+k')
     await expect(box).toBeVisible({ timeout: 1000 })
   }).toPass()
-  await box.fill('tilt')
+  await box.fill('gpu pod')
   await page.keyboard.press('Enter')
-  await expect(page).toHaveURL(/components\/tilt-card/)
+  await expect(page).toHaveURL(/components\/gpu-pod-card/)
 })
 
 test('a small phone gets a one-row header with a menu icon', async ({ page }) => {
@@ -242,7 +244,7 @@ test('the wide header is one row, and its tools explain themselves on hover', as
 test('no hidden tooltip widens the page on a small screen', async ({ page }) => {
   for (const width of [360, 412]) {
     await page.setViewportSize({ width, height: 800 })
-    await page.goto('/components/aurora-background')
+    await page.goto('/components/particle-rays')
     await expect(page.getByTestId('stage')).toBeVisible()
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0)
   }

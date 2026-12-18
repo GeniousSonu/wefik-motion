@@ -3,7 +3,7 @@ import { SectionHead } from './SectionHead'
 import { Showcase } from './Showcase'
 
 // One wide card for the biggest picture, then three narrow ones.
-const featured = ['aurora-background', 'magnetic-button', 'liquid-metal-button', 'push-button']
+const featured = ['cursor-spotlight', 'magnetic-button', 'liquid-metal-button', 'push-button']
 
 export function Components() {
   const items = featured.map((name) => catalog.find((item) => item.name === name)!)

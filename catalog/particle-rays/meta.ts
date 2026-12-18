@@ -1,0 +1,81 @@
+import type { ComponentMeta } from '../types'
+
+export const particleRays: ComponentMeta = {
+  name: 'particle-rays',
+  title: 'Particle Rays',
+  description: 'A beam of light with drifting dust, in WebGL. The dust sparkles around the pointer and a click sends a ripple through the rays.',
+  category: 'backgrounds',
+  addedIn: '0.3.0',
+  fill: true,
+  dependencies: [],
+  registryDependencies: ['utils'],
+  files: [{ path: 'registry/ui/particle-rays.tsx', type: 'registry:ui' }],
+  props: [
+    { name: 'children', type: "ReactNode", description: 'Content above the light.' },
+    { name: 'color', type: "string", default: "'#ff4d3d'", description: 'Colour of the rays, as a hex value.' },
+    { name: 'particleColor', type: "string", default: "'#ff9270'", description: 'Colour of the dust, as a hex value.' },
+    { name: 'intensity', type: "number", default: "'1'", description: 'Brightness of everything, from 0.2 to 2.' },
+    { name: 'spread', type: "number", default: "'1'", description: 'How wide the beam fans out.' },
+    { name: 'length', type: "number", default: "'1'", description: 'How far down the beam reaches, as a share of the height.' },
+    { name: 'originX', type: "number", default: "'0.5'", description: 'Where the beam starts along the top, from 0 (left) to 1 (right).' },
+    { name: 'angle', type: "number", default: "'0'", description: 'Tilt of the beam in degrees.' },
+    { name: 'rayCount', type: "number", default: "'12'", description: 'How many separate rays there are.' },
+    { name: 'particleCount', type: "number", default: "'16500'", description: 'How many specks of dust drift through the beam.' },
+    { name: 'particleSize', type: "number", default: "'1'", description: 'Size of the dust specks.' },
+    { name: 'speed', type: "number", default: "'1'", description: 'How fast everything moves. 0 freezes it.' },
+    { name: 'sparkle', type: "number", default: "'1'", description: 'How much the dust lights up around the pointer. 0 turns it off.' },
+    { name: 'hoverRadius', type: "number", default: "'0.16'", description: 'How far from the pointer the dust reacts, as a share of the height.' },
+    { name: 'rippleStrength', type: "number", default: "'1'", description: 'How strongly a click ripples through the light. 0 turns it off.' },
+    { name: 'rippleSpeed', type: "number", default: "'1'", description: 'How fast a click ripples outward.' },
+    { name: 'intro', type: "boolean", default: "'true'", description: 'The light switches on from the top when it first appears.' },
+    { name: 'introDuration', type: "number", default: "'1.6'", description: 'How long the switch-on takes, in seconds.' },
+    { name: 'lightMode', type: "boolean", default: "'false'", description: 'Draws the light for a pale background. Pair it with a light backdrop colour.' },
+    { name: 'backdrop', type: "string", default: "'#07060a'", description: 'Colour behind the light.' },
+  ],
+  controls: [
+    { type: 'color', prop: 'color', label: 'Ray colour', default: '#ff4d3d' },
+    { type: 'color', prop: 'particleColor', label: 'Dust colour', default: '#ff9270' },
+    { type: 'color', prop: 'backdrop', label: 'Background colour', default: '#07060a' },
+    { type: 'range', prop: 'intensity', label: 'Intensity', min: 0.2, max: 2, step: 0.1, default: 1 },
+    { type: 'range', prop: 'spread', label: 'Spread', min: 0.4, max: 2, step: 0.05, default: 1 },
+    { type: 'range', prop: 'length', label: 'Length', min: 0.5, max: 1.6, step: 0.05, default: 1 },
+    { type: 'range', prop: 'originX', label: 'Start position', min: 0, max: 1, step: 0.05, default: 0.5 },
+    { type: 'range', prop: 'angle', label: 'Angle', min: -40, max: 40, step: 1, default: 0 },
+    { type: 'range', prop: 'rayCount', label: 'Rays', min: 4, max: 24, step: 1, default: 12 },
+    { type: 'range', prop: 'particleCount', label: 'Dust', min: 0, max: 30000, step: 500, default: 16500 },
+    { type: 'range', prop: 'particleSize', label: 'Dust size', min: 0.5, max: 3, step: 0.1, default: 1 },
+    { type: 'range', prop: 'speed', label: 'Speed', min: 0, max: 3, step: 0.1, default: 1 },
+    { type: 'range', prop: 'sparkle', label: 'Pointer sparkle', min: 0, max: 2, step: 0.1, default: 1 },
+    { type: 'range', prop: 'hoverRadius', label: 'Sparkle radius', min: 0.05, max: 0.4, step: 0.01, default: 0.16 },
+    { type: 'range', prop: 'rippleStrength', label: 'Click ripple', min: 0, max: 2, step: 0.1, default: 1 },
+    { type: 'range', prop: 'rippleSpeed', label: 'Ripple speed', min: 0.3, max: 3, step: 0.1, default: 1 },
+    { type: 'boolean', prop: 'lightMode', label: 'Light mode', default: false },
+    { type: 'boolean', prop: 'intro', label: 'Switch-on animation', default: true },
+  ],
+  presets: [
+    { name: 'Ember', values: {} },
+    { name: 'Spotlight', values: { spread: 0.55, rayCount: 6, length: 1.4, intensity: 1.2, particleSize: 0.8, particleCount: 12000, color: '#ffb347', particleColor: '#ffe3b0' } },
+    { name: 'Corner left', values: { originX: 0.06, angle: -30, spread: 1.15, length: 1.3 } },
+    { name: 'Corner right', values: { originX: 0.94, angle: 30, spread: 1.15, length: 1.3, color: '#a855f7', particleColor: '#d8b4fe', backdrop: '#07050e' } },
+    { name: 'Diagonal', values: { originX: 0.18, angle: -38, spread: 1.5, length: 1.55, rayCount: 16, intensity: 0.95 } },
+    { name: 'Curtain', values: { spread: 2, rayCount: 24, length: 0.95, intensity: 0.85, particleCount: 26000, speed: 0.7, color: '#2dd4bf', particleColor: '#99f6e4', backdrop: '#04090c' } },
+    { name: 'Thick shafts', values: { rayCount: 4, spread: 1.4, particleCount: 8000, particleSize: 1.8, speed: 0.6, intensity: 1.1 } },
+    { name: 'Lamp', values: { length: 0.55, spread: 1.6, intensity: 1.3, particleCount: 9000, rayCount: 8, color: '#facc15', particleColor: '#fde68a', backdrop: '#0a0803' } },
+    { name: 'Dust storm', values: { particleCount: 30000, particleSize: 0.6, speed: 2, sparkle: 1.6, hoverRadius: 0.3, intensity: 0.9, spread: 1.3 } },
+    { name: 'Calm', values: { speed: 0.3, sparkle: 0.5, rippleSpeed: 0.5, particleCount: 12000, intensity: 0.85, color: '#60a5fa', particleColor: '#bfdbfe', backdrop: '#050a14' } },
+    { name: 'Playful', values: { sparkle: 2, hoverRadius: 0.4, rippleStrength: 2, rippleSpeed: 1.8, particleSize: 1.3, color: '#f43f5e', particleColor: '#fda4af', backdrop: '#0b0508' } },
+    { name: 'Moonbeam', values: { originX: 0.78, angle: 22, spread: 0.9, length: 1.3, speed: 0.5, intensity: 1, color: '#c7d2fe', particleColor: '#ffffff', backdrop: '#05060d' } },
+    { name: 'Daylight', values: { color: '#ff6a3d', particleColor: '#ff3d1f', backdrop: '#f7f1ea', lightMode: true, intensity: 1.1 } },
+  ],
+  snippet: { children: '<h1>Light you can touch</h1>' },
+  usage: `import { ParticleRays } from '@/components/ui/particle-rays'
+
+export function Example() {
+  return (
+    <ParticleRays className="grid min-h-[28rem] place-items-center">
+      <h1 className="text-5xl font-semibold text-white">Light you can touch</h1>
+    </ParticleRays>
+  )
+}`,
+  related: ['molten-flow', 'cursor-spotlight'],
+}

@@ -8,10 +8,12 @@ import { toJsx } from '@/lib/to-jsx'
 import { controlRow } from './control-row'
 import { ControlField } from './ControlField'
 import { CopyButton } from './CopyButton'
+import { ContentPreview, type PreviewDevice } from './ContentPreview'
 import { DeviceFrame } from './DeviceFrame'
 import { Icon } from './icons'
 import { PreviewBoundary } from './PreviewBoundary'
 import { ResizeHandle } from './ResizeHandle'
+import { SelectRow } from './SelectRow'
 import { Tooltip } from './Tooltip'
 import { segmentedItem, segmentedList } from './segmented-styles'
 
@@ -28,6 +30,8 @@ export function Playground({
   snippet,
   scrolls,
   fill,
+  contentPreview,
+  presets,
   code,
   header,
   children,
@@ -41,6 +45,10 @@ export function Playground({
   scrolls?: boolean
   /** The demo fills the whole stage. */
   fill?: boolean
+  /** Backgrounds: adds views that put the demo behind a sample page, in a browser window or on a phone. */
+  contentPreview?: boolean
+  /** Named starting points, shown as a list above the controls. */
+  presets?: { name: string; values: Record<string, unknown> }[]
   /** Shown in place of the preview under "Code". */
   code?: React.ReactNode
   /** The page's title, above the preview. */
@@ -56,13 +64,19 @@ export function Playground({
   const [view, setView] = useState<'Preview' | 'Code'>('Preview')
   // Null is the live component at full width; a number is a window of that width, so breakpoints fire as on a screen that size.
   const [width, setWidth] = useState<number | null>(null)
-  const resized = width !== null
+  const [device, setDevice] = useState<'background' | PreviewDevice>('background')
+  const framed = Boolean(contentPreview) && device !== 'background'
+  const resized = width !== null && !framed
   const [dragging, setDragging] = useState(false)
   const [shared, setShared] = useState(false)
   // The stage is the card that narrows; the slot is the room it has, which never changes size.
   const stage = useRef<HTMLDivElement>(null)
   const slot = useRef<HTMLDivElement>(null)
   const Demo = demos[name]
+
+  // A preset is the defaults with its own values on top, so picking one never keeps what the last one changed.
+  const withPreset = (preset: { values: Record<string, unknown> }) => ({ ...defaults(), ...preset.values })
+  const matching = presets?.find((preset) => Object.entries(withPreset(preset)).every(([key, value]) => values[key] === value))
 
   const change = (next: Record<string, unknown>) => {
     setValues(next)
@@ -105,7 +119,16 @@ export function Playground({
                 ))}
               </div>
             )}
-            <div hidden={view !== 'Preview'} className="ml-auto">
+            <div hidden={view !== 'Preview'} className="ml-auto flex flex-wrap items-center gap-2">
+              {contentPreview && (
+                <div role="group" aria-label="Preview with content" className={segmentedList}>
+                  {([['background', 'Background'], ['desktop', 'Desktop'], ['phone', 'Phone']] as const).map(([option, label]) => (
+                    <button key={option} type="button" aria-pressed={option === device} onClick={() => setDevice(option)} className={segmentedItem}>
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              )}
               <div role="group" aria-label="Preview tools" className="flex gap-1 rounded-lg border border-border bg-surface p-1">
                 <Tooltip label="Replay animation">
                   <button type="button" aria-label="Replay animation" onClick={replay} className={tool}>
@@ -144,9 +167,15 @@ export function Playground({
               data-testid="stage"
               {...(scrolls && !resized && { role: 'region', 'aria-label': 'Scrollable preview', tabIndex: 0 })}
               style={{ width: resized ? width : '100%', maxWidth: '100%' }}
-              className={`relative h-full flex-none rounded-xl border border-border shadow-sm ${dragging ? '' : 'transition-[width] duration-300'} ${resized ? 'bg-code' : stageBackground} ${!resized ? (scrolls ? 'block overflow-y-auto p-8' : `grid place-items-center overflow-hidden ${fill ? 'grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] p-0' : 'p-8'}`) : 'overflow-hidden'}`}
+              className={`relative h-full flex-none rounded-xl border border-border shadow-sm ${dragging ? '' : 'transition-[width] duration-300'} ${resized ? 'bg-code' : stageBackground} ${framed ? 'grid grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] place-items-center overflow-hidden p-4' : !resized ? (scrolls ? 'block overflow-y-auto p-8' : `grid place-items-center overflow-hidden ${fill ? 'grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] p-0' : 'p-8'}`) : 'overflow-hidden'}`}
             >
-              {!resized ? (
+              {framed ? (
+                <PreviewBoundary key={revision} onCrash={() => setCrashed(true)}>
+                  <ContentPreview device={device as PreviewDevice}>
+                    <Demo {...values} bare />
+                  </ContentPreview>
+                </PreviewBoundary>
+              ) : !resized ? (
                 <PreviewBoundary key={revision} onCrash={() => setCrashed(true)}>
                   <Demo {...values} />
                 </PreviewBoundary>
@@ -161,6 +190,7 @@ export function Playground({
               </div>
             )}
             {/* Just outside the card's right edge, taking no room: the box is the same size with or without it. */}
+            {!framed && (
             <ResizeHandle
               className={dragging ? '' : 'transition-[left] duration-300'}
               style={{ left: resized ? `min(100%, ${width}px)` : '100%', marginLeft: 6 }}
@@ -172,6 +202,7 @@ export function Playground({
               }}
               onResize={resize}
             />
+            )}
           </div>
         </div>
       </div>
@@ -180,6 +211,16 @@ export function Playground({
         <div className="no-scrollbar space-y-2 xl:sticky xl:top-20 xl:max-h-[calc(100dvh-6rem)] xl:overflow-y-auto xl:p-0.5">
           <h2 className="pb-1 text-xs font-semibold tracking-widest text-muted uppercase">Customize</h2>
           <form aria-label="Controls" onSubmit={(e) => e.preventDefault()} className="grid gap-2 sm:grid-cols-2 xl:grid-cols-1">
+            {presets && presets.length > 0 && (
+              <SelectRow
+                control={{ type: 'select', prop: 'preset', label: 'Preset', options: presets.map((preset) => preset.name), default: presets[0].name }}
+                value={matching?.name ?? 'Custom'}
+                onChange={(next) => {
+                  const preset = presets.find((item) => item.name === next)
+                  if (preset) change(withPreset(preset))
+                }}
+              />
+            )}
             {controls.map((control) => (
               <ControlField key={control.prop} control={control} value={values[control.prop]} onChange={(value) => change({ ...values, [control.prop]: value })} />
             ))}

@@ -51,9 +51,9 @@ test.each(['/components', '/components/glass-dock', '/components/category/button
   const list = await open('Browse components', 'Component list')
   expect(list.queryByRole('link', { name: 'Installation' })).toBeNull()
   // One group is open at a time; the person opens the one they want.
-  if (!list.queryByRole('link', { name: '3D Tilt Card' })) await userEvent.click(list.getByRole('button', { name: /Cards/ }))
-  expect(list.getByRole('link', { name: '3D Tilt Card' })).toBeInTheDocument()
-  await userEvent.click(list.getByRole('link', { name: '3D Tilt Card' }))
+  if (!list.queryByRole('link', { name: /GPU Pod Card/ })) await userEvent.click(list.getByRole('button', { name: /Cards/ }))
+  expect(list.getByRole('link', { name: /GPU Pod Card/ })).toBeInTheDocument()
+  await userEvent.click(list.getByRole('link', { name: /GPU Pod Card/ }))
   expect(screen.queryByRole('dialog', { name: 'Component list' })).toBeNull()
 })
 
@@ -63,5 +63,5 @@ test('on a guide page the panel lists the guides too', async () => {
   const list = await open('Browse docs', 'Documentation list')
   expect(list.getByRole('link', { name: 'Getting started' })).toBeInTheDocument()
   await userEvent.click(list.getByRole('button', { name: /Cards/ }))
-  expect(list.getByRole('link', { name: '3D Tilt Card' })).toBeInTheDocument()
+  expect(list.getByRole('link', { name: /GPU Pod Card/ })).toBeInTheDocument()
 })

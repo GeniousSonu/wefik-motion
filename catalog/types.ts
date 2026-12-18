@@ -67,6 +67,8 @@ export interface ComponentMeta extends SharedItem {
   playable?: boolean
   /** The demo fills the whole preview stage, with no padding around it. */
   fill?: boolean
+  /** Named starting points for the controls. Each one lists only the values it changes; the rest come from the defaults. */
+  presets?: { name: string; values: Record<string, unknown> }[]
   /** The preview stage scrolls like a page, for components that react to scrolling. */
   scrolls?: boolean
   related: string[]

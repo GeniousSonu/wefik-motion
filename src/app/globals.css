@@ -117,16 +117,6 @@ input[type="checkbox"] {
   accent-color: var(--accent);
 }
 
-/* Installed by the CLI for users of aurora-background. */
-@keyframes wefik-aurora {
-  0%, 100% {
-    transform: translate(0, 0) scale(1);
-  }
-  50% {
-    transform: translate(6%, -4%) scale(1.15);
-  }
-}
-
 /* Still scrolls, without drawing a bar. */
 .no-scrollbar {
   scrollbar-width: none;

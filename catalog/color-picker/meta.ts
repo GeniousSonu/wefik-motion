@@ -39,5 +39,5 @@ export function Example() {
   const [color, setColor] = useState('#3b82f6')
   return <ColorPicker value={color} onChange={setColor} />
 }`,
-  related: ['tilt-card'],
+  related: ['gpu-pod-card'],
 }
