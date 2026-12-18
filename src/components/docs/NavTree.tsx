@@ -141,7 +141,7 @@ export function NavTree({ groups }: { groups: NavGroup[] }) {
                       >
                         <span className="flex-1">{row.item.title}</span>
                         {row.item.fresh && (
-                          <span className="ml-2 rounded-md bg-emerald-600/15 px-1.5 py-px text-[11px] leading-4 font-semibold text-emerald-700 dark:bg-emerald-400/15 dark:text-emerald-400">
+                          <span className="ml-2 rounded-md bg-emerald-600/15 px-1.5 py-px text-[11px] leading-4 font-semibold text-emerald-800 dark:bg-emerald-400/15 dark:text-emerald-400">
                             New
                           </span>
                         )}
