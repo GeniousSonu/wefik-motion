@@ -3,6 +3,7 @@ import type { Category } from './types'
 export const categoryLabels: Record<Category, string> = {
   buttons: 'Buttons',
   text: 'Text',
+  loaders: 'Loaders',
   cursor: 'Cursor',
   cards: 'Cards',
   navigation: 'Navigation',

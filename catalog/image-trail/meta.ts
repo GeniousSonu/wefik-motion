@@ -6,6 +6,8 @@ export const imageTrail: ComponentMeta = {
   description: 'Pictures bloom along the path of the pointer. Touch screens get a still arrangement.',
   category: 'cursor',
   addedIn: '0.1.0',
+  playable: true,
+  fill: true,
   dependencies: [],
   registryDependencies: ['utils', 'use-fine-pointer', 'use-motion-safe'],
   files: [{ path: 'registry/ui/image-trail.tsx', type: 'registry:ui' }],

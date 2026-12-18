@@ -10,9 +10,11 @@ import { PreviewBoundary } from "./PreviewBoundary";
 export function PreviewScreen({
   name,
   controls,
+  fill = false,
 }: {
   name: string;
   controls: Control[];
+  fill?: boolean;
 }) {
   const [values, setValues] = useState(() => pickValues(controls, null));
   const Demo = demos[name];
@@ -44,7 +46,7 @@ export function PreviewScreen({
   }, [controls]);
 
   return (
-    <div data-testid="preview-screen" className={`grid min-h-dvh place-items-center overflow-hidden p-6 ${stageBackground}`}>
+    <div data-testid="preview-screen" className={`grid min-h-dvh place-items-center overflow-hidden ${fill ? 'grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] p-0' : 'p-6'} ${stageBackground}`}>
       <PreviewBoundary key={JSON.stringify(values)}>
         <Demo {...values} />
       </PreviewBoundary>

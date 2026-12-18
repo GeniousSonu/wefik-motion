@@ -5,7 +5,7 @@ import { useRef } from 'react'
 import { demos } from '@/catalog/demos'
 import { useNearOnce } from '@/hooks/wefik/use-on-screen'
 
-export function ComponentCard({ name, title, description, defaults }: { name: string; title: string; description: string; defaults: Record<string, unknown> }) {
+export function ComponentCard({ name, title, description, defaults, playable = false }: { name: string; title: string; description: string; defaults: Record<string, unknown>; playable?: boolean }) {
   const stage = useRef<HTMLDivElement>(null)
   // A card mounts just before it scrolls in and then stays: each part pauses its own loop off screen, which is cheaper than rebuilding it.
   const visible = useNearOnce(stage)
@@ -13,8 +13,12 @@ export function ComponentCard({ name, title, description, defaults }: { name: st
 
   return (
     <article className="relative rounded-xl border border-border bg-surface p-2 transition-colors focus-within:border-muted hover:border-muted">
-      {/* A picture of the component, not a control: the link below is the only target. */}
-      <div ref={stage} inert aria-hidden="true" className="stage-glow grid h-52 place-items-center overflow-hidden rounded-lg border border-border bg-code p-4">
+      {/* A picture of the component, not a control: the link below is the only target. A playable one is lifted above that link so the pointer reaches it. */}
+      <div
+        ref={stage}
+        {...(playable ? {} : { inert: true, 'aria-hidden': true })}
+        className={`stage-glow grid h-52 place-items-center overflow-hidden rounded-lg border border-border bg-code ${playable ? 'relative z-10 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] p-0' : 'p-4'}`}
+      >
         {visible && <Demo {...defaults} />}
       </div>
       <div className="px-2 pt-3 pb-2">

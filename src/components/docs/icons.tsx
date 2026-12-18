@@ -3,6 +3,7 @@ const paths = {
   start: 'M12 4v11m0 0-4-4m4 4 4-4M5 19h14',
   buttons: 'M7 4l11 8-5 1-2 6z',
   text: 'M5 6V4h14v2M12 4v16M9 20h6',
+  loaders: 'M21 12a9 9 0 11-6.2-8.56M12 12h.01',
   cursor: 'M12 3v4m0 10v4M3 12h4m10 0h4M9 9h6v6H9z',
   cards: 'M4 7h12v12H4zM8 4h12v12',
   navigation: 'M4 7h16M4 12h16M4 17h10',

@@ -25,8 +25,8 @@ export const characterReveal: ComponentMeta = {
     { type: 'range', prop: 'duration', label: 'Letter time (ms)', min: 100, max: 2000, step: 50, default: 500 },
     { type: 'select', prop: 'direction', label: 'Direction', options: ['up', 'down', 'left', 'right', 'none'], default: 'up' },
     { type: 'boolean', prop: 'once', label: 'Play once', default: true },
-    { type: 'range', prop: 'fontSize', label: 'Font size', min: 24, max: 96, step: 2, default: 48, demoOnly: true },
-    { type: 'color', prop: 'textColor', label: 'Text colour', default: '#65a30d', demoOnly: true },
+    { type: 'range', prop: 'fontSize', label: 'Font size', min: 24, max: 96, step: 2, default: 24, demoOnly: true },
+    { type: 'color', prop: 'textColor', label: 'Text colour', default: '', demoOnly: true },
   ],
   usage: `import { CharacterReveal } from '@/components/ui/character-reveal'
 

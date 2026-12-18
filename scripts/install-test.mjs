@@ -34,7 +34,7 @@ async function usageExamples(names) {
   const examples = []
   for (const name of names) {
     const meta = await readFile(join(root, 'catalog', name, 'meta.ts'), 'utf8')
-    const usage = meta.match(/usage: `([\s\S]*?)`,\n/)?.[1]
+    const usage = meta.match(/usage: `([\s\S]*?)`,\r?\n/)?.[1]
     if (!usage) throw new Error(`no usage example for ${name}`)
     examples.push({ name, usage })
   }

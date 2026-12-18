@@ -27,6 +27,7 @@ export function Playground({
   props,
   snippet,
   scrolls,
+  fill,
   code,
   header,
   children,
@@ -38,6 +39,8 @@ export function Playground({
   snippet?: Snippet
   /** The stage scrolls like a page. */
   scrolls?: boolean
+  /** The demo fills the whole stage. */
+  fill?: boolean
   /** Shown in place of the preview under "Code". */
   code?: React.ReactNode
   /** The page's title, above the preview. */
@@ -141,7 +144,7 @@ export function Playground({
               data-testid="stage"
               {...(scrolls && !resized && { role: 'region', 'aria-label': 'Scrollable preview', tabIndex: 0 })}
               style={{ width: resized ? width : '100%', maxWidth: '100%' }}
-              className={`relative h-full flex-none rounded-xl border border-border shadow-sm ${dragging ? '' : 'transition-[width] duration-300'} ${resized ? 'bg-code' : stageBackground} ${!resized ? (scrolls ? 'block overflow-y-auto p-8' : 'grid place-items-center overflow-hidden p-8') : 'overflow-hidden'}`}
+              className={`relative h-full flex-none rounded-xl border border-border shadow-sm ${dragging ? '' : 'transition-[width] duration-300'} ${resized ? 'bg-code' : stageBackground} ${!resized ? (scrolls ? 'block overflow-y-auto p-8' : `grid place-items-center overflow-hidden ${fill ? 'grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] p-0' : 'p-8'}`) : 'overflow-hidden'}`}
             >
               {!resized ? (
                 <PreviewBoundary key={revision} onCrash={() => setCrashed(true)}>

@@ -27,8 +27,8 @@ export const animatedCounter: ComponentMeta = {
     { type: 'range', prop: 'from', label: 'Start at', min: 0, max: 5000, step: 100, default: 0 },
     { type: 'text', prop: 'prefix', label: 'Prefix', default: '' },
     { type: 'range', prop: 'decimals', label: 'Decimals', min: 0, max: 3, step: 1, default: 0 },
-    { type: 'range', prop: 'fontSize', label: 'Font size', min: 24, max: 120, step: 2, default: 72, demoOnly: true },
-    { type: 'color', prop: 'textColor', label: 'Text colour', default: '#65a30d', demoOnly: true },
+    { type: 'range', prop: 'fontSize', label: 'Font size', min: 24, max: 120, step: 2, default: 24, demoOnly: true },
+    { type: 'color', prop: 'textColor', label: 'Text colour', default: '', demoOnly: true },
   ],
   usage: `import { AnimatedCounter } from '@/components/ui/animated-counter'
 
