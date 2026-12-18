@@ -24,7 +24,7 @@ export function Sidebar({ groups }: { groups: NavGroup[] }) {
           <NavTree groups={listed} />
         </Drawer>
       </div>
-      <aside className="sticky top-16 hidden h-[calc(100dvh-4rem)] w-64 shrink-0 no-scrollbar overflow-y-auto overscroll-contain py-6 pr-3 pl-4 md:block">
+      <aside className="sticky top-16 hidden h-[calc(100dvh-4rem)] w-64 shrink-0 no-scrollbar overflow-y-auto overscroll-contain pr-3 pb-6 pl-4 [mask-image:linear-gradient(to_bottom,transparent,#000_0.5rem,#000_calc(100%-1.5rem),transparent)] md:block">
         <NavTree groups={groups} />
       </aside>
       <div aria-hidden="true" className="hatch sticky top-16 hidden h-[calc(100dvh-4rem)] w-6 shrink-0 md:block" />
