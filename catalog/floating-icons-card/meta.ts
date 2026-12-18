@@ -44,7 +44,17 @@ export const floatingIconsCard: ComponentMeta = {
   snippet: { attributes: 'icons={[<OneIcon />, <TwoIcon />, <ThreeIcon />]}' },
   usage: `import { FloatingIconsCard } from '@/components/ui/floating-icons-card'
 
-const icons = [<OneIcon key="one" />, <TwoIcon key="two" />, <ThreeIcon key="three" />]
+const icons = [
+  <svg key="circle" viewBox="0 0 24 24" width="28" height="28" fill="currentColor">
+    <circle cx="12" cy="12" r="9" />
+  </svg>,
+  <svg key="square" viewBox="0 0 24 24" width="28" height="28" fill="currentColor">
+    <rect x="4" y="4" width="16" height="16" rx="3" />
+  </svg>,
+  <svg key="triangle" viewBox="0 0 24 24" width="28" height="28" fill="currentColor">
+    <path d="M12 3 22 20H2z" />
+  </svg>,
+]
 
 export function Example() {
   return <FloatingIconsCard icons={icons} title="All Your Tools in One Place" />
