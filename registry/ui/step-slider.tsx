@@ -125,7 +125,7 @@ export function StepSlider({
             <span
               key={index}
               style={{ left: at(index / last) }}
-              className={cn('absolute -translate-x-1/2 whitespace-nowrap transition-colors', bottom ? 'top-1' : 'bottom-0', index === range.value && 'font-medium text-zinc-900 dark:text-zinc-100')}
+              className={cn('absolute -translate-x-1/2 whitespace-nowrap transition-colors', bottom ? 'top-1' : 'bottom-0', index === range.value && 'font-medium text-[var(--a)]')}
             >
               {step}
             </span>
@@ -136,7 +136,7 @@ export function StepSlider({
           aria-hidden="true"
           style={{ left }}
           className={cn(
-            'pointer-events-none absolute flex h-6 -translate-x-1/2 whitespace-nowrap font-mono text-[11px] font-medium text-zinc-900 opacity-0 transition-opacity duration-75 group-data-[dragging]/step:opacity-100 group-has-[:focus-visible]/step:opacity-100 dark:text-zinc-100',
+            'pointer-events-none absolute flex h-6 -translate-x-1/2 whitespace-nowrap font-mono text-[11px] font-medium text-[var(--a)] opacity-0 transition-opacity duration-75 group-data-[dragging]/step:opacity-100 group-has-[:focus-visible]/step:opacity-100',
             bottom ? 'bottom-0 items-start pt-1' : 'top-0 items-end',
           )}
         >
@@ -187,6 +187,7 @@ export function StepSlider({
           className="absolute inset-y-0.5 bg-[var(--k,#f4f4f5)] shadow-[0_1px_2px_rgba(0,0,0,0.35)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--a)] dark:bg-[var(--k,#09090b)]"
         >
           <span aria-hidden="true" style={{ borderRadius: Math.max(0, radius - 1) }} className="absolute inset-0 bg-gradient-to-b from-zinc-900/35 to-zinc-900/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.6)] ring-1 ring-inset ring-black/15 dark:from-white/45 dark:to-white/10 dark:ring-white/25" />
+          <span aria-hidden="true" className="absolute top-1/2 left-1/2 h-1/2 w-0.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[var(--a)]" />
         </motion.div>
       </div>
     </div>

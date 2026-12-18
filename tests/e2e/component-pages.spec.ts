@@ -266,6 +266,8 @@ test('on a phone the menu leads to the components, and the side panel picks one'
     await expect(list).toBeVisible({ timeout: 1000 })
   }).toPass()
   expect((await new AxeBuilder({ page }).include('dialog[open]').analyze()).violations).toEqual([])
+  // One group is open at a time, and none holds the index page, so open the one with Glass Dock.
+  await list.getByRole('button', { name: /Navigation/ }).click()
   await list.getByRole('link', { name: 'Glass Dock' }).click()
   await expect(page).toHaveURL('/components/glass-dock')
   await expect(list).toBeHidden()
