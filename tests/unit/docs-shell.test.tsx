@@ -13,19 +13,33 @@ vi.mock('next/navigation', () => ({ usePathname: () => path }))
 
 const aside = () => within(screen.getByRole('complementary'))
 
-test('the sidebar holds the guides and every component, and marks the current page', () => {
+test('the sidebar holds the guides and every component, and marks the current page', async () => {
   render(<Sidebar groups={navigation} />)
-  expect(aside().getByRole('link', { name: 'Installation' })).toHaveAttribute('href', '/docs/installation')
+  // Only the group with the current page is open; the others open on a click.
   expect(aside().getByRole('link', { name: '3D Tilt Card' })).toHaveAttribute('aria-current', 'page')
+  expect(aside().queryByRole('link', { name: 'Installation' })).toBeNull()
+  await userEvent.click(aside().getByRole('button', { name: /Start here/ }))
+  expect(aside().getByRole('link', { name: 'Installation' })).toHaveAttribute('href', '/docs/installation')
+  await userEvent.click(aside().getByRole('button', { name: /Navigation/ }))
   expect(aside().getByRole('link', { name: 'Glass Dock' })).not.toHaveAttribute('aria-current')
 })
 
-test('a sidebar group can be folded away', async () => {
+test('a sidebar group can be folded away, and only one is open at a time', async () => {
   render(<Sidebar groups={navigation} />)
-  const group = aside().getByText('Buttons').closest('details')!
-  expect(group.open).toBe(true)
-  await userEvent.click(aside().getByText('Buttons'))
-  expect(group.open).toBe(false)
+  const cards = aside().getByRole('button', { name: /Cards/ })
+  expect(cards).toHaveAttribute('aria-expanded', 'true')
+  await userEvent.click(cards)
+  expect(cards).toHaveAttribute('aria-expanded', 'false')
+  await userEvent.click(aside().getByRole('button', { name: /Buttons/ }))
+  expect(aside().getByRole('button', { name: /Buttons/ })).toHaveAttribute('aria-expanded', 'true')
+  expect(cards).toHaveAttribute('aria-expanded', 'false')
+})
+
+test('the sidebar filter narrows the list and opens the groups with a match', async () => {
+  render(<Sidebar groups={navigation} />)
+  await userEvent.type(aside().getByRole('searchbox', { name: 'Filter the list' }), 'glass')
+  expect(aside().getByRole('link', { name: 'Glass Dock' })).toBeInTheDocument()
+  expect(aside().queryByRole('link', { name: '3D Tilt Card' })).toBeNull()
 })
 
 test('a segmented switch shows one panel at a time', async () => {

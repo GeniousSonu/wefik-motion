@@ -29,7 +29,12 @@ export function NavTree({ groups }: { groups: NavGroup[] }) {
   const [chosen, setChosen] = useState<{ path: string | null; id: string | null } | null>(null)
   const filter = useRef<HTMLInputElement>(null)
 
-  const holding = groups.find((group) => group.items.some((item) => item.href === path))?.id ?? null
+  // A category page ("/components/category/inputs") opens its own group, though it is not one of its pages.
+  const category = path?.match(/^\/components\/category\/([^/]+)/)?.[1]
+  const holding =
+    groups.find((group) => group.items.some((item) => item.href === path))?.id ??
+    groups.find((group) => group.id === category)?.id ??
+    null
   // One group is open at a time: the one with the current page, unless a person picked another.
   const openId = chosen && chosen.path === path ? chosen.id : holding
 
@@ -49,7 +54,7 @@ export function NavTree({ groups }: { groups: NavGroup[] }) {
 
   // After a page change, bring the current page into view if it sits off screen.
   useEffect(() => {
-    document.querySelector('nav[aria-label="Documentation"] [aria-current="page"]')?.scrollIntoView({ block: 'nearest' })
+    document.querySelector('nav[aria-label="Documentation"] [aria-current="page"]')?.scrollIntoView?.({ block: 'nearest' })
   }, [path])
 
   // "/" jumps to the filter, as long as the person is not already typing somewhere.
