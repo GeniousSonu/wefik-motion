@@ -17,6 +17,11 @@ export const magneticButton: ComponentMeta = {
     { name: 'className', type: 'string', description: 'Extra Tailwind classes. Later classes override the defaults.' },
     { name: 'variant', type: "'solid' | 'outline' | 'ghost'", default: "'solid'", description: 'How the button is filled.' },
     { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: 'Overall size of the button.' },
+    { name: 'shape', type: "'pill' | 'rounded' | 'square'", default: "'pill'", description: 'Corner style.' },
+    { name: 'color', type: 'string', description: 'Fill, border or tint colour, as a hex value. Black or white when left out.' },
+    { name: 'textColor', type: 'string', description: 'Label colour. Chosen for contrast with color when left out.' },
+    { name: 'shadow', type: "'none' | 'soft' | 'strong'", default: "'none'", description: 'Drop shadow under the button.' },
+    { name: 'weight', type: "'normal' | 'medium' | 'semibold' | 'bold'", default: "'medium'", description: 'Label weight.' },
   ],
   controls: [
     { type: 'text', prop: 'children', label: 'Label', default: 'Hover near me' },
@@ -25,6 +30,11 @@ export const magneticButton: ComponentMeta = {
     { type: 'boolean', prop: 'disabled', label: 'Disabled', default: false },
     { type: 'select', prop: 'variant', label: 'Style', options: ['solid', 'outline', 'ghost'], default: 'solid' },
     { type: 'select', prop: 'size', label: 'Size', options: ['sm', 'md', 'lg'], default: 'md' },
+    { type: 'select', prop: 'shape', label: 'Shape', options: ['pill', 'rounded', 'square'], default: 'pill' },
+    { type: 'color', prop: 'color', label: 'Colour', default: '' },
+    { type: 'color', prop: 'textColor', label: 'Text colour', default: '' },
+    { type: 'select', prop: 'shadow', label: 'Shadow', options: ['none', 'soft', 'strong'], default: 'none' },
+    { type: 'select', prop: 'weight', label: 'Weight', options: ['normal', 'medium', 'semibold', 'bold'], default: 'medium' },
   ],
   usage: `'use client'
 

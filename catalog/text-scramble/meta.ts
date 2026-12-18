@@ -21,8 +21,8 @@ export const textScramble: ComponentMeta = {
     { type: 'range', prop: 'duration', label: 'Duration (ms)', min: 200, max: 3000, step: 100, default: 900 },
     { type: 'select', prop: 'trigger', label: 'Trigger', options: ['view', 'hover'], default: 'view' },
     { type: 'text', prop: 'characters', label: 'Scramble letters', default: 'ABCDEFGHJKLMNPQRSTUVWXYZ0123456789#%&' },
-    { type: 'range', prop: 'fontSize', label: 'Font size', min: 24, max: 96, step: 2, default: 48, demoOnly: true },
-    { type: 'color', prop: 'textColor', label: 'Text colour', default: '#65a30d', demoOnly: true },
+    { type: 'range', prop: 'fontSize', label: 'Font size', min: 24, max: 96, step: 2, default: 24, demoOnly: true },
+    { type: 'color', prop: 'textColor', label: 'Text colour', default: '', demoOnly: true },
   ],
   usage: `import { TextScramble } from '@/components/ui/text-scramble'
 

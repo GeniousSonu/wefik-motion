@@ -23,7 +23,7 @@ export default async function PreviewPage({ params }: Props) {
   return (
     <main>
       <h1 className="sr-only">{item.title} preview</h1>
-      <PreviewScreen name={item.name} controls={item.controls} />
+      <PreviewScreen name={item.name} controls={item.controls} fill={item.fill} />
     </main>
   )
 }

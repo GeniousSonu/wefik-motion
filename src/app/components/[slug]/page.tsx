@@ -60,6 +60,7 @@ export default async function ComponentPage(props: Props) {
         props={item.props}
         snippet={item.snippet}
         scrolls={item.scrolls}
+        fill={item.fill}
         code={<CodeBlock title="Example.tsx" code={item.usage} />}
         header={
           <header>

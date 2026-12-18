@@ -10,6 +10,7 @@ export function CardGrid({ items }: { items: ComponentMeta[] }) {
           name={item.name}
           title={item.title}
           description={item.description}
+          playable={item.playable}
           defaults={Object.fromEntries(item.controls.map((control) => [control.prop, control.default]))}
         />
       ))}

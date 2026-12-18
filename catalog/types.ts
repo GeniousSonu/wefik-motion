@@ -1,6 +1,7 @@
 export type Category =
   | 'buttons'
   | 'text'
+  | 'loaders'
   | 'cursor'
   | 'cards'
   | 'navigation'
@@ -62,6 +63,10 @@ export interface ComponentMeta extends SharedItem {
   usage: string
   /** Parts of a copied snippet that no control covers, such as required array props. */
   snippet?: Snippet
+  /** The card preview reacts to the pointer, so its stage is left open to it instead of being a picture. */
+  playable?: boolean
+  /** The demo fills the whole preview stage, with no padding around it. */
+  fill?: boolean
   /** The preview stage scrolls like a page, for components that react to scrolling. */
   scrolls?: boolean
   related: string[]
