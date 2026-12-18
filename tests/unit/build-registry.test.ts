@@ -28,6 +28,8 @@ test('base URL comes from REGISTRY_URL, then Vercel, then localhost', () => {
 })
 
 test('keyframes travel with the component that needs them', () => {
-  expect(item('aurora-background').css).toHaveProperty('@keyframes wefik-aurora')
+  const needy = { ...catalog[0], name: 'needy', css: { '@keyframes wefik-spin': { to: { transform: 'rotate(1turn)' } } } }
+  const needed = toRegistry([needy], sharedItems, 'https://x.test').items.find((entry) => entry.name === 'needy')!
+  expect(needed.css).toHaveProperty('@keyframes wefik-spin')
   expect(item('magnetic-button').css).toBeUndefined()
 })

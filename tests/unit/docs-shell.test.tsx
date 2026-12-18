@@ -8,7 +8,7 @@ import { Sidebar } from '@/components/docs/Sidebar'
 
 demos.none = () => <p>preview</p>
 
-const path = '/components/tilt-card'
+const path = '/components/gpu-pod-card'
 vi.mock('next/navigation', () => ({ usePathname: () => path }))
 
 const aside = () => within(screen.getByRole('complementary'))
@@ -16,7 +16,7 @@ const aside = () => within(screen.getByRole('complementary'))
 test('the sidebar holds the guides and every component, and marks the current page', async () => {
   render(<Sidebar groups={navigation} />)
   // Only the group with the current page is open; the others open on a click.
-  expect(aside().getByRole('link', { name: '3D Tilt Card' })).toHaveAttribute('aria-current', 'page')
+  expect(aside().getByRole('link', { name: /GPU Pod Card/ })).toHaveAttribute('aria-current', 'page')
   expect(aside().queryByRole('link', { name: 'Installation' })).toBeNull()
   await userEvent.click(aside().getByRole('button', { name: /Start here/ }))
   expect(aside().getByRole('link', { name: 'Installation' })).toHaveAttribute('href', '/docs/installation')
@@ -39,7 +39,7 @@ test('the sidebar filter narrows the list and opens the groups with a match', as
   render(<Sidebar groups={navigation} />)
   await userEvent.type(aside().getByRole('searchbox', { name: 'Filter the list' }), 'glass')
   expect(aside().getByRole('link', { name: 'Glass Dock' })).toBeInTheDocument()
-  expect(aside().queryByRole('link', { name: '3D Tilt Card' })).toBeNull()
+  expect(aside().queryByRole('link', { name: /GPU Pod Card/ })).toBeNull()
 })
 
 test('a segmented switch shows one panel at a time', async () => {

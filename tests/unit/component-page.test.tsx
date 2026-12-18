@@ -60,6 +60,7 @@ test('every catalog entry has a demo', () => {
 })
 
 test('manual install includes the CSS a component needs', async () => {
-  const { files } = await manualInstall(catalog.find((item) => item.name === 'aurora-background')!)
-  expect(files.find((file) => file.destination.endsWith('.css'))?.source).toContain('@keyframes wefik-aurora')
+  const needy = { ...catalog[0], css: { '@keyframes wefik-spin': { to: { transform: 'rotate(1turn)' } } } }
+  const { files } = await manualInstall(needy)
+  expect(files.find((file) => file.destination.endsWith('.css'))?.source).toContain('@keyframes wefik-spin')
 })

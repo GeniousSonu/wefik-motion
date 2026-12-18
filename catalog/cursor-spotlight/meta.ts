@@ -35,5 +35,5 @@ export function Example() {
     </CursorSpotlight>
   )
 }`,
-  related: ['tilt-card'],
+  related: ['image-trail'],
 }

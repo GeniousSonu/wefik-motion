@@ -61,6 +61,8 @@ export default async function ComponentPage(props: Props) {
         snippet={item.snippet}
         scrolls={item.scrolls}
         fill={item.fill}
+        presets={item.presets}
+        contentPreview={item.category === 'backgrounds'}
         code={<CodeBlock title="Example.tsx" code={item.usage} />}
         header={
           <header>

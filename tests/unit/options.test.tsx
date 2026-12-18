@@ -1,5 +1,4 @@
 import { fireEvent, render, screen } from '@testing-library/react'
-import { AuroraBackground } from '@/components/ui/aurora-background'
 import { CharacterReveal } from '@/components/ui/character-reveal'
 import { CursorSpotlight } from '@/components/ui/cursor-spotlight'
 import { GlassDock } from '@/components/ui/glass-dock'
@@ -7,7 +6,6 @@ import { ImageTrail } from '@/components/ui/image-trail'
 import { LiquidMetalButton } from '@/components/ui/liquid-metal-button'
 import { MagneticButton } from '@/components/ui/magnetic-button'
 import { PushButton } from '@/components/ui/push-button'
-import { TiltCard } from '@/components/ui/tilt-card'
 import { mockMedia } from '../helpers/match-media'
 import { mockObserver } from '../helpers/observer'
 
@@ -45,15 +43,6 @@ test('PushButton can be a pill', () => {
   render(<PushButton shape="pill">Go</PushButton>)
   expect(screen.getByRole('button')).toHaveAttribute('data-shape', 'pill')
   expect(screen.getByRole('button').className).toContain('rounded-full')
-})
-
-test('TiltCard perspective and glare strength are adjustable', () => {
-  mouse()
-  render(<TiltCard data-testid="card" perspective={400} glareIntensity={0.5}>Hi</TiltCard>)
-  vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue({ left: 0, top: 0, width: 100, height: 100 } as DOMRect)
-  fireEvent.pointerMove(screen.getByTestId('card'), { clientX: 0, clientY: 0 })
-  expect(screen.getByTestId('card').style.transform).toContain('perspective(400px)')
-  expect((screen.getByTestId('card').querySelector('[aria-hidden]') as HTMLElement).style.backgroundImage).toContain('0.5')
 })
 
 test('CursorSpotlight falloff sets where the light fades out', () => {
@@ -102,10 +91,4 @@ describe('CharacterReveal', () => {
     expect(letter).toHaveAttribute('data-direction', direction)
     expect(letter.className).toContain(hiddenClass)
   })
-})
-
-test('AuroraBackground blur is adjustable', () => {
-  mockMedia({})
-  render(<AuroraBackground data-testid="box" blur={20} />)
-  expect((screen.getByTestId('box').querySelector('[aria-hidden]') as HTMLElement).style.filter).toBe('blur(20px)')
 })

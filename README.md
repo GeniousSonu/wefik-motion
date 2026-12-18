@@ -11,8 +11,8 @@ Status: version 0.1.0 is live at https://wefik-motion.vercel.app with 12 compone
 | Buttons | `magnetic-button`, `liquid-metal-button`, `push-button` |
 | Text | `text-scramble`, `character-reveal`, `animated-counter` |
 | Cursor | `cursor-spotlight`, `image-trail` |
-| Cards, navigation | `tilt-card`, `glass-dock` |
-| Backgrounds, scroll | `aurora-background`, `image-dissolve` |
+| Cards, navigation | `gpu-pod-card`, `glass-dock` |
+| Backgrounds, scroll | `particle-rays`, `molten-flow`, `gradient-ascii`, `light-lines`, `topography`, `string-planet`, `shape-grid`, `audio-waves`, `flow-field`, `iron-filings`, `moire-rings`, `slime-mold`, `mesh-gradient`, `image-dissolve` |
 | Inputs | `color-picker` |
 
 ## Run it locally

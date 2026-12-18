@@ -31,5 +31,5 @@ export function Example() {
     </GlassCard>
   )
 }`,
-  related: ['glass-dock', 'tilt-card'],
+  related: ['glass-dock', 'floating-icons-card'],
 }
