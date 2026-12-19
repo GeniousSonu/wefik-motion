@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Glass Dock is redesigned: real glass, coloured tiles, icons that make room for each other as they grow, a hop on click, and `color`, `active`, `badge` and `theme` options. The default size is now 48 pixels.
 - Ember Slats, a new background: slanted slats with colour drifting along them, their ends breaking into grain and a cool fringe. It follows the pointer. One WebGL shader.
 - The homepage is redesigned: a centred headline with changing icons, four expanding panels built around line drawings, a live component to tune, featured components and guides. The header floats as a pill once you scroll.
 - Line Animation, a new group of eighteen isometric line drawings that answer the pointer, touch and arrow keys and play by themselves until used: Rack, Keys, Platter, Layers, Dominoes, Conveyor, Pins, Drawers, Faders, Dock, Abacus, Lift, Cradle, Blinds, Book, Gears, Strings and Balance. They need no extra packages; all but Rack share a small engine adapted from Hairline (MIT, Lucas Marques).

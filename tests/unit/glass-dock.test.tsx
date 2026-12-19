@@ -32,14 +32,31 @@ test('pointer and keyboard focus both magnify', () => {
   mouse()
   render(<GlassDock items={items} />)
   fireEvent.focus(home())
-  expect(home().style.transform).toBe('scale(1.5)')
+  expect(home().style.transform).toBe('scale(1.6)')
   fireEvent.blur(home())
   expect(home().style.transform).toBe('')
   vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue({ left: 0, width: 40 } as DOMRect)
-  fireEvent.pointerMove(screen.getByRole('list'), { clientX: 20 })
-  expect(home().style.transform).toBe('scale(1.5)')
+  fireEvent.pointerMove(screen.getByRole('list'), { clientX: 0 })
+  expect(home().style.transform).toBe('scale(1.6)')
   fireEvent.pointerLeave(screen.getByRole('list'))
   expect(home().style.transform).toBe('')
+})
+
+test('neighbours move aside to make room, and come back', () => {
+  mouse()
+  render(<GlassDock items={items} />)
+  const slot = home().closest('li')!
+  fireEvent.pointerMove(screen.getByRole('list'), { clientX: 0 })
+  expect(slot.style.transform).toMatch(/^translateX\(-/)
+  fireEvent.pointerLeave(screen.getByRole('list'))
+  expect(slot.style.transform).toBe('')
+})
+
+test('marks what is open and counts what is waiting', () => {
+  mouse()
+  render(<GlassDock items={[{ ...items[0], active: true }, { ...items[1], badge: 3 }]} />)
+  expect(home()).toHaveAttribute('aria-current', 'page')
+  expect(screen.getByRole('button', { name: 'Search, 3' })).toHaveTextContent('3')
 })
 
 test('does not scale on touch', () => {

@@ -54,8 +54,8 @@ test('CursorSpotlight falloff sets where the light fades out', () => {
 test('GlassDock icon size is adjustable', () => {
   mouse()
   render(<GlassDock items={[{ label: 'Home', icon: 'H', href: '/' }]} size={56} />)
-  expect(screen.getByRole('link', { name: 'Home' }).style.width).toBe('56px')
-  expect(screen.getByRole('link', { name: 'Home' }).style.height).toBe('56px')
+  // The square list item sets the size; the link fills it.
+  expect(screen.getByRole('link', { name: 'Home' }).closest('li')!.style.width).toBe('56px')
 })
 
 test('ImageTrail picture size and tilt are adjustable', () => {
