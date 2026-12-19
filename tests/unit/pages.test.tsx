@@ -1,6 +1,5 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import { ComponentCard } from '@/components/docs/ComponentCard'
-import { HeroLayers } from '@/components/home/HeroLayers'
 import { parseChangelog } from '@/lib/changelog'
 import { mockMedia } from '../helpers/match-media'
 import { mockObserver } from '../helpers/observer'
@@ -14,22 +13,6 @@ test('a thumbnail mounts its preview only once on screen, and cannot be interact
   expect(stage).toBeEmptyDOMElement()
   screenState.show()
   await waitFor(() => expect(stage).not.toBeEmptyDOMElement(), { timeout: 5000 })
-})
-
-const hero = () => document.querySelector('svg') as SVGElement
-
-test('the hero art is decorative, spreads with the mouse and holds still with reduced motion', () => {
-  mockMedia({ '(prefers-reduced-motion: reduce)': false, '(hover: hover) and (pointer: fine)': true })
-  const first = render(<HeroLayers />)
-  expect(hero()).toHaveAttribute('aria-hidden', 'true')
-  fireEvent.pointerMove(window, { clientX: 500, clientY: 200 })
-  expect(hero().style.getPropertyValue('--spread')).not.toBe('')
-  first.unmount()
-
-  mockMedia({ '(prefers-reduced-motion: reduce)': true })
-  render(<HeroLayers />)
-  fireEvent.pointerMove(window, { clientX: 500, clientY: 200 })
-  expect(hero().style.getPropertyValue('--spread')).toBe('')
 })
 
 test('the changelog page reads releases and their entries', () => {

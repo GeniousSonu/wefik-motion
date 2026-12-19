@@ -1,3 +1,21 @@
+import { lineBalance } from './line-balance/meta'
+import { lineStrings } from './line-strings/meta'
+import { lineGears } from './line-gears/meta'
+import { lineBook } from './line-book/meta'
+import { lineBlinds } from './line-blinds/meta'
+import { lineCradle } from './line-cradle/meta'
+import { lineLift } from './line-lift/meta'
+import { lineAbacus } from './line-abacus/meta'
+import { lineDock } from './line-dock/meta'
+import { lineFaders } from './line-faders/meta'
+import { lineDrawers } from './line-drawers/meta'
+import { linePins } from './line-pins/meta'
+import { lineConveyor } from './line-conveyor/meta'
+import { lineDominoes } from './line-dominoes/meta'
+import { lineLayers } from './line-layers/meta'
+import { linePlatter } from './line-platter/meta'
+import { lineKeys } from './line-keys/meta'
+import { lineRack } from './line-rack/meta'
 import { stepSlider } from './step-slider/meta'
 import { liquidSlider } from './liquid-slider/meta'
 import { elasticSlider } from './elastic-slider/meta'
@@ -67,10 +85,26 @@ import { liquidMetalButton } from './liquid-metal-button/meta'
 import { magneticButton } from './magnetic-button/meta'
 import type { ComponentMeta, SharedItem } from './types'
 
-export const catalog: ComponentMeta[] = [magneticButton, liquidMetalButton, chromeButton, chevronButton, glowButton, orbitButton, sheenButton, rollButton, spotlightButton, pushButton, textScramble, characterReveal, animatedCounter, typewriterText, shimmerText, wordRotate, waveText, glitchText, gooeyLoader, cubeLoader, helixLoader, ringLoader, radarLoader, liquidTextLoader, slotTextLoader, focusPullLoader, shimmerLoader, cursorSpotlight, clickRipple, clickBurst, clickConfetti, clickFloat, gpuPodCard, halftoneCard, floatingIconsCard, fanCards, lanyardBadge, glassDock, particleRays, moltenFlow, gradientAscii, lightLines, topography, stringPlanet, shapeGrid, audioWaves, flowField, ironFilings, moireRings, slimeMold, meshGradient, imageTrail, imageDissolve, colorPicker, glassSlider, stepSlider, liquidSlider, elasticSlider, dialSlider, dualRange, waveformSlider, levelSlider, glassSearch, glassIcons, glassSwitch, glassButton, glassCard]
+export const catalog: ComponentMeta[] = [magneticButton, liquidMetalButton, chromeButton, chevronButton, glowButton, orbitButton, sheenButton, rollButton, spotlightButton, pushButton, textScramble, characterReveal, animatedCounter, typewriterText, shimmerText, wordRotate, waveText, glitchText, gooeyLoader, cubeLoader, helixLoader, ringLoader, radarLoader, liquidTextLoader, slotTextLoader, focusPullLoader, shimmerLoader, cursorSpotlight, clickRipple, clickBurst, clickConfetti, clickFloat, gpuPodCard, halftoneCard, floatingIconsCard, fanCards, lanyardBadge, glassDock, particleRays, moltenFlow, gradientAscii, lightLines, topography, stringPlanet, shapeGrid, audioWaves, flowField, ironFilings, moireRings, slimeMold, meshGradient, imageTrail, imageDissolve, colorPicker, glassSlider, stepSlider, liquidSlider, elasticSlider, dialSlider, dualRange, waveformSlider, levelSlider, glassSearch, glassIcons, glassSwitch, glassButton, glassCard, lineRack, lineKeys, linePlatter, lineLayers, lineDominoes, lineConveyor, linePins, lineDrawers, lineFaders, lineDock, lineAbacus, lineLift, lineCradle, lineBlinds, lineBook, lineGears, lineStrings, lineBalance]
 
 /** Hooks and utilities that components install alongside themselves. */
 export const sharedItems: SharedItem[] = [
+  {
+    name: 'iso',
+    title: 'Isometric line engine',
+    description: 'Projection, rounded solids, springs and tweens for the line figures.',
+    dependencies: [],
+    registryDependencies: [],
+    files: [{ path: 'registry/lib/iso.ts', type: 'registry:lib', target: '@lib/wefik/iso.ts' }],
+  },
+  {
+    name: 'line-figure',
+    title: 'Line figure',
+    description: 'The frame the line figures are drawn in: theme, pointer, keys and autoplay.',
+    dependencies: [],
+    registryDependencies: ['utils', 'iso', 'use-motion-safe', 'use-on-screen'],
+    files: [{ path: 'registry/ui/line-figure.tsx', type: 'registry:ui' }],
+  },
   {
     name: 'use-media-query',
     title: 'useMediaQuery',

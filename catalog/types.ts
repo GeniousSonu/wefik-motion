@@ -10,6 +10,7 @@ export type Category =
   | 'scroll'
   | 'inputs'
   | 'liquid-glass'
+  | 'line-animation'
 
 export type Control = (
   | { type: 'range'; prop: string; label: string; min: number; max: number; step: number; default: number }

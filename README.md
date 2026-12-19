@@ -14,6 +14,7 @@ Status: version 0.1.0 is live at https://wefik-motion.vercel.app with 12 compone
 | Cards, navigation | `gpu-pod-card`, `glass-dock` |
 | Backgrounds, scroll | `particle-rays`, `molten-flow`, `gradient-ascii`, `light-lines`, `topography`, `string-planet`, `shape-grid`, `audio-waves`, `flow-field`, `iron-filings`, `moire-rings`, `slime-mold`, `mesh-gradient`, `image-dissolve` |
 | Inputs | `color-picker` |
+| Line Animation | `line-rack`, `line-keys`, `line-platter`, `line-layers`, `line-dominoes`, `line-conveyor`, `line-pins`, `line-drawers`, `line-faders`, `line-dock`, `line-abacus`, `line-lift`, `line-cradle`, `line-blinds`, `line-book`, `line-gears`, `line-strings`, `line-balance` |
 
 ## Run it locally
 
