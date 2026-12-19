@@ -85,6 +85,120 @@ body {
     radial-gradient(circle at 80% 100%, var(--glow), transparent 40%);
 }
 
+/* Homepage. The header starts bare and gathers into a floating pill once the page moves. */
+.home-header {
+  display: contents;
+}
+
+.home-header > header {
+  border-color: transparent;
+  margin-inline: auto;
+  width: 100%;
+  max-width: 100%;
+  transition: max-width 0.3s cubic-bezier(0.4, 0, 0.2, 1), top 0.3s cubic-bezier(0.4, 0, 0.2, 1), border-radius 0.3s, background-color 0.3s, border-color 0.3s;
+}
+
+.home-header[data-scrolled] > header {
+  top: 0.75rem;
+  max-width: min(64rem, calc(100% - 1.5rem));
+  border: 1px solid var(--border);
+  border-radius: 2rem;
+}
+
+/* Lines that sharpen as they rise into place. */
+.enter {
+  animation: blur-rise 0.8s ease both;
+  animation-delay: var(--enter-delay, 0s);
+}
+
+@keyframes blur-rise {
+  from {
+    opacity: 0;
+    filter: blur(8px);
+    transform: translateY(12px);
+  }
+}
+
+/* A square that opens a gap between two words. */
+.hero-slot {
+  position: relative;
+  display: inline-block;
+  height: 0.72em;
+  width: 0.72em;
+  vertical-align: middle;
+  margin-top: -0.12em;
+}
+
+.hero-slot-tile {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: 0.72em;
+  cursor: pointer;
+  animation: slot-in 0.44s cubic-bezier(0.23, 1, 0.32, 1) both;
+  animation-delay: var(--slot-delay, 0.9s);
+}
+
+.hero-slot-layer {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 28%;
+  opacity: 0;
+  filter: blur(7px);
+  transform: scale(0.78);
+  transition: opacity 0.42s, filter 0.42s, transform 0.42s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.hero-slot-layer[data-active='true'] {
+  opacity: 1;
+  filter: none;
+  transform: none;
+}
+
+@keyframes slot-in {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+
+.panel-progress {
+  animation: panel-progress 6s linear both;
+}
+
+/* The bar waits while someone is looking closely, then carries on. */
+.panel-row:has(:focus-visible) .panel-progress {
+  animation-play-state: paused;
+}
+
+@media (hover: hover) {
+  .panel-row:hover .panel-progress {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes panel-progress {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .enter,
+  .hero-slot-tile,
+  .panel-progress {
+    animation: none;
+  }
+
+  .hero-slot-layer,
+  .home-header > header {
+    transition: none;
+  }
+}
+
 details > summary::-webkit-details-marker {
   display: none;
 }

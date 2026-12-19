@@ -1,30 +1,55 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { demos } from '@/catalog/demos'
 import { catalog } from '@/catalog/index'
 import { ControlField } from '@/components/docs/ControlField'
 import { PreviewBoundary } from '@/components/docs/PreviewBoundary'
 import { useNearOnce } from '@/hooks/wefik/use-on-screen'
-import { SectionHead } from './SectionHead'
+import { Desk } from './figures/Desk'
+import { Heading } from './Heading'
 
 const item = catalog.find((entry) => entry.name === 'liquid-metal-button')!
+// The three settings on the desk, in fader order.
+const faders = ['speed', 'distortion', 'plate'].map((prop) => {
+  const control = item.controls.find((entry) => entry.prop === prop)!
+  if (control.type !== 'range') throw new Error(`${prop} is not a slider`)
+  return control
+})
 
-/** One component in a big frame, next to the same controls the component pages have. */
+const tints = [
+  ['Chrome', '#c9d1d9'],
+  ['Gold', '#e9c46a'],
+  ['Rose', '#f4a6b7'],
+  ['Sky', '#93c5fd'],
+  ['Lime', '#a3e635'],
+]
+
+/** One real component, changed by the desk beside it or by the same controls its own page has. */
 export function LiveDemo() {
   const stage = useRef<HTMLDivElement>(null)
   const visible = useNearOnce(stage)
   const [values, setValues] = useState<Record<string, unknown>>(() => Object.fromEntries(item.controls.map((control) => [control.prop, control.default])))
   const Demo = demos[item.name]
+  const levels = useMemo(() => faders.map((f) => ((values[f.prop] as number) - f.min) / (f.max - f.min)), [values])
+  const setLevel = (channel: number, level: number) => {
+    const f = faders[channel]
+    const value = Number((f.min + Math.round((level * (f.max - f.min)) / f.step!) * f.step!).toFixed(2))
+    setValues((current) => (current[f.prop] === value ? current : { ...current, [f.prop]: value }))
+  }
+
+  const set = (prop: string, value: unknown) => setValues((current) => ({ ...current, [prop]: value }))
+  const choice = (on: boolean) => `rounded-full px-2.5 py-1 transition-colors ${on ? 'bg-raised text-fg' : 'text-muted hover:text-fg'}`
 
   return (
-    <section aria-label="Playground" className="space-y-10 py-20">
-      <SectionHead eyebrow="Playground" lead="Tune it" tail="right here.">
-        This is the real {item.title}. Change its settings and watch it respond, the way you will on every component page.
-      </SectionHead>
-      <div className="reveal rounded-[2rem] border border-border bg-surface p-2 shadow-[0_0_80px_-30px_var(--glow)]">
-        <div className="grid gap-2 lg:grid-cols-[1fr_20rem]">
-          <div ref={stage} className="stage-glow grid min-h-96 place-items-center overflow-hidden rounded-3xl border border-border bg-code p-8">
+    <section aria-label="Playground" className="space-y-12 py-20">
+      <Heading lead="Tune it here," tail="ship it as it looks.">
+        This is the real {item.title}. Move a fader or pick a colour and watch it change.
+      </Heading>
+      <div className="dark reveal relative overflow-hidden rounded-3xl border border-border bg-code text-fg">
+        <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(ellipse_at_30%_0%,rgb(76_29_149/0.55),transparent_55%),radial-gradient(ellipse_at_90%_100%,rgb(131_24_67/0.45),transparent_55%)]" />
+        <div className="relative grid items-center lg:grid-cols-2">
+          <div ref={stage} className="grid min-h-80 min-w-0 place-items-center p-8">
             <div role="group" aria-label="Live component">
               {visible && (
                 <PreviewBoundary>
@@ -33,13 +58,39 @@ export function LiveDemo() {
               )}
             </div>
           </div>
-          <form aria-label="Playground controls" onSubmit={(event) => event.preventDefault()} className="space-y-2 p-2">
-            {item.controls.map((control) => (
-              <ControlField key={control.prop} control={control} value={values[control.prop]} onChange={(value) => setValues((current) => ({ ...current, [control.prop]: value }))} />
+          <Desk levels={levels} onLevel={setLevel} className="min-w-0 p-4" />
+        </div>
+        <div role="toolbar" aria-label="Quick settings" className="relative mx-auto mb-4 flex w-fit max-w-[calc(100%-2rem)] flex-wrap items-center justify-center gap-x-5 gap-y-2 rounded-3xl border border-border bg-surface/90 px-4 py-2 text-xs backdrop-blur">
+          <div className="flex items-center gap-1.5">
+            <span className="mr-1 text-muted">Tint</span>
+            {tints.map(([name, hex]) => (
+              <button key={name} type="button" aria-label={`Tint ${name}`} aria-pressed={values.tint === hex} onClick={() => set('tint', hex)} className="size-5 rounded-full border-2 border-transparent aria-pressed:border-fg" style={{ background: hex }} />
             ))}
-          </form>
+          </div>
+          {(['size', 'shape'] as const).map((prop) => {
+            const control = item.controls.find((entry) => entry.prop === prop)!
+            return (
+              <div key={prop} className="flex items-center gap-0.5">
+                <span className="mr-1 text-muted">{control.label}</span>
+                {control.type === 'select' &&
+                  control.options.map((option) => (
+                    <button key={option} type="button" aria-pressed={values[prop] === option} onClick={() => set(prop, option)} className={choice(values[prop] === option)}>
+                      {option}
+                    </button>
+                  ))}
+              </div>
+            )
+          })}
         </div>
       </div>
+      <details className="rounded-2xl border border-border bg-surface">
+        <summary className="cursor-pointer px-4 py-3 text-sm font-medium">All settings</summary>
+        <form aria-label="Playground controls" onSubmit={(event) => event.preventDefault()} className="grid gap-2 p-2 sm:grid-cols-2">
+          {item.controls.map((control) => (
+            <ControlField key={control.prop} control={control} value={values[control.prop]} onChange={(value) => set(control.prop, value)} />
+          ))}
+        </form>
+      </details>
     </section>
   )
 }

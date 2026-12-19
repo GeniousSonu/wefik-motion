@@ -12,4 +12,5 @@ export const categoryLabels: Record<Category, string> = {
   scroll: 'Scroll',
   inputs: 'Inputs',
   'liquid-glass': 'Liquid Glass',
+  'line-animation': 'Line Animation',
 }

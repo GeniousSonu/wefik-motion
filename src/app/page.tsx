@@ -1,34 +1,27 @@
-import { catalog } from '@/catalog/index'
-import { navigation } from '@/catalog/navigation'
-import { CardGrid } from '@/components/docs/CardGrid'
 import { Closing } from '@/components/home/Closing'
-import { Components } from '@/components/home/Components'
-import { Facts } from '@/components/home/Facts'
 import { Footer } from '@/components/home/Footer'
+import { Grid } from '@/components/home/Grid'
 import { Hero } from '@/components/home/Hero'
+import { Kinds } from '@/components/home/Kinds'
 import { LiveDemo } from '@/components/home/LiveDemo'
-import { SectionHead } from '@/components/home/SectionHead'
-import { Strip } from '@/components/home/Strip'
+import { Showcase } from '@/components/home/Showcase'
+import { resolveBaseUrl } from '../../scripts/to-registry'
 
-const words = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty']
-const count = words[catalog.length] ?? String(catalog.length)
+// What installing Magnetic Button puts in a project: the component, then what it depends on.
+const files = ['components/ui/magnetic-button.tsx', 'lib/utils.ts', 'hooks/wefik/use-motion-safe.ts', 'hooks/wefik/use-fine-pointer.ts', 'lib/wefik/springs.ts']
 
 export default function HomePage() {
+  const command = `npx shadcn@latest add ${resolveBaseUrl(process.env)}/r/magnetic-button.json`
+
   return (
     <main className="mx-auto max-w-6xl px-4 md:px-8">
       <Hero />
-      <Strip />
-      <Components />
+      <Kinds />
+      <Showcase command={command} files={files} />
       <LiveDemo />
-      <section aria-label="All components" className="space-y-10 py-20">
-        <SectionHead eyebrow="Library" lead="All" tail={`${count}.`}>
-          Every component, live. Open one to see its settings, its code and how to install it.
-        </SectionHead>
-        <CardGrid items={catalog} />
-      </section>
-      <Facts />
+      <Grid />
       <Closing />
-      <Footer groups={navigation} />
+      <Footer />
     </main>
   )
 }

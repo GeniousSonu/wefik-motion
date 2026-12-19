@@ -1,42 +1,43 @@
 import Link from 'next/link'
-import type { NavGroup } from '@/catalog/navigation'
+import { catalog } from '@/catalog/index'
+import { guides } from '@/catalog/navigation'
+import { categories } from './categories'
 
-export function Footer({ groups }: { groups: NavGroup[] }) {
-  const guides = groups.filter((group) => group.id === 'start')
-  const components = groups.filter((group) => group.id !== 'start').flatMap((group) => group.items)
-  const link = 'text-muted transition-colors hover:text-fg'
+const inCategory = (category: string) => catalog.filter((item) => item.category === category).slice(0, 8).map((item) => ({ href: `/components/${item.name}`, title: item.title }))
+
+export function Footer() {
+  const columns = [
+    { label: 'Guides', items: guides.map(([slug, title]) => ({ href: `/docs/${slug}`, title: title as string })) },
+    { label: 'Categories', items: categories.map(({ href, label }) => ({ href, title: label })) },
+    { label: 'Buttons', items: inCategory('buttons') },
+    { label: 'Backgrounds', items: inCategory('backgrounds') },
+    { label: 'Line animations', items: inCategory('line-animation') },
+  ]
 
   return (
     <footer className="border-t border-border py-12 text-sm">
-      <div className="grid gap-10 md:grid-cols-[1.2fr_1fr_2fr]">
-        <div className="space-y-2">
-          <p className="font-display text-xl font-bold tracking-wide uppercase">Wefik Motion</p>
-          <p className="max-w-xs text-muted">Animated React components you own.</p>
-        </div>
-        <nav aria-label="Guides" className="space-y-3">
-          <p className="font-medium">Guides</p>
-          <ul className="space-y-2">
-            {guides.flatMap((group) => group.items).map((item) => (
-              <li key={item.href}>
-                <Link href={item.href} className={link}>
-                  {item.title}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-        <nav aria-label="All components" className="space-y-3">
-          <p className="font-medium">Components</p>
-          <ul className="grid gap-x-6 gap-y-2 sm:grid-cols-2">
-            {components.map((item) => (
-              <li key={item.href}>
-                <Link href={item.href} className={link}>
-                  {item.title}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
+      <div className="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-5">
+        {columns.map((column) => (
+          <nav key={column.label} aria-label={column.label} className="space-y-4">
+            <p className="font-medium">{column.label}</p>
+            <ul className="space-y-3">
+              {column.items.map((item) => (
+                <li key={item.href}>
+                  <Link href={item.href} className="text-muted transition-colors hover:text-fg">
+                    {item.title}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ))}
+      </div>
+      <p className="mt-12 text-muted">Wefik Motion. Animated React components you own.</p>
+      {/* The name as wide as the page, fading into it. Decoration: the line above already says it. */}
+      <div aria-hidden="true" className="@container mt-10 select-none">
+        <p className="bg-gradient-to-b from-fg to-fg/10 bg-clip-text text-center font-display text-[40cqw] leading-[0.85] font-extrabold whitespace-nowrap text-transparent uppercase">
+          Wefik
+        </p>
       </div>
     </footer>
   )

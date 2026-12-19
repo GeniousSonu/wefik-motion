@@ -4,13 +4,14 @@ import { useState } from 'react'
 import { Icon } from './icons'
 import { Tooltip } from './Tooltip'
 
-export function CopyButton({ text, label }: { text: string; label: string }) {
+export function CopyButton({ text, label, onCopy }: { text: string; label: string; onCopy?: () => void }) {
   const [status, setStatus] = useState('')
 
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(text)
       setStatus('Copied')
+      onCopy?.()
     } catch {
       setStatus('Copy failed')
     }
