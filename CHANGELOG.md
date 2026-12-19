@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Three new navigation components: Morph Menu (one panel that slides between headings), Orbit Menu (destinations on an arc) and Line Index (a line drawing of tabbed dividers).
 - Glass Dock is redesigned: real glass, coloured tiles, icons that make room for each other as they grow, a hop on click, and `color`, `active`, `badge` and `theme` options. The default size is now 48 pixels.
 - Ember Slats, a new background: slanted slats with colour drifting along them, their ends breaking into grain and a cool fringe. It follows the pointer. One WebGL shader.
 - The homepage is redesigned: a centred headline with changing icons, four expanding panels built around line drawings, a live component to tune, featured components and guides. The header floats as a pill once you scroll.
