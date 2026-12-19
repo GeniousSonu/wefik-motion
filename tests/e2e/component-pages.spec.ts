@@ -36,6 +36,8 @@ for (const path of paths) {
         const errors = collectErrors(page)
         await page.goto(path)
         await expect(page.locator('h1')).toBeVisible()
+        // The homepage lines fade in; scan the colours they settle on, not a frame on the way.
+        await page.locator('.enter').evaluateAll((lines) => Promise.all(lines.flatMap((line) => line.getAnimations()).map((animation) => animation.finished)))
         expect(await seriousViolations(page)).toEqual([])
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
         expect(errors).toEqual([])
