@@ -22,6 +22,7 @@ export const demos: Record<string, Demo> = {
   'molten-flow': load(() => import('./molten-flow/demo')),
   'gradient-ascii': load(() => import('./gradient-ascii/demo')),
   'light-lines': load(() => import('./light-lines/demo')),
+  'ember-slats': load(() => import('./ember-slats/demo')),
   topography: load(() => import('./topography/demo')),
   'string-planet': load(() => import('./string-planet/demo')),
   'shape-grid': load(() => import('./shape-grid/demo')),

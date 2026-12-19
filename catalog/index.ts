@@ -68,6 +68,7 @@ import { particleRays } from './particle-rays/meta'
 import { moltenFlow } from './molten-flow/meta'
 import { gradientAscii } from './gradient-ascii/meta'
 import { lightLines } from './light-lines/meta'
+import { emberSlats } from './ember-slats/meta'
 import { topography } from './topography/meta'
 import { stringPlanet } from './string-planet/meta'
 import { shapeGrid } from './shape-grid/meta'
@@ -85,7 +86,7 @@ import { liquidMetalButton } from './liquid-metal-button/meta'
 import { magneticButton } from './magnetic-button/meta'
 import type { ComponentMeta, SharedItem } from './types'
 
-export const catalog: ComponentMeta[] = [magneticButton, liquidMetalButton, chromeButton, chevronButton, glowButton, orbitButton, sheenButton, rollButton, spotlightButton, pushButton, textScramble, characterReveal, animatedCounter, typewriterText, shimmerText, wordRotate, waveText, glitchText, gooeyLoader, cubeLoader, helixLoader, ringLoader, radarLoader, liquidTextLoader, slotTextLoader, focusPullLoader, shimmerLoader, cursorSpotlight, clickRipple, clickBurst, clickConfetti, clickFloat, gpuPodCard, halftoneCard, floatingIconsCard, fanCards, lanyardBadge, glassDock, particleRays, moltenFlow, gradientAscii, lightLines, topography, stringPlanet, shapeGrid, audioWaves, flowField, ironFilings, moireRings, slimeMold, meshGradient, imageTrail, imageDissolve, colorPicker, glassSlider, stepSlider, liquidSlider, elasticSlider, dialSlider, dualRange, waveformSlider, levelSlider, glassSearch, glassIcons, glassSwitch, glassButton, glassCard, lineRack, lineKeys, linePlatter, lineLayers, lineDominoes, lineConveyor, linePins, lineDrawers, lineFaders, lineDock, lineAbacus, lineLift, lineCradle, lineBlinds, lineBook, lineGears, lineStrings, lineBalance]
+export const catalog: ComponentMeta[] = [magneticButton, liquidMetalButton, chromeButton, chevronButton, glowButton, orbitButton, sheenButton, rollButton, spotlightButton, pushButton, textScramble, characterReveal, animatedCounter, typewriterText, shimmerText, wordRotate, waveText, glitchText, gooeyLoader, cubeLoader, helixLoader, ringLoader, radarLoader, liquidTextLoader, slotTextLoader, focusPullLoader, shimmerLoader, cursorSpotlight, clickRipple, clickBurst, clickConfetti, clickFloat, gpuPodCard, halftoneCard, floatingIconsCard, fanCards, lanyardBadge, glassDock, particleRays, moltenFlow, gradientAscii, lightLines, emberSlats, topography, stringPlanet, shapeGrid, audioWaves, flowField, ironFilings, moireRings, slimeMold, meshGradient, imageTrail, imageDissolve, colorPicker, glassSlider, stepSlider, liquidSlider, elasticSlider, dialSlider, dualRange, waveformSlider, levelSlider, glassSearch, glassIcons, glassSwitch, glassButton, glassCard, lineRack, lineKeys, linePlatter, lineLayers, lineDominoes, lineConveyor, linePins, lineDrawers, lineFaders, lineDock, lineAbacus, lineLift, lineCradle, lineBlinds, lineBook, lineGears, lineStrings, lineBalance]
 
 /** Hooks and utilities that components install alongside themselves. */
 export const sharedItems: SharedItem[] = [
