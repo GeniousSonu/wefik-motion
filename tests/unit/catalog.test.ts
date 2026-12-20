@@ -59,6 +59,10 @@ describe.each(catalog)('$name docs', (item) => {
 })
 
 describe.each(catalog)('$name usage and controls', (item) => {
+  test('the usage example exports a component named Example, which the install test imports', () => {
+    expect(item.usage).toMatch(/^export function Example\(/m)
+  })
+
   test('a usage example with handlers or hooks is marked as a client component', () => {
     if (/\son[A-Z]\w*=|\buse[A-Z]\w*\(/.test(item.usage)) expect(item.usage.startsWith("'use client'\n")).toBe(true)
   })

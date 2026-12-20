@@ -57,7 +57,7 @@ export const neonPanes: ComponentMeta = {
   snippet: { children: '<h1>Neon Panes</h1>' },
   usage: `import { NeonPanes } from '@/components/ui/neon-panes'
 
-export function Hero() {
+export function Example() {
   return (
     <NeonPanes className="grid min-h-screen place-items-center">
       <h1 className="text-5xl font-bold text-white">Neon Panes</h1>

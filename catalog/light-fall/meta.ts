@@ -45,7 +45,7 @@ export const lightFall: ComponentMeta = {
   snippet: { children: '<h1>Light Fall</h1>' },
   usage: `import { LightFall } from '@/components/ui/light-fall'
 
-export function Hero() {
+export function Example() {
   return (
     <LightFall className="grid min-h-screen place-items-center">
       <h1 className="text-5xl font-bold text-white">Light Fall</h1>

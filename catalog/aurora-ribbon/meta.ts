@@ -51,7 +51,7 @@ export const auroraRibbon: ComponentMeta = {
   snippet: { children: '<h1>Aurora Ribbon</h1>' },
   usage: `import { AuroraRibbon } from '@/components/ui/aurora-ribbon'
 
-export function Hero() {
+export function Example() {
   return (
     <AuroraRibbon className="grid min-h-screen place-items-center">
       <h1 className="text-5xl font-bold text-white">Aurora Ribbon</h1>
