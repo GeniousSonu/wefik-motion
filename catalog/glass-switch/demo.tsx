@@ -1,12 +1,22 @@
 'use client'
 
+import { GlassCard } from '@/components/ui/glass-card'
 import { GlassSwitch, type GlassSwitchProps } from '@/components/ui/glass-switch'
+import { GlassScene } from '../glass-scene'
 
 export default function GlassSwitchDemo(props: GlassSwitchProps) {
   return (
-    <div className="flex w-full max-w-sm items-center justify-between rounded-3xl bg-gradient-to-br from-amber-400 via-rose-500 to-indigo-600 p-6 text-white">
-      <span className="font-medium">Wi-Fi</span>
-      <GlassSwitch {...props} aria-label="Wi-Fi" />
-    </div>
+    <GlassScene tone="lime" className="@container p-3">
+      <GlassCard theme={props.theme} padded={false} refract={false} className="grid w-[min(100%,20rem)] gap-1 px-4 py-2 @[18rem]:px-5 @[18rem]:py-3">
+        <label className="flex items-center justify-between gap-4 font-medium">
+          <span className="sr-only @[18rem]:not-sr-only">Wi-Fi</span>
+          <GlassSwitch {...props} aria-label="Wi-Fi" />
+        </label>
+        <label className="flex items-center justify-between gap-4 font-medium">
+          <span className="sr-only @[18rem]:not-sr-only">Bluetooth</span>
+          <GlassSwitch theme={props.theme} defaultChecked aria-label="Bluetooth" />
+        </label>
+      </GlassCard>
+    </GlassScene>
   )
 }

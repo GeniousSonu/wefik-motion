@@ -1,11 +1,17 @@
 'use client'
 
 import { GlassButton, type GlassButtonProps } from '@/components/ui/glass-button'
+import { GlassScene } from '../glass-scene'
 
 export default function GlassButtonDemo(props: GlassButtonProps) {
   return (
-    <div className="grid w-full max-w-sm place-items-center rounded-3xl bg-gradient-to-br from-amber-400 via-rose-500 to-indigo-600 p-8">
-      <GlassButton {...props}>Save changes</GlassButton>
-    </div>
+    <GlassScene tone="violet">
+      <div className="flex flex-wrap items-center justify-center gap-3">
+        <GlassButton {...props}>Save changes</GlassButton>
+        <GlassButton theme={props.theme} size={props.size} shape={props.shape} refract={props.refract}>
+          Cancel
+        </GlassButton>
+      </div>
+    </GlassScene>
   )
 }

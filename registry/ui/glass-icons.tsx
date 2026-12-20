@@ -1,6 +1,6 @@
 'use client'
 
-import { motion, useMotionValue } from 'motion/react'
+import { motion, useMotionTemplate, useMotionValue, useSpring, useTransform, useVelocity } from 'motion/react'
 import { useRef, type KeyboardEvent, type ReactNode, type RefObject } from 'react'
 import { GlassSurface, type GlassSurfaceProps } from '@/components/ui/glass-surface'
 import { useMotionSafe } from '@/hooks/wefik/use-motion-safe'
@@ -13,7 +13,7 @@ export interface GlassIconItem {
 
 export type GlassIconsProps = Omit<React.ComponentProps<'div'>, 'children'> & {
   items: GlassIconItem[]
-  /** Width and height of each lens in pixels. Keep it at 200 or less so it can refract. */
+  /** Width and height of each lens in pixels. Keep it at 420 or less so it can refract. */
   size?: number
   /** Accessible name of the group. */
   label?: string
@@ -29,6 +29,21 @@ export function clampShift(shift: number, from: number, to: number, within: numb
 function Lens({ item, size, theme, stage, motionSafe }: { item: GlassIconItem; size: number; theme: GlassSurfaceProps['theme']; stage: RefObject<HTMLDivElement | null>; motionSafe: boolean }) {
   const x = useMotionValue(0)
   const y = useMotionValue(0)
+  // Moving fast, the lens draws out along its path like a drop, and wobbles back to round when it slows.
+  const vx = useVelocity(x)
+  const vy = useVelocity(y)
+  const heading = useRef(0)
+  const angle = useTransform(() => {
+    const speed = Math.hypot(vx.get(), vy.get())
+    if (speed > 80) heading.current = Math.atan2(vy.get(), vx.get())
+    return heading.current
+  })
+  const pull = useTransform(() => Math.min(Math.hypot(vx.get(), vy.get()) / 2600, 0.26))
+  const stretch = useSpring(pull, { stiffness: 420, damping: 13 })
+  const long = useTransform(stretch, (value) => 1 + value)
+  const narrow = useTransform(stretch, (value) => 1 - value * 0.55)
+  const back = useTransform(angle, (value) => -value)
+  const drop = useMotionTemplate`rotate(${angle}rad) scale(${long}, ${narrow}) rotate(${back}rad)`
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const bounds = stage.current?.getBoundingClientRect()
@@ -64,10 +79,13 @@ function Lens({ item, size, theme, stage, motionSafe }: { item: GlassIconItem; s
       transition={motionSafe ? undefined : { duration: 0 }}
       whileDrag={{ scale: motionSafe ? 1.08 : 1, zIndex: 4, cursor: 'grabbing' }}
       onKeyDown={onKeyDown}
+      data-glass-host=""
       style={{ x, y, width: size, height: size, touchAction: 'none' }}
       className="relative shrink-0 cursor-grab rounded-full outline-none select-none focus-visible:outline-none! focus-visible:ring-2 focus-visible:ring-white/80"
     >
-      <GlassSurface refract theme={theme} radius={size / 2} aria-hidden="true" className="pointer-events-none absolute inset-0" />
+      <motion.span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-full" style={motionSafe ? { transform: drop } : undefined}>
+        <GlassSurface as="span" refract theme={theme} radius={size / 2} className="absolute inset-0" />
+      </motion.span>
       <span className="pointer-events-none absolute inset-0 grid content-center justify-items-center gap-1 text-[13px] leading-tight font-medium text-white" style={{ textShadow: '0 2px 9px rgb(0 0 0 / 0.35)' }}>
         <span aria-hidden="true" className="grid size-9 place-items-center [&>svg]:size-full">
           {item.icon}

@@ -5,6 +5,7 @@ export const glassSearch: ComponentMeta = {
   title: 'Glass Search',
   description: 'A bubble of liquid glass that stretches into a search bar, and shrinks back when you are done.',
   category: 'liquid-glass',
+  fill: true,
   addedIn: '0.2.0',
   dependencies: ['motion'],
   registryDependencies: ['utils', 'glass-surface', 'use-motion-safe'],

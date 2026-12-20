@@ -52,7 +52,7 @@ describe('glassMap', () => {
 
   test('returns null for unusable sizes', () => {
     fakeCanvas()
-    expect(glassMap({ ...shape, width: 201 })).toBeNull()
+    expect(glassMap({ ...shape, width: 421 })).toBeNull()
     expect(glassMap({ ...shape, width: 0 })).toBeNull()
     expect(glassMap({ ...shape, height: NaN })).toBeNull()
   })

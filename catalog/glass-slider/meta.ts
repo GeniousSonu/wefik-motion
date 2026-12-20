@@ -6,6 +6,7 @@ export const glassSlider: ComponentMeta = {
   description: 'A range input whose thumb is a lens of liquid glass that swells under your finger.',
   category: 'inputs',
   group: 'Range',
+  fill: true,
   addedIn: '0.2.0',
   dependencies: [],
   registryDependencies: ['utils', 'glass-surface', 'use-motion-safe'],

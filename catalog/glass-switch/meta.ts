@@ -3,8 +3,9 @@ import type { ComponentMeta } from '../types'
 export const glassSwitch: ComponentMeta = {
   name: 'glass-switch',
   title: 'Glass Switch',
-  description: 'An on/off switch with a green rail and a knob of liquid glass that stretches as it glides across.',
+  description: 'An on/off switch with a green rail and a knob of liquid glass. Pressed it swells; crossing it stretches out like a drop and wobbles as it lands.',
   category: 'liquid-glass',
+  fill: true,
   addedIn: '0.2.0',
   dependencies: [],
   registryDependencies: ['utils', 'glass-surface', 'use-motion-safe'],

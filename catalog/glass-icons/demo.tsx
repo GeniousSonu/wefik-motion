@@ -1,6 +1,7 @@
 'use client'
 
 import { GlassIcons, type GlassIconsProps } from '@/components/ui/glass-icons'
+import { GlassScene } from '../glass-scene'
 
 const items = [
   {
@@ -24,10 +25,8 @@ const items = [
 
 export default function GlassIconsDemo(props: Omit<GlassIconsProps, 'items'>) {
   return (
-    <GlassIcons
-      {...props}
-      items={items}
-      className="h-72 w-full max-w-md overflow-hidden rounded-3xl bg-gradient-to-br from-amber-400 via-rose-500 to-indigo-600"
-    />
+    <GlassScene tone="rose" className="p-0">
+      <GlassIcons {...props} items={items} className="size-full" />
+    </GlassScene>
   )
 }
