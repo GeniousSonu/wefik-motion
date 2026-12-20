@@ -17,6 +17,21 @@ async function seriousViolations(page: Page) {
     .map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)
 }
 
+// The homepage lines and parts of some blocks fade in, the blocks inside a preview frame.
+// Scan the colours they settle on, not a frame on the way. Looping animations never finish, so they are left running.
+async function fadesFinished(page: Page) {
+  for (const frame of page.frames()) {
+    await frame.evaluate(() =>
+      Promise.all(
+        document
+          .getAnimations()
+          .filter((animation) => animation.playState === 'running' && Number.isFinite(Number(animation.effect?.getComputedTiming().endTime)))
+          .map((animation) => animation.finished.catch(() => null)),
+      ),
+    )
+  }
+}
+
 const paths = [
   '/',
   '/components',
@@ -43,8 +58,7 @@ for (const path of paths) {
         const errors = collectErrors(page)
         await page.goto(path)
         await expect(page.locator('h1')).toBeVisible()
-        // The homepage lines fade in; scan the colours they settle on, not a frame on the way.
-        await page.locator('.enter').evaluateAll((lines) => Promise.all(lines.flatMap((line) => line.getAnimations()).map((animation) => animation.finished)))
+        await fadesFinished(page)
         expect(await seriousViolations(page)).toEqual([])
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
         expect(errors).toEqual([])
