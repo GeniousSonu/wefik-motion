@@ -7,7 +7,7 @@ export const categoryLabels: Record<Category, string> = {
   cursor: 'Cursor',
   cards: 'Cards',
   navigation: 'Navigation',
-  galleries: 'Galleries',
+  galleries: 'Image Gallery',
   backgrounds: 'Backgrounds',
   scroll: 'Scroll',
   inputs: 'Inputs',

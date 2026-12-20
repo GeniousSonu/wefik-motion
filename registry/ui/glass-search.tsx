@@ -91,6 +91,7 @@ export function GlassSearch({
       {...props}
       role="search"
       aria-label={label}
+      data-glass-host=""
       data-motion={motionSafe ? 'on' : 'off'}
       data-open={open}
       initial={false}

@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { renderToString } from 'react-dom/server'
 import { GlassSurface } from '@/components/ui/glass-surface'
 import { useRefraction } from '@/hooks/wefik/use-refraction'
@@ -65,6 +65,37 @@ test('passes theme, className and props to the root', () => {
   expect(root()).toHaveAttribute('data-theme', 'dark')
   expect(root()).toHaveClass('extra')
   expect(root()).toHaveAttribute('id', 'panel')
+})
+
+test('a lens splits colour: one bend per channel, red further than blue, added back together', () => {
+  refraction.mockReturnValue(map)
+  render(<GlassSurface data-testid="surface" refract dispersion={0.2} />)
+  const scales = [...root().querySelectorAll('feDisplacementMap')].map((node) => Number(node.getAttribute('scale')))
+  expect(scales).toEqual([10, 12, 8])
+  expect(root().querySelectorAll('feColorMatrix')).toHaveLength(3)
+  expect(root().querySelectorAll('feBlend')).toHaveLength(2)
+})
+
+test('no layer uses a blend mode, which would hide the backdrop from the glass', () => {
+  refraction.mockReturnValue(map)
+  render(<GlassSurface data-testid="surface" refract />)
+  for (const layer of root().querySelectorAll<HTMLElement>('[data-layer]')) expect(layer.style.mixBlendMode).toBe('')
+})
+
+test('the glint follows the pointer over its host, and fades when it leaves', () => {
+  mockMedia({ '(hover: hover) and (pointer: fine)': true })
+  render(
+    <div data-glass-host="" data-testid="host">
+      <GlassSurface data-testid="surface" />
+    </div>,
+  )
+  vi.spyOn(root(), 'getBoundingClientRect').mockReturnValue({ left: 0, top: 0, width: 200, height: 100 } as DOMRect)
+  fireEvent.pointerMove(screen.getByTestId('host'), { clientX: 50, clientY: 25 })
+  expect(root().style.getPropertyValue('--glass-lx')).toBe('25%')
+  expect(root().style.getPropertyValue('--glass-ly')).toBe('25%')
+  expect(root().style.getPropertyValue('--glass-glint')).toBe('1')
+  fireEvent.pointerLeave(screen.getByTestId('host'))
+  expect(root().style.getPropertyValue('--glass-glint')).toBe('0')
 })
 
 test('can render as a span, so it can sit inside a button', () => {

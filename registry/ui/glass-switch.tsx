@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { GlassSurface, type GlassSurfaceProps } from '@/components/ui/glass-surface'
+import { GlassSurface, liquidEase, type GlassSurfaceProps } from '@/components/ui/glass-surface'
 import { useMotionSafe } from '@/hooks/wefik/use-motion-safe'
 import { cn } from '@/lib/utils'
 
@@ -17,7 +17,10 @@ const TRAVEL_PX = 60
 
 const knobRing = 'has-focus-visible:[&_[data-knob]]:outline-2 has-focus-visible:[&_[data-knob]]:outline-offset-2 has-focus-visible:[&_[data-knob]]:outline-white'
 
-/** An on/off switch with a green rail and a knob that is a lens of glass. It stretches as it glides across. It is a native checkbox underneath, so keys and forms just work. */
+/**
+ * An on/off switch with a green rail and a knob that is a lens of glass. Pressed, the knob swells; crossing, it
+ * stretches out like a drop and wobbles as it lands. It is a native checkbox underneath, so keys and forms just work.
+ */
 export function GlassSwitch({ theme = 'auto', className, checked, defaultChecked, onChange, disabled, onPointerDown, onPointerUp, onPointerCancel, onBlur, ...props }: GlassSwitchProps) {
   const motionSafe = useMotionSafe()
   const [own, setOwn] = useState(!!defaultChecked)
@@ -42,6 +45,7 @@ export function GlassSwitch({ theme = 'auto', className, checked, defaultChecked
   return (
     <span
       data-slot="glass-switch"
+      data-glass-host=""
       data-pressed={pressed}
       data-traveling={traveling && motionSafe}
       data-checked={on}
@@ -79,8 +83,13 @@ export function GlassSwitch({ theme = 'auto', className, checked, defaultChecked
           boxShadow: stretch
             ? '0 10px 18px rgb(0 0 0 / 0.3), 0 3px 6px rgb(0 0 0 / 0.22)'
             : '0 4px 8px rgb(0 0 0 / 0.26), 0 1px 2px rgb(0 0 0 / 0.3)',
-          transform: `translate(${on ? TRAVEL_PX : 0}px, -50%) scale(${stretch ? 1.25 : 1}, ${stretch ? 1.4 : 1})`,
-          transition: motionSafe ? `transform ${TRAVEL_MS}ms ease-in-out, box-shadow ${TRAVEL_MS}ms ease-in-out` : undefined,
+          // Long and low while it crosses, a drop in flight; once it lands it springs back to round.
+          transform: `translate(${on ? TRAVEL_PX : 0}px, -50%) scale(${stretch ? (traveling ? 1.45 : 1.25) : 1}, ${stretch ? (traveling ? 1.15 : 1.35) : 1})`,
+          transition: motionSafe
+            ? stretch
+              ? `transform ${TRAVEL_MS}ms cubic-bezier(0.5, 0, 0.3, 1), box-shadow ${TRAVEL_MS}ms ease-in-out`
+              : `transform 620ms ${liquidEase}, box-shadow ${TRAVEL_MS}ms ease-in-out`
+            : undefined,
         }}
       />
     </span>

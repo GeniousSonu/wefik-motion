@@ -57,6 +57,12 @@ import { helixLoader } from './helix-loader/meta'
 import { ringLoader } from './ring-loader/meta'
 import { radarLoader } from './radar-loader/meta'
 import { liquidTextLoader } from './liquid-text-loader/meta'
+import { veilLoader } from './veil-loader/meta'
+import { morphGallery } from './morph-gallery/meta'
+import { vortexCard } from './vortex-card/meta'
+import { lightFall } from './light-fall/meta'
+import { neonPanes } from './neon-panes/meta'
+import { auroraRibbon } from './aurora-ribbon/meta'
 import { slotTextLoader } from './slot-text-loader/meta'
 import { focusPullLoader } from './focus-pull-loader/meta'
 import { shimmerLoader } from './shimmer-loader/meta'
@@ -72,6 +78,9 @@ import { moltenFlow } from './molten-flow/meta'
 import { gradientAscii } from './gradient-ascii/meta'
 import { lightLines } from './light-lines/meta'
 import { emberSlats } from './ember-slats/meta'
+import { caustics } from './caustics/meta'
+import { ditherField } from './dither-field/meta'
+import { eclipse } from './eclipse/meta'
 import { topography } from './topography/meta'
 import { stringPlanet } from './string-planet/meta'
 import { shapeGrid } from './shape-grid/meta'
@@ -89,7 +98,7 @@ import { liquidMetalButton } from './liquid-metal-button/meta'
 import { magneticButton } from './magnetic-button/meta'
 import type { ComponentMeta, SharedItem } from './types'
 
-export const catalog: ComponentMeta[] = [magneticButton, liquidMetalButton, chromeButton, chevronButton, glowButton, orbitButton, sheenButton, rollButton, spotlightButton, pushButton, textScramble, characterReveal, animatedCounter, typewriterText, shimmerText, wordRotate, waveText, glitchText, gooeyLoader, cubeLoader, helixLoader, ringLoader, radarLoader, liquidTextLoader, slotTextLoader, focusPullLoader, shimmerLoader, cursorSpotlight, clickRipple, clickBurst, clickConfetti, clickFloat, gpuPodCard, halftoneCard, floatingIconsCard, fanCards, lanyardBadge, glassDock, morphMenu, orbitMenu, lineIndex, particleRays, moltenFlow, gradientAscii, lightLines, emberSlats, topography, stringPlanet, shapeGrid, audioWaves, flowField, ironFilings, moireRings, slimeMold, meshGradient, imageTrail, imageDissolve, colorPicker, glassSlider, stepSlider, liquidSlider, elasticSlider, dialSlider, dualRange, waveformSlider, levelSlider, glassSearch, glassIcons, glassSwitch, glassButton, glassCard, lineRack, lineKeys, linePlatter, lineLayers, lineDominoes, lineConveyor, linePins, lineDrawers, lineFaders, lineDock, lineAbacus, lineLift, lineCradle, lineBlinds, lineBook, lineGears, lineStrings, lineBalance]
+export const catalog: ComponentMeta[] = [magneticButton, liquidMetalButton, chromeButton, chevronButton, glowButton, orbitButton, sheenButton, rollButton, spotlightButton, pushButton, textScramble, characterReveal, animatedCounter, typewriterText, shimmerText, wordRotate, waveText, glitchText, gooeyLoader, cubeLoader, helixLoader, ringLoader, radarLoader, liquidTextLoader, slotTextLoader, focusPullLoader, shimmerLoader, veilLoader, cursorSpotlight, clickRipple, clickBurst, clickConfetti, clickFloat, gpuPodCard, halftoneCard, floatingIconsCard, fanCards, lanyardBadge, vortexCard, glassDock, morphMenu, orbitMenu, lineIndex, morphGallery, particleRays, moltenFlow, gradientAscii, lightLines, emberSlats, caustics, ditherField, eclipse, lightFall, neonPanes, auroraRibbon, topography, stringPlanet, shapeGrid, audioWaves, flowField, ironFilings, moireRings, slimeMold, meshGradient, imageTrail, imageDissolve, colorPicker, glassSlider, stepSlider, liquidSlider, elasticSlider, dialSlider, dualRange, waveformSlider, levelSlider, glassSearch, glassIcons, glassSwitch, glassButton, glassCard, lineRack, lineKeys, linePlatter, lineLayers, lineDominoes, lineConveyor, linePins, lineDrawers, lineFaders, lineDock, lineAbacus, lineLift, lineCradle, lineBlinds, lineBook, lineGears, lineStrings, lineBalance]
 
 /** Hooks and utilities that components install alongside themselves. */
 export const sharedItems: SharedItem[] = [

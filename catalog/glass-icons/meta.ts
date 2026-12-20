@@ -3,15 +3,16 @@ import type { ComponentMeta } from '../types'
 export const glassIcons: ComponentMeta = {
   name: 'glass-icons',
   title: 'Glass Icons',
-  description: 'Round lenses of liquid glass you can drag around. Let go and they spring back; arrow keys nudge them.',
+  description: 'Round lenses of liquid glass you can drag around. Thrown, they stretch out along their path and wobble back to round; let go and they spring home. Arrow keys nudge them.',
   category: 'liquid-glass',
+  fill: true,
   addedIn: '0.2.0',
   dependencies: ['motion'],
   registryDependencies: ['utils', 'glass-surface', 'use-motion-safe'],
   files: [{ path: 'registry/ui/glass-icons.tsx', type: 'registry:ui' }],
   props: [
     { name: 'items', type: '{ label: string; icon: ReactNode }[]', description: 'One lens each. The icon sits above the label.' },
-    { name: 'size', type: 'number', default: '104', description: 'Width and height of each lens in pixels. Keep it at 200 or less so the lens can bend the page behind it.' },
+    { name: 'size', type: 'number', default: '104', description: 'Width and height of each lens in pixels. Keep it at 420 or less so the lens can bend the page behind it.' },
     { name: 'label', type: 'string', default: "'Glass icons'", description: 'Accessible name of the group.' },
     { name: 'theme', type: "'auto' | 'light' | 'dark'", default: "'auto'", description: "The glass colours: follow the page's theme, or stay light or dark." },
   ],

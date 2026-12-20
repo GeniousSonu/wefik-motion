@@ -60,3 +60,8 @@ test('the playground can swap the preview for the code and keeps the settings', 
   await userEvent.click(screen.getByRole('button', { name: 'Preview' }))
   expect(screen.getByRole('checkbox', { name: 'On' })).not.toBeChecked()
 })
+
+test('the sidebar leaves out backgrounds, which have their own page in the header', () => {
+  expect(navigation.map((group) => group.id)).not.toContain('backgrounds')
+  expect(navigation.flatMap((group) => group.items).some((item) => item.href === '/components/caustics')).toBe(false)
+})

@@ -18,10 +18,13 @@ test('shows its header above its content', () => {
   expect(screen.getByRole('heading', { name: 'Display' })).toBeInTheDocument()
 })
 
-test('is always plain glass, even when refraction is available', () => {
-  render(<GlassCard data-testid="card">x</GlassCard>)
+test('is a frosted lens where refraction is available, and frosted glass when asked not to be', () => {
+  const { rerender } = render(<GlassCard data-testid="card">x</GlassCard>)
+  expect(screen.getByTestId('card')).toHaveAttribute('data-glass', 'refract')
+  expect(screen.getByTestId('card').querySelector<HTMLElement>('[data-layer=backdrop]')!.style.backdropFilter).toContain('blur(12px)')
+  rerender(<GlassCard data-testid="card" refract={false}>x</GlassCard>)
   expect(screen.getByTestId('card')).toHaveAttribute('data-glass', 'lite')
-  expect(vi.mocked(useRefraction)).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ enabled: false }))
+  expect(vi.mocked(useRefraction)).toHaveBeenLastCalledWith(expect.anything(), expect.objectContaining({ enabled: false }))
 })
 
 test('padding can be turned off and className is kept', () => {

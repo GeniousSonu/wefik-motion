@@ -13,8 +13,8 @@ export interface GlassShape {
 
 /** The map is sampled down to this many pixels on its longer side. */
 export const MAX_MAP_SIZE = 160
-/** Parts longer than this do not refract; they stay lite glass. */
-export const MAX_REFRACT_SIZE = 200
+/** Parts longer than this do not refract; they stay lite glass. Big enough for a card; a full-width panel stays frosted. */
+export const MAX_REFRACT_SIZE = 420
 /** How many distinct shapes keep a cached map. The oldest is dropped first. */
 export const MAP_CACHE_LIMIT = 64
 /** How many parts may refract at once. */

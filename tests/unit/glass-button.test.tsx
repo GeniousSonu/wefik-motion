@@ -48,10 +48,33 @@ test.each([' ', 'Enter'])('holding %j presses, releasing lets go', (key) => {
   expect(button()).toHaveAttribute('data-pressed', 'false')
 })
 
-test('is plain glass even when refraction is available', () => {
+test('is a lens where refraction is available, with some frost so the label stays readable', () => {
   render(<GlassButton>Save</GlassButton>)
+  const glass = button().querySelector<HTMLElement>('[data-glass]')!
+  expect(glass).toHaveAttribute('data-glass', 'refract')
+  expect(glass.querySelector<HTMLElement>('[data-layer=backdrop]')!.style.backdropFilter).toContain('blur(5px)')
+})
+
+test('refract={false} keeps it frosted', () => {
+  render(<GlassButton refract={false}>Save</GlassButton>)
   expect(button().querySelector('[data-glass]')).toHaveAttribute('data-glass', 'lite')
-  expect(vi.mocked(useRefraction)).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ enabled: false }))
+  expect(vi.mocked(useRefraction)).toHaveBeenLastCalledWith(expect.anything(), expect.objectContaining({ enabled: false }))
+})
+
+test('squashes wide and flat while pressed, and springs back when let go', () => {
+  render(<GlassButton>Save</GlassButton>)
+  fireEvent.pointerDown(button())
+  expect(button().style.transform).toBe('scale(1.06, 0.9)')
+  fireEvent.pointerUp(button())
+  expect(button().style.transform).toBe('scale(1)')
+  expect(button().style.transition).toContain('linear(')
+})
+
+test('reduced motion leaves it still', () => {
+  mockMedia({ [REDUCE]: true })
+  render(<GlassButton>Save</GlassButton>)
+  fireEvent.pointerDown(button())
+  expect(button().style.transform).toBe('')
 })
 
 test('size and shape are exposed', () => {
