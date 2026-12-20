@@ -20,9 +20,12 @@ export const guides = [
 const version = (v: string) => v.split('.').map(Number).reduce((total, part) => total * 1000 + part, 0)
 const newest = catalog.reduce((latest, item) => (version(item.addedIn) > version(latest) ? item.addedIn : latest), '0.0.0')
 
+// Backgrounds have their own page in the header, so the sidebar leaves them out.
+const sidebarCategories = [...new Set(catalog.map((item) => item.category))].filter((category) => category !== 'backgrounds')
+
 export const navigation: NavGroup[] = [
   { id: 'start', label: 'Start here', items: guides.map(([slug, title]) => ({ href: `/docs/${slug}`, title })) },
-  ...[...new Set(catalog.map((item) => item.category))].map((category) => ({
+  ...sidebarCategories.map((category) => ({
     id: category,
     label: categoryLabels[category],
     items: catalog.filter((item) => item.category === category).map((item) => ({ href: `/components/${item.name}`, title: item.title, group: item.group, fresh: item.addedIn === newest })),
