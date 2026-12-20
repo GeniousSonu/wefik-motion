@@ -1,5 +1,10 @@
 /** The day each component joined the library. The sidebar marks it New for a while after. Add a line with every new component. */
 export const addedOn: Record<string, string> = {
+  mosaic: '2026-12-20',
+  spindle: '2026-12-20',
+  'dust-works': '2026-12-20',
+  stillwater: '2026-12-20',
+  showreel: '2026-12-20',
   'animated-counter': '2026-12-15',
   'audio-waves': '2026-12-18',
   'aurora-ribbon': '2026-12-20',

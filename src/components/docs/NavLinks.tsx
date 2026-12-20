@@ -15,7 +15,7 @@ const groups: { label: string; items: NavItem[] }[] = [
     items: [
       { href: '/components', label: 'Components', icon: 'components', active: under('/components') },
       { href: '/backgrounds', label: 'Backgrounds', icon: 'backgrounds', active: under('/backgrounds') },
-      { href: '/blocks', label: 'Blocks', icon: 'blocks', active: under('/blocks'), soon: true },
+      { href: '/blocks', label: 'Blocks', icon: 'blocks', active: under('/blocks') },
       { href: '/templates', label: 'Templates', icon: 'templates', active: under('/templates'), soon: true },
       { href: '/landing-pages', label: 'Landing Page', icon: 'landing', active: under('/landing-pages'), soon: true },
     ],

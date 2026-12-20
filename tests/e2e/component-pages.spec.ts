@@ -23,6 +23,11 @@ const paths = [
   '/components/category/buttons',
   '/backgrounds',
   '/blocks',
+  '/blocks/mosaic',
+  '/blocks/spindle',
+  '/blocks/showreel',
+  '/blocks/dust-works',
+  '/blocks/stillwater',
   '/preview/magnetic-button',
   ...['getting-started', 'installation', 'customization', 'changelog', 'contributing'].map((page) => `/docs/${page}`),
   ...catalog.map(componentHref),
@@ -266,7 +271,7 @@ test('on a phone the menu leads to the components, and the side panel picks one'
     await page.getByRole('button', { name: 'Open menu' }).click({ timeout: 1000 })
     await expect(menu).toBeVisible({ timeout: 1000 })
   }).toPass()
-  await expect(menu.getByRole('link')).toHaveText(['Components', 'Backgrounds', 'BlocksSoon', 'TemplatesSoon', 'Landing PageSoon', 'Get started', 'Changelog', 'Docs'])
+  await expect(menu.getByRole('link')).toHaveText(['Components', 'Backgrounds', 'Blocks', 'TemplatesSoon', 'Landing PageSoon', 'Get started', 'Changelog', 'Docs'])
   await menu.getByRole('link', { name: 'Components' }).click()
   await expect(page).toHaveURL('/components')
 

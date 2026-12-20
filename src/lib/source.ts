@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { sharedItems } from '@/catalog/index'
-import type { ComponentMeta, RegistryFile, SharedItem } from '@/catalog/types'
+import { catalog, sharedItems } from '@/catalog/index'
+import type { RegistryFile, SharedItem } from '@/catalog/types'
 
 // Only used while pre-rendering, so the files are read at build time.
 export function readSource(path: string): Promise<string> {
@@ -10,11 +10,11 @@ export function readSource(path: string): Promise<string> {
 
 function destination(file: RegistryFile) {
   if (file.target) return file.target.replace(/^@(lib|hooks)\//, '$1/')
-  return file.path.replace(/^registry\/ui\//, 'components/ui/')
+  return file.path.replace(/^registry\/ui\//, 'components/ui/').replace(/^registry\/blocks\//, 'components/')
 }
 
 /** Everything someone needs to copy by hand: the component, its shared files and npm packages. */
-export async function manualInstall(item: ComponentMeta) {
+export async function manualInstall(item: SharedItem) {
   const items: SharedItem[] = []
   let needsUtils = false
   const visit = (current: SharedItem) => {
@@ -22,7 +22,7 @@ export async function manualInstall(item: ComponentMeta) {
     items.push(current)
     for (const name of current.registryDependencies) {
       if (name === 'utils') needsUtils = true
-      const shared = sharedItems.find((candidate) => candidate.name === name)
+      const shared = [...sharedItems, ...catalog].find((candidate) => candidate.name === name)
       if (shared) visit(shared)
     }
   }

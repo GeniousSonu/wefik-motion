@@ -31,7 +31,7 @@ export interface PropDoc {
 
 export interface RegistryFile {
   path: string
-  type: 'registry:ui' | 'registry:hook' | 'registry:lib'
+  type: 'registry:ui' | 'registry:hook' | 'registry:lib' | 'registry:component'
   /** Files under registry/lib need '@lib/wefik/<file>' so '@/lib/wefik/*' imports resolve. */
   target?: string
 }

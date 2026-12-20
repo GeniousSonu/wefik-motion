@@ -7,8 +7,8 @@ export function resolveBaseUrl(env: Record<string, string | undefined>): string 
 }
 
 /** Turns catalog data into a shadcn registry.json. */
-export function toRegistry(catalog: ComponentMeta[], shared: SharedItem[], baseUrl: string) {
-  const own = new Set([...catalog, ...shared].map((item) => item.name))
+export function toRegistry(catalog: ComponentMeta[], shared: SharedItem[], baseUrl: string, blocks: SharedItem[] = []) {
+  const own = new Set([...catalog, ...shared, ...blocks].map((item) => item.name))
 
   const toItem = (item: SharedItem, type: string) => ({
     name: item.name,
@@ -31,6 +31,7 @@ export function toRegistry(catalog: ComponentMeta[], shared: SharedItem[], baseU
     items: [
       ...catalog.map((item) => toItem(item, 'registry:ui')),
       ...shared.map((item) => toItem(item, item.files[0].type)),
+      ...blocks.map((item) => toItem(item, 'registry:block')),
     ],
   }
 }
