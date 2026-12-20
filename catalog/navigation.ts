@@ -1,3 +1,4 @@
+import { blocks } from '../catalog-blocks/index'
 import { addedOn } from './added-on'
 import { componentHref } from './href'
 import { categoryLabels } from './categories'
@@ -6,7 +7,7 @@ import type { Category } from './types'
 
 export interface NavGroup {
   /** Names the group's icon. */
-  id: 'start' | Category
+  id: 'start' | 'blocks' | Category
   label: string
   items: { href: string; title: string; /** A section heading shown above this item when it differs from the one before. */ group?: string; /** The day it joined the library, for the New badge. */ added?: string }[]
 }
@@ -34,6 +35,12 @@ export const navigation: NavGroup[] = [start, ...sidebarCategories.map(groupOf)]
 
 /** For the sections that have nothing to list yet. */
 export const guideNavigation: NavGroup[] = [start]
+
+/** The sidebar beside a block: the guides and the blocks. */
+export const blockNavigation: NavGroup[] = [
+  start,
+  { id: 'blocks', label: 'Blocks', items: blocks.map((block) => ({ href: `/blocks/${block.name}`, title: block.title, added: addedOn[block.name] })) },
+]
 
 /** The sidebar beside a background: the guides and the other backgrounds, nothing else. */
 export const backgroundNavigation: NavGroup[] = [start, groupOf('backgrounds')]

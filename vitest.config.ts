@@ -8,6 +8,11 @@ export default defineConfig({
   plugins: [react()],
   resolve: {
     alias: [
+      { find: /^@\/components\/mosaic$/, replacement: path('./registry/blocks/mosaic') },
+      { find: /^@\/components\/showreel$/, replacement: path('./registry/blocks/showreel') },
+      { find: /^@\/components\/dust-works$/, replacement: path('./registry/blocks/dust-works') },
+      { find: /^@\/components\/stillwater$/, replacement: path('./registry/blocks/stillwater') },
+      { find: /^@\/components\/spindle$/, replacement: path('./registry/blocks/spindle') },
       { find: /^@\/components\/ui\//, replacement: path('./registry/ui/') },
       { find: /^@\/hooks\/wefik\//, replacement: path('./registry/hooks/') },
       { find: /^@\/lib\/wefik\//, replacement: path('./registry/lib/') },

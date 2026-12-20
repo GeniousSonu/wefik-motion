@@ -17,12 +17,32 @@ async function seriousViolations(page: Page) {
     .map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)
 }
 
+// The homepage lines and parts of some blocks fade in, the blocks inside a preview frame.
+// Scan the colours they settle on, not a frame on the way. Looping animations never finish, so they are left running.
+async function fadesFinished(page: Page) {
+  for (const frame of page.frames()) {
+    await frame.evaluate(() =>
+      Promise.all(
+        document
+          .getAnimations()
+          .filter((animation) => animation.playState === 'running' && Number.isFinite(Number(animation.effect?.getComputedTiming().endTime)))
+          .map((animation) => animation.finished.catch(() => null)),
+      ),
+    )
+  }
+}
+
 const paths = [
   '/',
   '/components',
   '/components/category/buttons',
   '/backgrounds',
   '/blocks',
+  '/blocks/mosaic',
+  '/blocks/spindle',
+  '/blocks/showreel',
+  '/blocks/dust-works',
+  '/blocks/stillwater',
   '/preview/magnetic-button',
   ...['getting-started', 'installation', 'customization', 'changelog', 'contributing'].map((page) => `/docs/${page}`),
   ...catalog.map(componentHref),
@@ -38,8 +58,7 @@ for (const path of paths) {
         const errors = collectErrors(page)
         await page.goto(path)
         await expect(page.locator('h1')).toBeVisible()
-        // The homepage lines fade in; scan the colours they settle on, not a frame on the way.
-        await page.locator('.enter').evaluateAll((lines) => Promise.all(lines.flatMap((line) => line.getAnimations()).map((animation) => animation.finished)))
+        await fadesFinished(page)
         expect(await seriousViolations(page)).toEqual([])
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
         expect(errors).toEqual([])
@@ -266,7 +285,7 @@ test('on a phone the menu leads to the components, and the side panel picks one'
     await page.getByRole('button', { name: 'Open menu' }).click({ timeout: 1000 })
     await expect(menu).toBeVisible({ timeout: 1000 })
   }).toPass()
-  await expect(menu.getByRole('link')).toHaveText(['Components', 'Backgrounds', 'BlocksSoon', 'TemplatesSoon', 'Landing PageSoon', 'Get started', 'Changelog', 'Docs'])
+  await expect(menu.getByRole('link')).toHaveText(['Components', 'Backgrounds', 'Blocks', 'TemplatesSoon', 'Landing PageSoon', 'Get started', 'Changelog', 'Docs'])
   await menu.getByRole('link', { name: 'Components' }).click()
   await expect(page).toHaveURL('/components')
 
@@ -387,4 +406,18 @@ test('the colour picker panel can be painted any colour', async ({ page }) => {
   await page.keyboard.press('Enter')
   await expect(panel).toHaveCSS('background-color', 'rgb(30, 58, 138)')
   await expect(panel).toHaveAttribute('data-theme', 'dark')
+})
+
+// Some machines have no WebGL, and the words then sit on the block's own flat colour.
+test('Stillwater stays readable without WebGL', async ({ page }) => {
+  await page.addInitScript(() => {
+    const get = HTMLCanvasElement.prototype.getContext
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, type: string, ...rest: unknown[]) {
+      return type.startsWith('webgl') ? null : get.call(this, type as '2d', ...(rest as []))
+    } as typeof get
+  })
+  await page.goto('/preview/stillwater')
+  await expect(page.locator('section[data-ready]')).toBeVisible()
+  await expect(page.locator('.sw-hud')).toHaveCSS('opacity', '1')
+  expect(await seriousViolations(page)).toEqual([])
 })

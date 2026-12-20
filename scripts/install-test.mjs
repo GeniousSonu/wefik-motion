@@ -33,7 +33,7 @@ const server = createServer(async (request, response) => {
 async function usageExamples(names) {
   const examples = []
   for (const name of names) {
-    const meta = await readFile(join(root, 'catalog', name, 'meta.ts'), 'utf8')
+    const meta = await readFile(join(root, 'catalog', name, 'meta.ts'), 'utf8').catch(() => readFile(join(root, 'catalog-blocks', name, 'meta.ts'), 'utf8'))
     const usage = meta.match(/usage: `([\s\S]*?)`,\r?\n/)?.[1]
     if (!usage) throw new Error(`no usage example for ${name}`)
     examples.push({ name, usage })
@@ -67,7 +67,9 @@ const apps = {
 const requested = process.argv.slice(2)
 const names = requested.length
   ? requested
-  : (await readdir(join(root, 'catalog'), { withFileTypes: true })).filter((e) => e.isDirectory()).map((e) => e.name)
+  : (
+      await Promise.all(['catalog', 'catalog-blocks'].map((folder) => readdir(join(root, folder), { withFileTypes: true })))
+    ).flat().filter((e) => e.isDirectory()).map((e) => e.name)
 
 let failed = false
 try {

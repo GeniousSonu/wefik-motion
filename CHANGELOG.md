@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- A fifth block: Stillwater, a portfolio you drift through, with your work in glass orbs over a canal between white dunes.
+- A fourth block: Dust Works, a hold-to-enter portfolio scene where your work stands as sculptures of grains in a rainy stone hall.
+- A third block: Showreel, a hero whose headline opens to a reel that grows to full screen as you scroll, with services and a sign-off below.
+- A second block: Spindle, a hero where loose threads of light run through a loom and leave it as one beam.
+- The first block: Mosaic, a first screen of drifting photos that stream together into a word or number.
+
 - The sidebar's New badge now lasts 7 days from the day a component is added.
 - Icons above the sidebar filter switch between Components, Backgrounds, Templates, Blocks and Landing Page.
 - Each background now has its page at /backgrounds/name. The old /components/name addresses redirect there, and the sidebar beside them lists only the guides and backgrounds.
@@ -10,7 +16,7 @@
 - Press [ to hide or show the sidebar.
 - Every copy button, the share link included, answers the same way: a tick and a "Copied" bubble.
 - The sidebar is now an open list: every component is one click away under its section heading, which stays in view as you scroll and opens that category's own page. The filter still narrows it, and a button beside it hides the sidebar on wide screens; the choice is remembered.
-- The header has two dropdowns that open on hover, with an icon on each item: Library (Components, Backgrounds, and Blocks, Templates and Landing Page, which are coming soon) and Explore (Get started, Changelog, Docs). The phone menu lists the same links under those headings.
+- The header has two dropdowns that open on hover, with an icon on each item: Library (Components, Backgrounds, and Blocks, and Templates and Landing Page, which are coming soon) and Explore (Get started, Changelog, Docs). The phone menu lists the same links under those headings.
 - New background, Aurora Ribbon: a curtain of aurora whose sharp, bright lower edge rolls like a slow wave, the light rising above it in fine vertical rays. The pointer draws the edge towards it. Settings for wave height, number of waves, curtain height, rays, edge softness, up to three layered curtains, brightness, speed and grain.
 - New background, Neon Panes: a long row of thick glass panes, one behind another, with neon-lit edges. A slow wave runs down the row, the far panes fall out of focus, and the row turns towards the pointer. Pure CSS 3D, with settings for the number, size, shape, spacing, thickness, angle, tilt, wave, glow and depth blur of the panes.
 - New background, Light Fall: a broad fall of fine light strands pours in from the top onto a dark floor, white-hot in the middle and flaring out into mist at its foot, and glowing veins spread out from there and keep flowing like molten rock. Moving the pointer through the light parts the strands; moving it over the floor warms the lava and sends out ripples. One WebGL shader, with Violet, Magma and Glacier presets.
