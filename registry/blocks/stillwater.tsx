@@ -813,7 +813,7 @@ function makeSound(): Sound | null {
 }
 
 const styles = `
-.sw{container-type:inline-size;background:#93aad2;font:500 13px/1.25 var(--sans);letter-spacing:-.01em}
+.sw{container-type:inline-size;background:#3a4770;font:500 13px/1.25 var(--sans);letter-spacing:-.01em}
 .sw canvas[data-scene-gl]{display:block;width:100%;height:100%;touch-action:pan-y}
 .sw ul{list-style:none;margin:0;padding:0}
 .sw-hud{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity 1s .2s}

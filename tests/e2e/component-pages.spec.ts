@@ -393,3 +393,17 @@ test('the colour picker panel can be painted any colour', async ({ page }) => {
   await expect(panel).toHaveCSS('background-color', 'rgb(30, 58, 138)')
   await expect(panel).toHaveAttribute('data-theme', 'dark')
 })
+
+// Some machines have no WebGL, and the words then sit on the block's own flat colour.
+test('Stillwater stays readable without WebGL', async ({ page }) => {
+  await page.addInitScript(() => {
+    const get = HTMLCanvasElement.prototype.getContext
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, type: string, ...rest: unknown[]) {
+      return type.startsWith('webgl') ? null : get.call(this, type as '2d', ...(rest as []))
+    } as typeof get
+  })
+  await page.goto('/preview/stillwater')
+  await expect(page.locator('section[data-ready]')).toBeVisible()
+  await expect(page.locator('.sw-hud')).toHaveCSS('opacity', '1')
+  expect(await seriousViolations(page)).toEqual([])
+})
