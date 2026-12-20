@@ -1,3 +1,4 @@
+import { categoryHref } from '@/catalog/href'
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { categoryLabels } from '@/catalog/categories'
@@ -39,7 +40,7 @@ test('every category is a plain link under the hero and in the footer', () => {
   renderHome()
   for (const category of categories) {
     const name = categoryLabels[category]
-    const href = `/components/category/${category}`
+    const href = categoryHref(category)
     expect(section('Categories').getByRole('link', { name })).toHaveAttribute('href', href)
     expect(within(screen.getByRole('contentinfo')).getAllByRole('link', { name })[0]).toHaveAttribute('href', href)
   }

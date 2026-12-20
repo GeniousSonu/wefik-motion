@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
+import { componentHref } from '../../catalog/href'
 import { catalog } from '../../catalog/index'
 
 function collectErrors(page: Page) {
@@ -21,9 +22,10 @@ const paths = [
   '/components',
   '/components/category/buttons',
   '/backgrounds',
+  '/blocks',
   '/preview/magnetic-button',
   ...['getting-started', 'installation', 'customization', 'changelog', 'contributing'].map((page) => `/docs/${page}`),
-  ...catalog.map((item) => `/components/${item.name}`),
+  ...catalog.map(componentHref),
 ]
 
 for (const path of paths) {
@@ -51,11 +53,15 @@ for (const item of catalog) {
     test('preview is reachable with the keyboard and renders with reduced motion', async ({ page }) => {
       await page.emulateMedia({ reducedMotion: 'reduce' })
       const errors = collectErrors(page)
-      await page.goto(`/components/${item.name}`)
+      await page.goto(componentHref(item))
       const stage = page.getByTestId('stage')
       await expect(stage).toBeVisible()
       // Text and background effects have nothing to focus; interactive ones must be reachable.
       if (await stage.locator('button, a[href], [tabindex="0"]').count()) {
+        // The sidebar lists every component, so take the skip link past it, as a keyboard user would.
+        // Wait first: the sidebar scrolls to the current page as it loads, which would move where Tab starts from.
+        await page.waitForLoadState('networkidle')
+        await page.getByRole('link', { name: 'Skip to content' }).press('Enter')
         for (let presses = 0; presses < 60; presses++) {
           await page.keyboard.press('Tab')
           if (await stage.evaluate((node) => node.contains(document.activeElement))) break
@@ -233,7 +239,7 @@ test('the wide header is one row, and its tools explain themselves on hover', as
   const nav = page.getByRole('navigation', { name: 'Main' })
   const middle = async (box: Promise<{ y: number; height: number } | null>) => Math.round((await box)!.y + (await box)!.height / 2)
   const logo = await middle(page.getByRole('link', { name: 'Wefik Motion' }).boundingBox())
-  for (const name of ['Components', 'Changelog']) expect(Math.abs((await middle(nav.getByRole('link', { name }).boundingBox())) - logo)).toBeLessThan(3)
+  for (const name of ['Library', 'Explore']) expect(Math.abs((await middle(nav.getByRole('button', { name }).boundingBox())) - logo)).toBeLessThan(3)
   const tools = (await page.locator('[data-tools]').boundingBox())!
   expect(tools.x + tools.width).toBeGreaterThan(1380)
 
@@ -246,7 +252,7 @@ test('the wide header is one row, and its tools explain themselves on hover', as
 test('no hidden tooltip widens the page on a small screen', async ({ page }) => {
   for (const width of [360, 412]) {
     await page.setViewportSize({ width, height: 800 })
-    await page.goto('/components/particle-rays')
+    await page.goto('/backgrounds/particle-rays')
     await expect(page.getByTestId('stage')).toBeVisible()
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0)
   }
@@ -260,7 +266,7 @@ test('on a phone the menu leads to the components, and the side panel picks one'
     await page.getByRole('button', { name: 'Open menu' }).click({ timeout: 1000 })
     await expect(menu).toBeVisible({ timeout: 1000 })
   }).toPass()
-  await expect(menu.getByRole('link')).toHaveText(['Components', 'Backgrounds', 'Docs', 'Changelog'])
+  await expect(menu.getByRole('link')).toHaveText(['Components', 'Backgrounds', 'BlocksSoon', 'TemplatesSoon', 'Landing PageSoon', 'Get started', 'Changelog', 'Docs'])
   await menu.getByRole('link', { name: 'Components' }).click()
   await expect(page).toHaveURL('/components')
 
@@ -271,7 +277,6 @@ test('on a phone the menu leads to the components, and the side panel picks one'
   }).toPass()
   expect((await new AxeBuilder({ page }).include('dialog[open]').analyze()).violations).toEqual([])
   // One group is open at a time, and none holds the index page, so open the one with Glass Dock.
-  await list.getByRole('button', { name: /Navigation/ }).click()
   await list.getByRole('link', { name: 'Glass Dock' }).click()
   await expect(page).toHaveURL('/components/glass-dock')
   await expect(list).toBeHidden()

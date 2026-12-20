@@ -23,6 +23,7 @@ export const demos: Record<string, Demo> = {
   'gradient-ascii': load(() => import('./gradient-ascii/demo')),
   'light-lines': load(() => import('./light-lines/demo')),
   'ember-slats': load(() => import('./ember-slats/demo')),
+  'fluted-glass': load(() => import('./fluted-glass/demo')),
   caustics: load(() => import('./caustics/demo')),
   'dither-field': load(() => import('./dither-field/demo')),
   eclipse: load(() => import('./eclipse/demo')),

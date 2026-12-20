@@ -7,7 +7,7 @@ import { mockObserver } from '../helpers/observer'
 test('a thumbnail mounts its preview only once on screen, and cannot be interacted with', async () => {
   mockMedia({})
   const screenState = mockObserver()
-  render(<ComponentCard name="push-button" title="3D Push Button" description="d" defaults={{ children: 'Go' }} />)
+  render(<ComponentCard name="push-button" href="/components/push-button" title="3D Push Button" description="d" defaults={{ children: 'Go' }} />)
   expect(screen.getByRole('link', { name: /3D Push Button/ })).toHaveAttribute('href', '/components/push-button')
   const stage = document.querySelector('[inert]')!
   expect(stage).toBeEmptyDOMElement()

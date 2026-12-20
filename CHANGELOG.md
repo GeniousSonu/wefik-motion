@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- The sidebar's New badge now lasts 7 days from the day a component is added.
+- Icons above the sidebar filter switch between Components, Backgrounds, Templates, Blocks and Landing Page.
+- Each background now has its page at /backgrounds/name. The old /components/name addresses redirect there, and the sidebar beside them lists only the guides and backgrounds.
+- The Background, Desktop and Phone preview switch shows icons.
+- Component pages have previous and next buttons to step through a category, at the top and the bottom.
+- Press [ to hide or show the sidebar.
+- Every copy button, the share link included, answers the same way: a tick and a "Copied" bubble.
+- The sidebar is now an open list: every component is one click away under its section heading, which stays in view as you scroll and opens that category's own page. The filter still narrows it, and a button beside it hides the sidebar on wide screens; the choice is remembered.
+- The header has two dropdowns that open on hover, with an icon on each item: Library (Components, Backgrounds, and Blocks, Templates and Landing Page, which are coming soon) and Explore (Get started, Changelog, Docs). The phone menu lists the same links under those headings.
 - New background, Aurora Ribbon: a curtain of aurora whose sharp, bright lower edge rolls like a slow wave, the light rising above it in fine vertical rays. The pointer draws the edge towards it. Settings for wave height, number of waves, curtain height, rays, edge softness, up to three layered curtains, brightness, speed and grain.
 - New background, Neon Panes: a long row of thick glass panes, one behind another, with neon-lit edges. A slow wave runs down the row, the far panes fall out of focus, and the row turns towards the pointer. Pure CSS 3D, with settings for the number, size, shape, spacing, thickness, angle, tilt, wave, glow and depth blur of the panes.
 - New background, Light Fall: a broad fall of fine light strands pours in from the top onto a dark floor, white-hot in the middle and flaring out into mist at its foot, and glowing veins spread out from there and keep flowing like molten rock. Moving the pointer through the light parts the strands; moving it over the floor warms the lava and sends out ripples. One WebGL shader, with Violet, Magma and Glacier presets.
@@ -11,6 +20,7 @@
 - The sidebar no longer lists backgrounds: they have their own page in the header.
 - Liquid Glass feels like liquid now. Lenses split light into colour at the rim, a glint runs round the edge after the pointer, and the rim is thicker, with light gathered along its foot. Glass Button and Glass Card are lenses too (with some frost, so text stays readable; `refract={false}` keeps them frosted), and any part up to 420 pixels can now bend what is behind it. The button squashes like a drop when pressed and wobbles back, the switch knob stretches out as it crosses and lands with a spring, and a thrown Glass Icons lens draws out along its path. Every demo now sits on a bright gradient with a slowly drifting bloom of light, so you can see the glass bend it.
 - Three new backgrounds, each one WebGL shader. Caustics: light through moving water, drawn in thin bright lines on the floor of a pool that split into colour where they are sharpest; the pointer stirs the water. Dither Field: billowing light printed in two colours with an ordered dither, with a lamp on the pointer. Eclipse: a dark disc with a corona of fine streamers and a hot rim whose brightest point turns to face the pointer.
+- Fluted Glass, a new background: a slow wash of blue light seen through reeded glass. Each reed bends the light behind it and splits its colours at the edges, and a glow follows the pointer. One WebGL shader.
 - Three new navigation components: Morph Menu (one panel that slides between headings), Orbit Menu (destinations on an arc) and Line Index (a line drawing of tabbed dividers).
 - Glass Dock is redesigned: real glass, coloured tiles, icons that make room for each other as they grow, a hop on click, and `color`, `active`, `badge` and `theme` options. The default size is now 48 pixels.
 - Ember Slats, a new background: slanted slats with colour drifting along them, their ends breaking into grain and a cool fringe. It follows the pointer. One WebGL shader.

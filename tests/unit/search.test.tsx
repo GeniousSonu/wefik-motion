@@ -84,7 +84,7 @@ test('results are grouped under headings, and arrows follow what is on screen', 
   expect(screen.getAllByRole('group').map((group) => group.getAttribute('aria-label'))).toEqual(['Start here', 'Backgrounds', 'Navigation'])
   expect(screen.getAllByRole('option').map((option) => option.textContent)).toEqual(['Installation↵', 'Aurora', 'Aurora Two', 'Glass Dock'])
   await userEvent.type(screen.getByRole('combobox'), '{ArrowDown}{ArrowDown}{Enter}')
-  expect(push).toHaveBeenCalledWith('/components/aurora-2')
+  expect(push).toHaveBeenCalledWith('/backgrounds/aurora-2')
 })
 
 test('a guide page opens at its own address', async () => {

@@ -68,7 +68,6 @@ export function Playground({
   const framed = Boolean(contentPreview) && device !== 'background'
   const resized = width !== null && !framed
   const [dragging, setDragging] = useState(false)
-  const [shared, setShared] = useState(false)
   // The stage is the card that narrows; the slot is the room it has, which never changes size.
   const stage = useRef<HTMLDivElement>(null)
   const slot = useRef<HTMLDivElement>(null)
@@ -93,15 +92,6 @@ export function Playground({
   // All the room is the live component again; anything narrower is a window of that width.
   const resize = (next: number, max: number) => setWidth(next >= max ? null : next)
   // The link opens this preview on its own, with the settings as they are now.
-  const share = async () => {
-    try {
-      await navigator.clipboard.writeText(`${location.origin}${newTab}`)
-      setShared(true)
-      setTimeout(() => setShared(false), 2000)
-    } catch {
-      window.prompt('Copy this link', `${location.origin}${newTab}`)
-    }
-  }
   const newTab = `/preview/${name}#${encodeURIComponent(JSON.stringify({ values }))}`
 
   return (
@@ -122,10 +112,12 @@ export function Playground({
             <div hidden={view !== 'Preview'} className="ml-auto flex flex-wrap items-center gap-2">
               {contentPreview && (
                 <div role="group" aria-label="Preview with content" className={segmentedList}>
-                  {([['background', 'Background'], ['desktop', 'Desktop'], ['phone', 'Phone']] as const).map(([option, label]) => (
-                    <button key={option} type="button" aria-pressed={option === device} onClick={() => setDevice(option)} className={segmentedItem}>
-                      {label}
-                    </button>
+                  {([['background', 'Background', 'image'], ['desktop', 'Desktop', 'desktop'], ['phone', 'Phone', 'phone']] as const).map(([option, label, icon]) => (
+                    <Tooltip key={option} label={label}>
+                      <button type="button" aria-label={label} aria-pressed={option === device} onClick={() => setDevice(option)} className={segmentedItem}>
+                        <Icon name={icon} />
+                      </button>
+                    </Tooltip>
                   ))}
                 </div>
               )}
@@ -135,11 +127,16 @@ export function Playground({
                     <Icon name="replay" />
                   </button>
                 </Tooltip>
-                <Tooltip label={shared ? 'Link copied' : 'Copy share link'}>
-                  <button type="button" aria-label="Copy share link" onClick={share} className={tool}>
-                    <Icon name={shared ? 'check' : 'link'} />
-                  </button>
-                </Tooltip>
+                <CopyButton
+                  text={() => `${location.origin}${newTab}`}
+                  label="Copy share link"
+                  hint="Copy share link"
+                  icon="link"
+                  side="top"
+                  className={tool}
+                  // Where the clipboard is blocked, the link can still be copied by hand.
+                  onFail={(link) => window.prompt('Copy this link', link)}
+                />
                 <Tooltip label="Open in a new tab" side="top-end">
                   <a href={newTab} target="_blank" rel="noreferrer" aria-label="Open preview in a new tab" className={tool}>
                     <Icon name="open" />

@@ -5,7 +5,7 @@ import { useRef } from 'react'
 import { demos } from '@/catalog/demos'
 import { useNearOnce } from '@/hooks/wefik/use-on-screen'
 
-export function ComponentCard({ name, title, description, defaults, playable = false }: { name: string; title: string; description: string; defaults: Record<string, unknown>; playable?: boolean }) {
+export function ComponentCard({ name, href, title, description, defaults, playable = false }: { name: string; href: string; title: string; description: string; defaults: Record<string, unknown>; playable?: boolean }) {
   const stage = useRef<HTMLDivElement>(null)
   // A card mounts just before it scrolls in and then stays: each part pauses its own loop off screen, which is cheaper than rebuilding it.
   const visible = useNearOnce(stage)
@@ -23,7 +23,7 @@ export function ComponentCard({ name, title, description, defaults, playable = f
       </div>
       <div className="px-2 pt-3 pb-2">
         <h3 className="font-semibold">
-          <Link href={`/components/${name}`} className="after:absolute after:inset-0">
+          <Link href={href} className="after:absolute after:inset-0">
             {title}
           </Link>
         </h3>
