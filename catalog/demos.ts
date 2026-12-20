@@ -63,6 +63,7 @@ export const demos: Record<string, Demo> = {
   'radar-loader': load(() => import('./radar-loader/demo')),
   'liquid-text-loader': load(() => import('./liquid-text-loader/demo')),
   'veil-loader': load(() => import('./veil-loader/demo')),
+  'morph-gallery': load(() => import('./morph-gallery/demo')),
   'light-fall': load(() => import('./light-fall/demo')),
   'neon-panes': load(() => import('./neon-panes/demo')),
   'aurora-ribbon': load(() => import('./aurora-ribbon/demo')),
