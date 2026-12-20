@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
+import { componentHref } from '@/catalog/href'
 import { categoryLabels } from '@/catalog/categories'
 import { searchCatalog, type SearchItem } from '@/lib/search'
 import { Icon } from './icons'
@@ -47,7 +48,7 @@ export function SearchDialog({ items }: { items: SearchItem[] }) {
   const go = (item: SearchItem | undefined) => {
     if (!item) return
     dialog.current?.close()
-    router.push(item.href ?? `/components/${item.name}`)
+    router.push(item.href ?? componentHref(item))
   }
 
   return (

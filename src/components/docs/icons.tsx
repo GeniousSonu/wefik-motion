@@ -18,6 +18,7 @@ const paths = {
   copy: 'M9 9h11v11H9zM5 15H4V4h11v1',
   check: 'M5 13l4 4L19 7',
   command: 'M9 9V6a3 3 0 10-3 3h3zm0 0h6m-6 0v6m6-6V6a3 3 0 113 3h-3zm0 0v6m0 0h3a3 3 0 11-3 3v-3zm0 0H9m0 0H6a3 3 0 103 3v-3z',
+  image: 'M4 5h16v14H4zM4 16l5-5 4 4 3-2 4 3M15.5 8.5h.01',
   desktop: 'M4 5h16v11H4zM9 20h6m-3-4v4',
   tablet: 'M6 3h12v18H6zM11 18h2',
   phone: 'M8 3h8v18H8zM11 18h2',
@@ -32,7 +33,16 @@ const paths = {
   sun: 'M12 8a4 4 0 100 8 4 4 0 000-8zm0-5v2m0 14v2M3 12h2m14 0h2M5.6 5.6 7 7m10 10 1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4',
   moon: 'M20 14.5A8 8 0 019.5 4 8 8 0 1020 14.5z',
   chevron: 'M6 9l6 6 6-6',
+  components: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM16.5 13v7M13 16.5h7',
+  blocks: 'M4 4h16v6H4zM4 14h7v6H4zM15 14h5v6h-5z',
+  templates: 'M8 3h12v14H8zM4 7v14h12M8 7h12',
+  landing: 'M3 5h18v14H3zM3 9h18M7 13h10M9 16h6',
+  rocket: 'M9 15l-3-3c2-5 6-8 13-8 0 7-3 11-8 13l-3-3M6 12H3l3-4h3M12 18v3l4-3v-3M15 9h.01M6 17l-2 3 3-2',
+  history: 'M4 12a8 8 0 108-8 8 8 0 00-5.7 2.4L4 9m0-5v5h5M12 8v4l3 2',
+  book: 'M12 6c-2-1.5-5-2-8-1.5V18c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V4.5c-3-.5-6 0-8 1.5zm0 0v13.5',
 }
+
+export type IconName = keyof typeof paths
 
 export function Icon({ name, className = 'size-4' }: { name: keyof typeof paths; className?: string }) {
   return (

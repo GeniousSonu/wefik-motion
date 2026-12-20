@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { useRef } from 'react'
+import { componentHref } from '@/catalog/href'
 import { demos } from '@/catalog/demos'
 import { catalog } from '@/catalog/index'
 import { PreviewBoundary } from '@/components/docs/PreviewBoundary'
@@ -29,7 +30,7 @@ function Tile({ name }: { name: string }) {
         )}
       </div>
       <h3 className="px-4 py-3 text-sm font-medium">
-        <Link href={`/components/${name}`} className="after:absolute after:inset-0">
+        <Link href={componentHref(item)} className="after:absolute after:inset-0">
           {item.title}
         </Link>
       </h3>

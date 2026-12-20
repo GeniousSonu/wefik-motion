@@ -1,9 +1,10 @@
 import Link from 'next/link'
+import { componentHref } from '@/catalog/href'
 import { catalog } from '@/catalog/index'
 import { guides } from '@/catalog/navigation'
 import { categories } from './categories'
 
-const inCategory = (category: string) => catalog.filter((item) => item.category === category).slice(0, 8).map((item) => ({ href: `/components/${item.name}`, title: item.title }))
+const inCategory = (category: string) => catalog.filter((item) => item.category === category).slice(0, 8).map((item) => ({ href: componentHref(item), title: item.title }))
 
 export function Footer() {
   const columns = [

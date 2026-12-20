@@ -28,8 +28,12 @@ test('the header menu holds the navigation links and nothing else', async () => 
   expect(menu.getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual([
     '/components',
     '/backgrounds',
-    '/docs/installation',
+    '/blocks',
+    '/templates',
+    '/landing-pages',
+    '/docs/getting-started',
     '/docs/changelog',
+    '/docs/installation',
     'https://github.com/owner/name',
   ])
   expect(menu.getByRole('link', { name: 'Components' })).toHaveAttribute('aria-current', 'page')
@@ -50,8 +54,6 @@ test.each(['/components', '/components/glass-dock', '/components/category/button
   render(<Sidebar groups={navigation} />)
   const list = await open('Browse components', 'Component list')
   expect(list.queryByRole('link', { name: 'Installation' })).toBeNull()
-  // One group is open at a time; the person opens the one they want.
-  if (!list.queryByRole('link', { name: /GPU Pod Card/ })) await userEvent.click(list.getByRole('button', { name: /Cards/ }))
   expect(list.getByRole('link', { name: /GPU Pod Card/ })).toBeInTheDocument()
   await userEvent.click(list.getByRole('link', { name: /GPU Pod Card/ }))
   expect(screen.queryByRole('dialog', { name: 'Component list' })).toBeNull()
@@ -62,6 +64,5 @@ test('on a guide page the panel lists the guides too', async () => {
   render(<Sidebar groups={navigation} />)
   const list = await open('Browse docs', 'Documentation list')
   expect(list.getByRole('link', { name: 'Getting started' })).toBeInTheDocument()
-  await userEvent.click(list.getByRole('button', { name: /Cards/ }))
   expect(list.getByRole('link', { name: /GPU Pod Card/ })).toBeInTheDocument()
 })
