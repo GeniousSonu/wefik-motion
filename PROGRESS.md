@@ -46,9 +46,20 @@ Last updated: 2026-12-23
 - `@wefik/wasp` and `@wefik/wasp-mcp` are not on npm. After publishing, set `onNpm` to true in `src/lib/wasp-package.ts` and the site changes its wording.
 - Screenshot tests are made on the maintainer's Windows machine. New components have no pictures there yet, and some old ones will differ on purpose.
 
-## Next
+## Next, in this order
 
-The `/wasp` page: hero, control bar and the timeline scene first, then show it.
+One release at a time: finish a step, give the owner "Ready for PR", and wait for "merged".
+
+1. **The /wasp experience.** Nine scenes on one timeline that scrolling plays, with a control bar (playhead, speed, X-ray, pause). Hero, control bar and the draggable timeline scene come first; show phone and desktop pictures before the rest. Then preset pages, playground and docs.
+2. **WASP Flow, Budget and Time Machine**, as modules of their own; the core stays within 6 kB. Connect them to the MCP server.
+3. **The well-known effects, our way.** Compare the owner's list with the catalog in a table here: have it, weak, or missing. Improve the weak ones first.
+4. **Raise the whole library.** Look at and score every item from 1 to 5; below 4 is improved, merged or removed with a redirect. Then search filters, the Mixer, and measured speed on a phone.
+
+## Rules worth remembering
+
+- Never write "smallest", "first" or "only" about WASP without equal features, named imports or linked evidence. Motion's mini `animate` is smaller than ours.
+- Work by helper agents is checked in the browser before it is committed.
+- Every real bug gets a test that would have caught it, and a search for the same mistake elsewhere.
 
 ## Choices made
 
