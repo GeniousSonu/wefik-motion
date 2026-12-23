@@ -8,6 +8,11 @@ export const mosaic: BlockMeta = {
   registryDependencies: ['utils', 'use-motion-safe', 'use-on-screen', 'use-raf-loop'],
   files: [{ path: 'registry/blocks/mosaic.tsx', type: 'registry:component' }],
   addedIn: '0.3.0',
+  tags: ['photo mosaic', 'images form text', 'anniversary page', 'image particles', 'word made of photos', 'intro animation'],
+  about: {
+    use: 'Celebrates a number or short word built from many pictures: an anniversary, a team of hundreds, a year in review. Supply a few dozen photos for variety and keep the word to two or three characters so the outline reads. To present individual works with titles and links, use Stillwater instead.',
+    how: 'Canvas 2D draws pre-blurred copies of your images as drifting tiles, then moves them along outlines traced from the word when the button is pressed. The pointer loosens the formation. It costs one drawImage per tile each frame and stops off screen. Touch works for both, and reduced motion draws still frames and forms at once.',
+  },
   props: [
     { name: 'images', type: 'string[]', description: 'Required. Pictures the photos are cut from. A few dozen look best; fewer simply repeat.' },
     { name: 'word', type: 'string', default: "'99'", description: 'What the photos form. One to four characters read best.' },

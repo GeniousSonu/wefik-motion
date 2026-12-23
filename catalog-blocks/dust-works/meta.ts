@@ -8,6 +8,11 @@ export const dustWorks: BlockMeta = {
   registryDependencies: ['utils', 'use-motion-safe', 'use-on-screen'],
   files: [{ path: 'registry/blocks/dust-works.tsx', type: 'registry:component' }],
   addedIn: '0.3.0',
+  tags: ['webgl hero', 'particle sculpture', 'hold to enter', 'portfolio intro', '3d landing page', 'point cloud'],
+  about: {
+    use: 'An opening screen for an artist, installation studio or creative technologist with a handful of projects to present as exhibits. The gate asks visitors for a deliberate hold, which suits an experience and hurts a shop or SaaS page. Stillwater is the brighter portfolio; Spindle sells a product.',
+    how: 'Raw WebGL draws a stone hall, rain and grain sculptures, with no 3D library. Hold the button or Space to enter, then change project by wheel, sideways swipe or arrow keys. It is GPU heavy and pauses off screen and in hidden tabs. Without WebGL the gate is skipped. Reduced motion enters immediately and calms the scene.',
+  },
   props: [
     { name: 'brand', type: 'ReactNode', default: "'Dust Works'", description: 'The name at the top left.' },
     { name: 'links', type: '{ label, href }[]', default: 'Work, About', description: 'Links under the name. They are hidden when the block is narrow.' },
