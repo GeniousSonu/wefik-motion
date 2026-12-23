@@ -1,5 +1,4 @@
 import { render, screen, within } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
 import { Header } from '@/components/docs/Header'
 import { Playground } from '@/components/docs/Playground'
 import { Tooltip } from '@/components/docs/Tooltip'
