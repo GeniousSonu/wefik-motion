@@ -1,7 +1,7 @@
 // Checks that what the site says about each component is true: node scripts/check-docs.mjs [name …]
 //   - every documented prop exists, with the default the page gives, and every prop is documented
 //   - every prop a component takes is used by it
-//   - every example compiles
+//   - every example compiles, and starts with 'use client' where a Next.js page could not render it otherwise
 //   - no demo brings a second main heading into the page
 //   - no demo sets a prop again after {...props}, which would leave that control dead
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
@@ -34,6 +34,11 @@ try {
     item.source = ts.createSourceFile(item.meta, read(item.meta), ts.ScriptTarget.Latest, true)
     const usage = find(item.source, (node) => ts.isPropertyAssignment(node) && node.name.getText() === 'usage')[0]?.initializer
     if (!usage || !ts.isStringLiteralLike(usage)) continue
+    // Functions cannot be handed from a server component to a client one, and hooks only run in the latter.
+    const example = ts.createSourceFile('example.tsx', usage.text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
+    const attribute = (node) => (ts.isJsxAttribute(node) || ts.isJsxSpreadAttribute(node)) && find(node, (each) => ts.isArrowFunction(each) && !ts.isCallExpression(each.parent)).length > 0
+    const hook = (node) => ts.isCallExpression(node) && /^use[A-Z]/.test(node.expression.getText())
+    if (!/^\s*'use client'/.test(usage.text) && (find(example, attribute).length || find(example, hook).length)) problems.push(`${item.name}: its example needs 'use client'`)
     const path = join(work, `${item.name}.tsx`)
     writeFileSync(path, usage.text)
     examples.set(path, item.name)
