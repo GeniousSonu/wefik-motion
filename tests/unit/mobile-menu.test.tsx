@@ -29,11 +29,8 @@ test('the header menu holds the navigation links and nothing else', async () => 
     '/components',
     '/backgrounds',
     '/blocks',
-    '/templates',
-    '/landing-pages',
+    '/wasp',
     '/docs/getting-started',
-    '/docs/changelog',
-    '/docs/installation',
     'https://github.com/owner/name',
   ])
   expect(menu.getByRole('link', { name: 'Components' })).toHaveAttribute('aria-current', 'page')
