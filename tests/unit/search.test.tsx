@@ -117,3 +117,14 @@ test('the full list is fetched once, when the box is first wanted', async () => 
   fireEvent.keyDown(window, { key: 'k', ctrlKey: true })
   expect(fetched).toHaveBeenCalledTimes(1)
 })
+
+test('Enter pressed before the list has arrived goes there once it has', async () => {
+  let arrive: (response: Response) => void = () => {}
+  vi.stubGlobal('fetch', () => new Promise<Response>((done) => (arrive = done)))
+  render(<SearchDialog items={[...items]} source="/search.json" />)
+  await userEvent.click(screen.getByRole('button', { name: /search/i }))
+  await userEvent.type(screen.getByRole('combobox'), 'late arrival{Enter}')
+  expect(push).not.toHaveBeenCalled()
+  arrive(Response.json([{ name: 'late', title: 'Late Arrival', description: '', category: 'text', href: '/components/late' }]))
+  await vi.waitFor(() => expect(push).toHaveBeenCalledExactlyOnceWith('/components/late'))
+})

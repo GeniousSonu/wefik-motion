@@ -23,19 +23,21 @@ export function SearchDialog({ items: given, source }: { items: SearchItem[]; so
   const dialog = useRef<HTMLDialogElement>(null)
   const [query, setQuery] = useState('')
   const [loaded, setLoaded] = useState<SearchItem[] | null>(null)
-  const asked = useRef(false)
+  const asked = useRef<Promise<SearchItem[] | null> | null>(null)
   const items = loaded ?? given
   const [active, setActive] = useState(0)
   const { groups, flat: results } = grouped(query, items)
 
   const load = useCallback(() => {
     if (!source || asked.current) return
-    asked.current = true
-    fetch(source)
+    asked.current = fetch(source)
       .then((response) => response.json())
-      .then(setLoaded)
+      .then((list: SearchItem[]) => {
+        setLoaded(list)
+        return list
+      })
       // Offline or blocked: the short list still works, and opening again tries again.
-      .catch(() => (asked.current = false))
+      .catch(() => (asked.current = null))
   }, [source])
   const open = useCallback(() => {
     load()
@@ -114,7 +116,11 @@ export function SearchDialog({ items: given, source }: { items: SearchItem[]; so
                 const step = event.key === 'ArrowDown' ? 1 : -1
                 setActive((current) => (current + step + results.length) % Math.max(results.length, 1))
               }
-              if (event.key === 'Enter') go(grouped(event.currentTarget.value, items).flat[active])
+              if (event.key !== 'Enter') return
+              const typed = event.currentTarget.value
+              if (loaded || !asked.current) return go(grouped(typed, items).flat[active])
+              // Quicker than the list: go as soon as it is here, unless the box was closed in the meantime.
+              void asked.current.then((list) => dialog.current?.open && go(grouped(typed, list ?? given).flat[0]))
             }}
             // The box is the only thing to type in, so the caret is the focus mark.
             className="min-w-0 flex-1 bg-transparent text-base outline-none focus-visible:outline-none!"
