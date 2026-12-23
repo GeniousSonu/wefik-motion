@@ -1,0 +1,329 @@
+{
+  "measured": "2026-12-23",
+  "machine": {
+    "processor": "Intel(R) Core(TM) i5-10500 CPU @ 3.10GHz",
+    "memoryGb": 15,
+    "browser": "Chrome 159.0.8154.112",
+    "slowedDown": 4,
+    "runs": 3
+  },
+  "versions": {
+    "WASP": "0.1.0",
+    "GSAP": "3.15.1",
+    "Motion": "15.0.3",
+    "Lenis": "1.3.32"
+  },
+  "gzipKb": {
+    "Tween": {
+      "WASP": 3.9,
+      "GSAP": 27.17,
+      "Motion": 30.31
+    },
+    "Tween and timeline": {
+      "WASP": 4.8,
+      "GSAP": 27.17,
+      "Motion": 30.61
+    },
+    "Tween, timeline and scroll triggers": {
+      "WASP": 6.69,
+      "GSAP": 44.38,
+      "Motion": 33.24
+    },
+    "Smooth scrolling": {
+      "WASP": 2.74,
+      "Lenis": 6.79
+    }
+  },
+  "tweens": [
+    {
+      "count": 10,
+      "name": "WASP",
+      "setupMs": 7,
+      "scriptMs": 0.23,
+      "styleMs": 0.18,
+      "allMs": 1.04,
+      "slowFrames": 0
+    },
+    {
+      "count": 10,
+      "name": "WASP native",
+      "setupMs": 8.1,
+      "scriptMs": 0.03,
+      "styleMs": 0.23,
+      "allMs": 0.75,
+      "slowFrames": 0
+    },
+    {
+      "count": 10,
+      "name": "GSAP",
+      "setupMs": 13.7,
+      "scriptMs": 0.19,
+      "styleMs": 0.18,
+      "allMs": 1.05,
+      "slowFrames": 0
+    },
+    {
+      "count": 10,
+      "name": "Motion",
+      "setupMs": 16.7,
+      "scriptMs": 0.02,
+      "styleMs": 0.23,
+      "allMs": 0.66,
+      "slowFrames": 0
+    },
+    {
+      "count": 50,
+      "name": "WASP",
+      "setupMs": 17.7,
+      "scriptMs": 0.67,
+      "styleMs": 0.41,
+      "allMs": 2.16,
+      "slowFrames": 0
+    },
+    {
+      "count": 50,
+      "name": "WASP native",
+      "setupMs": 15.2,
+      "scriptMs": 0.03,
+      "styleMs": 0.85,
+      "allMs": 1.92,
+      "slowFrames": 0
+    },
+    {
+      "count": 50,
+      "name": "GSAP",
+      "setupMs": 31.3,
+      "scriptMs": 0.53,
+      "styleMs": 0.51,
+      "allMs": 2.13,
+      "slowFrames": 0
+    },
+    {
+      "count": 50,
+      "name": "Motion",
+      "setupMs": 20.7,
+      "scriptMs": 0.03,
+      "styleMs": 0.81,
+      "allMs": 1.73,
+      "slowFrames": 0
+    },
+    {
+      "count": 100,
+      "name": "WASP",
+      "setupMs": 39.4,
+      "scriptMs": 1.27,
+      "styleMs": 0.79,
+      "allMs": 3.82,
+      "slowFrames": 0
+    },
+    {
+      "count": 100,
+      "name": "WASP native",
+      "setupMs": 24.9,
+      "scriptMs": 0.07,
+      "styleMs": 1.58,
+      "allMs": 4.3,
+      "slowFrames": 0
+    },
+    {
+      "count": 100,
+      "name": "GSAP",
+      "setupMs": 59.2,
+      "scriptMs": 0.99,
+      "styleMs": 0.82,
+      "allMs": 3.62,
+      "slowFrames": 0
+    },
+    {
+      "count": 100,
+      "name": "Motion",
+      "setupMs": 27.4,
+      "scriptMs": 0.07,
+      "styleMs": 1.69,
+      "allMs": 4.67,
+      "slowFrames": 0
+    },
+    {
+      "count": 250,
+      "name": "WASP",
+      "setupMs": 162.3,
+      "scriptMs": 2.86,
+      "styleMs": 1.57,
+      "allMs": 8.13,
+      "slowFrames": 0
+    },
+    {
+      "count": 250,
+      "name": "WASP native",
+      "setupMs": 53.5,
+      "scriptMs": 0.07,
+      "styleMs": 3.93,
+      "allMs": 11.32,
+      "slowFrames": 0
+    },
+    {
+      "count": 250,
+      "name": "GSAP",
+      "setupMs": 220.9,
+      "scriptMs": 1.92,
+      "styleMs": 1.7,
+      "allMs": 7.18,
+      "slowFrames": 0
+    },
+    {
+      "count": 250,
+      "name": "Motion",
+      "setupMs": 39.2,
+      "scriptMs": 0.08,
+      "styleMs": 3.79,
+      "allMs": 11.62,
+      "slowFrames": 0
+    },
+    {
+      "count": 500,
+      "name": "WASP",
+      "setupMs": 524.8,
+      "scriptMs": 5.68,
+      "styleMs": 3.05,
+      "allMs": 16.04,
+      "slowFrames": 0.03
+    },
+    {
+      "count": 500,
+      "name": "WASP native",
+      "setupMs": 94.2,
+      "scriptMs": 0.11,
+      "styleMs": 6.75,
+      "allMs": 21.2,
+      "slowFrames": 0.3
+    },
+    {
+      "count": 500,
+      "name": "GSAP",
+      "setupMs": 638.3,
+      "scriptMs": 5.32,
+      "styleMs": 4.61,
+      "allMs": 18.75,
+      "slowFrames": 0.19
+    },
+    {
+      "count": 500,
+      "name": "Motion",
+      "setupMs": 53.5,
+      "scriptMs": 0.15,
+      "styleMs": 7.95,
+      "allMs": 24.99,
+      "slowFrames": 0.5
+    }
+  ],
+  "scroll": [
+    {
+      "count": 10,
+      "name": "WASP",
+      "setupMs": 15.4,
+      "scriptMs": 0.44,
+      "styleMs": 0.14,
+      "allMs": 1.19,
+      "slowFrames": 0
+    },
+    {
+      "count": 10,
+      "name": "GSAP",
+      "setupMs": 31.6,
+      "scriptMs": 0.36,
+      "styleMs": 0.09,
+      "allMs": 1.05,
+      "slowFrames": 0
+    },
+    {
+      "count": 10,
+      "name": "Motion",
+      "setupMs": 20.2,
+      "scriptMs": 0.12,
+      "styleMs": 0.17,
+      "allMs": 0.95,
+      "slowFrames": 0
+    },
+    {
+      "count": 50,
+      "name": "WASP",
+      "setupMs": 33.2,
+      "scriptMs": 0.81,
+      "styleMs": 0.49,
+      "allMs": 2.18,
+      "slowFrames": 0
+    },
+    {
+      "count": 50,
+      "name": "GSAP",
+      "setupMs": 84.7,
+      "scriptMs": 0.66,
+      "styleMs": 0.38,
+      "allMs": 2.14,
+      "slowFrames": 0
+    },
+    {
+      "count": 50,
+      "name": "Motion",
+      "setupMs": 28.1,
+      "scriptMs": 0.19,
+      "styleMs": 0.37,
+      "allMs": 1.74,
+      "slowFrames": 0
+    },
+    {
+      "count": 100,
+      "name": "WASP",
+      "setupMs": 65.1,
+      "scriptMs": 1.2,
+      "styleMs": 0.85,
+      "allMs": 3.32,
+      "slowFrames": 0
+    },
+    {
+      "count": 100,
+      "name": "GSAP",
+      "setupMs": 175.5,
+      "scriptMs": 0.94,
+      "styleMs": 0.62,
+      "allMs": 2.93,
+      "slowFrames": 0
+    },
+    {
+      "count": 100,
+      "name": "Motion",
+      "setupMs": 42.1,
+      "scriptMs": 0.2,
+      "styleMs": 0.56,
+      "allMs": 2.82,
+      "slowFrames": 0
+    },
+    {
+      "count": 250,
+      "name": "WASP",
+      "setupMs": 213.4,
+      "scriptMs": 2.23,
+      "styleMs": 2.32,
+      "allMs": 6.45,
+      "slowFrames": 0
+    },
+    {
+      "count": 250,
+      "name": "GSAP",
+      "setupMs": 506.1,
+      "scriptMs": 1.33,
+      "styleMs": 1.19,
+      "allMs": 4.83,
+      "slowFrames": 0
+    },
+    {
+      "count": 250,
+      "name": "Motion",
+      "setupMs": 71.6,
+      "scriptMs": 0.25,
+      "styleMs": 0.96,
+      "allMs": 6.09,
+      "slowFrames": 0
+    }
+  ]
+}
