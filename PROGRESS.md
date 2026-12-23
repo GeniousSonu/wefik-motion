@@ -30,6 +30,13 @@ Last updated: 2026-12-23
 **Phase 5, pass 200 items**
 - 227 components, 15 blocks and 3 landing pages.
 
+**Release after the first merge (homepage, footer, docs)**
+- Homepage cards: one stage, four tabs, drawings on a canvas (`src/components/home/figures/onCanvas.ts`), because changing an SVG in the page costs a layout.
+- Ten card changes with the processor slowed 4 times: 524 layouts before, about 80 now, none of them on every frame; longest task about 34 ms.
+- Docs: words in `content/docs/*.md`, order in `catalog/navigation.ts`, examples in `src/docs/examples`. Lines that start with `::` are made from code (`src/lib/docs.ts`). `tests/unit/docs.test.tsx` runs every example and checks links, commands and quoted messages.
+- Our repository is not named on the site; `tests/e2e/built-site.spec.ts` looks through the built files.
+- `tests/e2e/overflow.spec.ts` also fails on text cut off inside its own box, at eight widths.
+
 **Phase 6, AI and tools**
 - `packages/wasp-mcp`: eight read-only tools over stdio and HTTP, with a test that drives it as a client would.
 
@@ -37,8 +44,9 @@ Last updated: 2026-12-23
 
 - Phase 3: timelines inside timelines; `from` and `fromTo` as names of their own (a list of values does the same today); pausing in hidden tabs relies on the browser's own frame pause.
 - Phase 4: `useRafLoop` and the components that call `requestAnimationFrame` themselves are not on the shared scheduler yet, and the `motion` components have not been moved.
-- Phase 4: the scroll-played `/wasp` page (control bar, nine scenes), a page for each preset, settings in the address of the playground, `/wasp/docs`.
-- Phase 2: LCP, CLS and INP on a mid-range phone have not been measured.
+- Phase 4: the scroll-played `/wasp` page (control bar, nine scenes), a page for each preset and settings in the address of the playground. The WASP docs are at `/docs/wasp`.
+- Phase 2: LCP, CLS and INP were measured on a slowed-down Chrome that stands in for a phone, not on a real one.
+- Firefox and Safari only run in CI. The CI run after the first merge failed on a header 5 px too wide at 768 px, and on SVG sums in Safari. Both are fixed here; Safari has not been run again since.
 - Section 3: "Mixer" and "Find by feeling" have not been started.
 
 ## Waiting for the owner
@@ -50,7 +58,7 @@ Last updated: 2026-12-23
 
 One release at a time: finish a step, give the owner "Ready for PR", and wait for "merged".
 
-1. **The /wasp experience.** Nine scenes on one timeline that scrolling plays, with a control bar (playhead, speed, X-ray, pause). Hero, control bar and the draggable timeline scene come first; show phone and desktop pictures before the rest. Then preset pages, playground and docs.
+1. **The /wasp experience.** Nine scenes on one timeline that scrolling plays, with a control bar (playhead, speed, X-ray, pause). Hero, control bar and the draggable timeline scene come first; show phone and desktop pictures before the rest. Then preset pages and the playground.
 2. **WASP Flow, Budget and Time Machine**, as modules of their own; the core stays within 6 kB. Connect them to the MCP server.
 3. **The well-known effects, our way.** Compare the owner's list with the catalog in a table here: have it, weak, or missing. Improve the weak ones first.
 4. **Raise the whole library.** Look at and score every item from 1 to 5; below 4 is improved, merged or removed with a redirect. Then search filters, the Mixer, and measured speed on a phone.

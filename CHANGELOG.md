@@ -2,6 +2,30 @@
 
 ## Unreleased
 
+### Documentation
+
+- New documentation in five parts: Start, Use, WASP, AI and Help. Guides open with what you will build and show it running.
+- An API reference for WASP, made from the engine's own types each time the site is built.
+- Every page can be copied as Markdown, or read as Markdown at its own address with .md after it. Search finds the sections inside a guide.
+- Commands can be switched between npm, pnpm, yarn and bun, and the choice is remembered.
+- Troubleshooting quotes error messages word for word.
+- The WASP MCP server can be downloaded as one file, and needs nothing from npm.
+
+### Homepage
+
+- The four cards are now one stage with four tabs. Nothing in it is cut off, tabs work with the arrow keys, and changing one no longer lays the page out on every frame.
+- The header keeps to the same edges as the page and has a solid background once it floats.
+- A footer with four short groups, and larger links on phones.
+- The logo puts itself together on the first visit. Nothing is hidden or delayed by it.
+- A thin line shows when the next page takes its time, and previews hold their place until they are ready.
+
+### Fixed in this round
+
+- Draw Button and Grid Beams were drawn wrongly in Safari, which refuses sums in SVG attributes.
+- With some fonts the header was a few pixels wider than a tablet screen.
+- The editor on the homepage did not say what was wrong in Safari.
+- Long file names in code blocks were cut off on small phones.
+
 ### WASP
 
 - WASP, the WEFIK Smooth Animation Programme: our own animation engine, with no dependencies. Tweens, timelines with labels and overlaps, staggering in lines and grids, springs, scroll triggers with scrubbing, pinning and snapping, smooth wheel scrolling, split text, SVG drawing and morphing, gestures, eight page transitions, and a React hook that cleans up after itself. Reduced motion is respected without any extra code.
