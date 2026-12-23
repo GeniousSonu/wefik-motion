@@ -33,7 +33,7 @@ const drawing = (region: string, name: string) => section(region).getByRole('gro
 test('one headline, then a heading for every section in order', () => {
   renderHome()
   expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Motion that unfolds.')
-  expect(screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent)).toEqual(['All you need to move an interface.', 'Tune it here, ship it as it looks.', `Move faster with ${catalog.length} components.`, 'Built in the open. Yours to change.', 'From the docs. Start here.', 'Ready for you and your project.'])
+  expect(screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent)).toEqual(['All you need to move an interface.', 'Tune it here, ship it as it looks.', 'Scroll, and it plays. WASP reads the bar.', 'Ten ways to arrive. Pick one by feel.', 'Change a number. Watch it move.', `Move faster with ${catalog.length} components.`, 'Built in the open. Yours to change.', 'From the docs. Start here.', 'Ready for you and your project.'])
 })
 
 test('every category is a plain link under the hero and in the footer', () => {

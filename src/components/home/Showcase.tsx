@@ -6,7 +6,6 @@ import { useRef, useState } from 'react'
 import { CopyButton } from '@/components/docs/CopyButton'
 import { useMotionSafe } from '@/hooks/wefik/use-motion-safe'
 import { useOnScreen } from '@/hooks/wefik/use-on-screen'
-import { categories } from './categories'
 import { Belt, type BeltApi } from './figures/Belt'
 import { Fall, type FallApi } from './figures/Fall'
 import { Files, type FilesApi } from './figures/Files'
@@ -17,11 +16,11 @@ const panels = [
   { title: 'Browse', text: 'Pick a tile to see a category, from buttons to backgrounds.', link: 'All components', href: '/components', light: 'from-blue-950 via-blue-800/60' },
   { title: 'Install', text: 'One command copies a component in. Checked in Next.js and Vite.', link: 'Installation guide', href: '/docs/installation', light: 'from-fuchsia-950 via-pink-800/50' },
   { title: 'Own', text: 'You get the files, not a package. Read them and change them.', link: 'Customization', href: '/docs/customization', light: 'from-violet-950 via-purple-800/60' },
-  { title: 'Move', text: 'Line animations that answer the pointer, touch and keys.', link: 'Line animations', href: '/components/category/line-animation', light: 'from-emerald-950 via-teal-800/50' },
+  { title: 'Move', text: 'WASP handles timelines, scrolling and springs, with nothing to install.', link: 'See what WASP does', href: '/wasp', light: 'from-emerald-950 via-teal-800/50' },
 ]
 
 /** Four panels in a row. One is open; a bar under it fills, then the next one opens. */
-export function Showcase({ command, files }: { command: string; files: string[] }) {
+export function Showcase({ command, files, categories }: { command: string; files: string[]; categories: { label: string; href: string; count: number }[] }) {
   const router = useRouter()
   const root = useRef<HTMLDivElement>(null)
   const onScreen = useOnScreen(root)
@@ -122,7 +121,7 @@ export function Showcase({ command, files }: { command: string; files: string[] 
                 {on && <div className={`h-full origin-left rounded-full bg-sky-500 ${motionSafe && onScreen ? 'panel-progress' : ''}`} onAnimationEnd={() => setOpen((index + 1) % panels.length)} />}
               </div>
               <h3 className="mt-4 font-medium">
-                <button type="button" aria-pressed={on} onClick={() => setOpen(index)} className="rounded">
+                <button type="button" aria-pressed={on} onClick={() => setOpen(index)} className="min-h-8 rounded">
                   {panel.title}
                 </button>
               </h3>
@@ -131,7 +130,7 @@ export function Showcase({ command, files }: { command: string; files: string[] 
                 href={panel.href}
                 onPointerEnter={() => index === 3 && dominoes.current?.fall(true)}
                 onPointerLeave={() => index === 3 && dominoes.current?.fall(false)}
-                className={`mt-3 inline-flex w-fit items-center gap-2 text-sm font-medium ${on ? '' : 'lg:hidden'}`}
+                className={`mt-1 inline-flex min-h-9 w-fit items-center gap-2 text-sm font-medium ${on ? '' : 'lg:hidden'}`}
               >
                 {panel.link} <span aria-hidden="true">→</span>
               </Link>
