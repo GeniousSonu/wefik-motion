@@ -10,19 +10,15 @@ const facts = [
   ['2', 'Frameworks checked', 'Install checks run in a fresh Next.js and Vite app.'],
 ]
 
-const about: Record<string, string> = {
-  'getting-started': 'What the library is and how a component gets into your project.',
-  installation: 'Set up the command once, then add components by name.',
-  customization: 'Colours, sizes and motion, changed in your own copy of the code.',
-}
+const first = ['introduction', 'getting-started', 'wasp/quick-start']
 
 /** Three figures we can back, three guides, and a last way in. */
 export function Closing() {
   return (
     <>
       <section aria-label="Facts" className="space-y-12 py-20">
-        <Heading lead="Built in the open." tail="Yours to change.">
-          MIT licensed. The source lands in your repository, so nothing is hidden behind a package.
+        <Heading lead="No lock-in." tail="Yours to change.">
+          MIT licensed. The source lands in your own project, so nothing is hidden behind a package.
         </Heading>
         <dl className="reveal grid gap-y-10 md:grid-cols-3 md:divide-x md:divide-border">
           {facts.map(([number, title, text]) => (
@@ -44,11 +40,11 @@ export function Closing() {
         </Heading>
         <div className="reveal grid gap-4 md:grid-cols-3">
           {guides
-            .filter(([slug]) => slug in about)
-            .map(([slug, title]) => (
+            .filter(([slug]) => first.includes(slug))
+            .map(([slug, title, description]) => (
               <Link key={slug} href={`/docs/${slug}`} className="rounded-[1.25rem] border border-border bg-surface p-6 transition-colors hover:border-muted">
                 <span className="block font-medium">{title}</span>
-                <span className="mt-2 block text-sm text-muted">{about[slug]}</span>
+                <span className="mt-2 block text-sm text-muted">{description}</span>
               </Link>
             ))}
         </div>
@@ -62,7 +58,7 @@ export function Closing() {
           <Link href="/components" className="rounded-3xl bg-fg px-4 py-2 text-sm font-medium text-bg transition-opacity hover:opacity-85">
             Browse components
           </Link>
-          <Link href="/docs/getting-started" className="rounded-3xl bg-raised px-4 py-2 text-sm font-medium transition-opacity hover:opacity-80">
+          <Link href="/docs/introduction" className="rounded-3xl bg-raised px-4 py-2 text-sm font-medium transition-opacity hover:opacity-80">
             Read the guide
           </Link>
           <Link href="/docs/changelog" className="rounded-3xl bg-raised px-4 py-2 text-sm font-medium transition-opacity hover:opacity-80">
