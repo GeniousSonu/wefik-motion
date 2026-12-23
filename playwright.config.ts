@@ -1,9 +1,9 @@
 import { defineConfig, devices } from '@playwright/test'
 
 const PORT = 3218
-// CI downloads all three engines. Locally we use the installed Edge so nothing is downloaded.
+// CI downloads all three engines. Locally we use the installed Edge so nothing is downloaded; PW_CHANNEL=chrome uses Chrome instead.
 const allBrowsers = Boolean(process.env.CI || process.env.PW_ALL)
-const local = allBrowsers ? {} : { channel: 'msedge' }
+const local = allBrowsers ? {} : { channel: process.env.PW_CHANNEL || 'msedge' }
 
 export default defineConfig({
   testDir: './tests/e2e',

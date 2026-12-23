@@ -10,6 +10,7 @@ export function mockObserver() {
         callbacks.add(callback)
       }
       observe() {}
+      unobserve() {}
       disconnect() {
         callbacks.delete(this.callback)
       }

@@ -73,7 +73,7 @@ test('an icon for each part of the library sits above the filter, with the curre
   path = '/backgrounds/light-fall'
   render(<Sidebar groups={backgroundNavigation} />)
   const switcher = within(aside().getByRole('list', { name: 'Library sections' }))
-  expect(switcher.getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual(['/components', '/backgrounds', '/templates', '/blocks', '/landing-pages'])
+  expect(switcher.getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual(['/components', '/backgrounds', '/blocks', '/landing-pages'])
   expect(switcher.getByRole('link', { name: 'Backgrounds' })).toHaveAttribute('data-active')
   expect(switcher.getByRole('link', { name: 'Components' })).not.toHaveAttribute('data-active')
 })

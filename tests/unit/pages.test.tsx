@@ -16,5 +16,13 @@ test('a thumbnail mounts its preview only once on screen, and cannot be interact
 })
 
 test('the changelog page reads releases and their entries', () => {
-  expect(parseChangelog('# Changelog\n\n## 0.1.0\n\n- One\n- Two\n')).toEqual([{ title: '0.1.0', entries: ['One', 'Two'] }])
+  expect(parseChangelog('# Changelog\n\n## 0.1.0\n\n- One\n\n### Fixed\n\n- Two\n')).toEqual([
+    {
+      title: '0.1.0',
+      groups: [
+        { title: '', entries: ['One'] },
+        { title: 'Fixed', entries: ['Two'] },
+      ],
+    },
+  ])
 })

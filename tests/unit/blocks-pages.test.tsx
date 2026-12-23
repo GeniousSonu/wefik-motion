@@ -19,14 +19,24 @@ test('the Blocks page lists Mosaic instead of saying coming soon', () => {
 })
 
 test('each block has a page and a preview of its own', () => {
-  expect(blockParams()).toEqual([{ slug: 'mosaic' }, { slug: 'spindle' }, { slug: 'showreel' }, { slug: 'dust-works' }, { slug: 'stillwater' }])
+  expect(blockParams()).toEqual([
+    { slug: 'mosaic' }, { slug: 'spindle' }, { slug: 'showreel' }, { slug: 'dust-works' }, { slug: 'stillwater' },
+    { slug: 'hero-split' }, { slug: 'hero-centered' }, { slug: 'feature-bento' }, { slug: 'pricing-table' },
+    { slug: 'faq-section' }, { slug: 'quotes-section' }, { slug: 'stats-band' }, { slug: 'cta-banner' },
+    { slug: 'contact-section' }, { slug: 'site-footer' },
+  ])
   expect(previewParams()).toContainEqual({ slug: 'mosaic' })
   expect(previewParams()).toContainEqual({ slug: 'spindle' })
 })
 
 test('the sidebar beside blocks lists the guides and the blocks', () => {
   expect(blockNavigation.map((group) => group.label)).toEqual(['Start here', 'Blocks'])
-  expect(blockNavigation[1].items.map((item) => item.href)).toEqual(['/blocks/mosaic', '/blocks/spindle', '/blocks/showreel', '/blocks/dust-works', '/blocks/stillwater'])
+  expect(blockNavigation[1].items.map((item) => item.href)).toEqual([
+    '/blocks/mosaic', '/blocks/spindle', '/blocks/showreel', '/blocks/dust-works', '/blocks/stillwater',
+    '/blocks/hero-split', '/blocks/hero-centered', '/blocks/feature-bento', '/blocks/pricing-table',
+    '/blocks/faq-section', '/blocks/quotes-section', '/blocks/stats-band', '/blocks/cta-banner',
+    '/blocks/contact-section', '/blocks/site-footer',
+  ])
   expect(blockNavigation[1].items[0].added).toBeTruthy()
   expect(categoryHref('blocks')).toBe('/blocks')
 })
@@ -45,7 +55,12 @@ test('each block has a live picture on the Blocks page, once it is near', () => 
   const { container } = render(<BlocksPage />)
   expect(container.querySelector('iframe')).toBeNull()
   observer.show()
-  expect([...container.querySelectorAll('iframe')].map((frame) => frame.getAttribute('src'))).toEqual(['/preview/mosaic', '/preview/spindle', '/preview/showreel', '/preview/dust-works', '/preview/stillwater'])
+  expect([...container.querySelectorAll('iframe')].map((frame) => frame.getAttribute('src'))).toEqual([
+    '/preview/mosaic', '/preview/spindle', '/preview/showreel', '/preview/dust-works', '/preview/stillwater',
+    '/preview/hero-split', '/preview/hero-centered', '/preview/feature-bento', '/preview/pricing-table',
+    '/preview/faq-section', '/preview/quotes-section', '/preview/stats-band', '/preview/cta-banner',
+    '/preview/contact-section', '/preview/site-footer',
+  ])
 })
 
 test('a block page has the preview and the install command, with usage and props but nothing to customise and no full source', async () => {

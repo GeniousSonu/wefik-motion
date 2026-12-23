@@ -20,8 +20,10 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
       - run: pnpm lint
+      - run: pnpm check:docs
       - run: pnpm test
       - run: pnpm build
+      - run: pnpm --filter @wefik/wasp-mcp build && pnpm --filter @wefik/wasp-mcp test
       - run: pnpm exec playwright install --with-deps
       - run: pnpm e2e
       - run: pnpm test:install
