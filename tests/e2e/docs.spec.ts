@@ -23,8 +23,8 @@ test('the package manager is chosen once, for every command', async ({ page }) =
 
 test('the page without a framework runs in its frame', async ({ page }) => {
   await page.goto('/docs/wasp/frameworks')
-  const frame = page.getByTitle('index.html, running')
-  await frame.scrollIntoViewIfNeeded()
+  await page.getByRole('heading', { name: 'No framework' }).scrollIntoViewIfNeeded()
+  await page.getByRole('link', { name: 'Where wasp.min.js comes from' }).scrollIntoViewIfNeeded()
   const heading = page.frameLocator('iframe[title="index.html, running"]').getByRole('heading', { name: 'Slow bread, on time.' })
   await expect(heading).toBeVisible()
   // Split into words by the engine, so the script has run.

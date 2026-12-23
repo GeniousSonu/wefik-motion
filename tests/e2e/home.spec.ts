@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 
-const names = ['Install', 'Own', 'Move', 'Browse']
+const names = ['Install', 'Own', 'Move', 'Browse'] as const
+const drawings = { Install: /^Install belt/, Own: /^File stack/, Move: /^Falling dominoes/, Browse: /^Category rack/ }
 
 test('the cards change without laying the page out on every frame, and stop when they are asked to', async ({ page, browserName }) => {
   test.skip(browserName !== 'chromium', 'Only Chrome counts layouts for a page.')
@@ -31,6 +32,8 @@ test('everything in a card stays inside the stage, at every width', async ({ pag
     await page.setViewportSize({ width, height: 900 })
     for (const name of names) {
       await cards.getByRole('tab', { name }).click()
+      // The new card has arrived, and the one before it has gone.
+      await expect(cards.getByRole('group', { name: drawings[name] })).toBeVisible()
       await expect(cards.locator('.showcase-panel')).toHaveCount(1)
       const outside = await cards.locator('[role="tabpanel"]').evaluate((stage) => {
         const box = stage.getBoundingClientRect()
