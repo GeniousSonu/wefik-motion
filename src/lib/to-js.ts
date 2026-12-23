@@ -2,10 +2,7 @@ import ts from 'typescript'
 
 type Range = [start: number, end: number]
 
-/** The file name a JavaScript reader would use: .tsx becomes .jsx and .ts becomes .js. */
-export function jsFileName(name: string) {
-  return name.replace(/\.tsx$/, '.jsx').replace(/\.ts$/, '.js')
-}
+export { jsFileName } from './js-file-name'
 
 function parse(source: string) {
   // A generic arrow such as `<T>(x: T) => x` only reads as a type in a plain .ts file.
@@ -52,6 +49,8 @@ export function toJs(source: string): string {
   }
 
   const visit = (node: ts.Node): void => {
+    // A type is cut as a whole by whatever carries it. The functions and optional parts inside it are not code.
+    if (ts.isTypeNode(node) && !ts.isExpressionWithTypeArguments(node)) return
     if (ts.isTypeAliasDeclaration(node) || ts.isInterfaceDeclaration(node)) return cutStatement(node)
     if (ts.isEnumDeclaration(node) || ts.isModuleDeclaration(node)) throw new Error('Enums and namespaces cannot be turned into plain JavaScript by removing types.')
     if (ts.isFunctionDeclaration(node) && (!node.body || node.modifiers?.some((modifier) => modifier.kind === ts.SyntaxKind.DeclareKeyword))) return cutStatement(node)
@@ -85,14 +84,19 @@ export function toJs(source: string): string {
     }
 
     if (ts.isParenthesizedExpression(node)) {
-      // `(window as Foo).x` needs no brackets once the assertion is gone. Calls are left alone: `new (f()).X()` is not `new f().X()`.
+      // `(window as Foo).x` needs no brackets once the assertion is gone. Two places still do: `new (f()).X()` is not
+      // `new f().X()`, and an object at the start of a statement or an arrow's body would be read as a block.
       let inner = node.expression
       let peeled = false
       while (ts.isAsExpression(inner) || ts.isSatisfiesExpression(inner) || ts.isNonNullExpression(inner)) {
         inner = inner.expression
         peeled = true
       }
-      if (peeled && (ts.isIdentifier(inner) || ts.isPropertyAccessExpression(inner) || ts.isElementAccessExpression(inner) || inner.kind === ts.SyntaxKind.ThisKeyword)) {
+      let outer: ts.Node = node
+      while ((ts.isPropertyAccessExpression(outer.parent) || ts.isElementAccessExpression(outer.parent) || ts.isCallExpression(outer.parent) || ts.isNonNullExpression(outer.parent)) && outer.parent.expression === outer) outer = outer.parent
+      const starts = ts.isExpressionStatement(outer.parent) || (ts.isArrowFunction(outer.parent) && outer.parent.body === outer)
+      const simple = ts.isIdentifier(inner) || ts.isPropertyAccessExpression(inner) || ts.isElementAccessExpression(inner) || inner.kind === ts.SyntaxKind.ThisKeyword
+      if (peeled && (simple || (ts.isCallExpression(inner) && !ts.isNewExpression(outer.parent)) || (ts.isObjectLiteralExpression(inner) && !starts))) {
         cut(node.getStart(file), node.getStart(file) + 1)
         cut(node.end - 1, node.end)
       }
