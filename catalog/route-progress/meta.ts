@@ -26,19 +26,21 @@ export const routeProgress: ComponentMeta = {
   ],
   usage: `'use client'
 
+import { useTransition } from 'react'
 import { RouteProgress } from '@/components/ui/route-progress'
-import { usePathname, useSearchParams } from 'next/navigation'
-import { useEffect, useState } from 'react'
 
 export function Example() {
-  const pathname = usePathname()
-  const searchParams = useSearchParams()
-  const [loading, setLoading] = useState(false)
+  // Pending for as long as the work inside takes. With the Next.js router, call router.push in there.
+  const [pending, start] = useTransition()
 
-  // Simplified - real apps hook into router events
-  useEffect(() => { setLoading(false) }, [pathname, searchParams])
-
-  return <RouteProgress loading={loading} />
+  return (
+    <>
+      <RouteProgress loading={pending} />
+      <button type="button" onClick={() => start(async () => void (await fetch('/api/menu')))}>
+        Open the menu
+      </button>
+    </>
+  )
 }`,
   related: ['page-transition', 'theme-wipe', 'curtain-transition'],
 }

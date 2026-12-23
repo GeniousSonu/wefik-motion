@@ -19,7 +19,9 @@ export const swipeRow: ComponentMeta = {
     { name: 'actions', type: 'SwipeAction[]', description: 'Actions revealed by swipe. Each has label, icon, background, color, and onClick.' },
   ],
   controls: [],
-  usage: `import { SwipeRow } from '@/components/ui/swipe-row'
+  usage: `'use client'
+
+import { SwipeRow } from '@/components/ui/swipe-row'
 
 export function Example() {
   return (

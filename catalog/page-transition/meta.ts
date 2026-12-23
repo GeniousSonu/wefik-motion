@@ -27,15 +27,20 @@ export const pageTransition: ComponentMeta = {
   ],
   usage: `'use client'
 
-import { useRouter } from 'next/navigation'
+import { useState } from 'react'
 import { PageTransition } from '@/components/ui/page-transition'
 
 export function Example() {
-  const router = useRouter()
+  const [page, setPage] = useState('Menu')
+
+  // Whatever changes the page goes in onNavigate. With a router, that is its push function.
   return (
-    <PageTransition look="iris" onNavigate={() => router.push('/next')}>
-      Go to next page
-    </PageTransition>
+    <main>
+      <h1>{page}</h1>
+      <PageTransition look="iris" onNavigate={() => setPage(page === 'Menu' ? 'Find us' : 'Menu')}>
+        Go to the other page
+      </PageTransition>
+    </main>
   )
 }`,
   related: ['theme-wipe', 'route-progress', 'view-switch'],
