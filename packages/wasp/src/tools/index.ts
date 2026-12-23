@@ -1,4 +1,5 @@
 export { inside, optimize, parts, validate, type Finding } from './check'
+export { fromCopied, toCopied } from './files'
 export { frameworks, generate, type Framework, type GenerateInput } from './generate'
 export { migrate, type Migration } from './migrate'
 export { addCommand, analyze, detect, sourceFiles, type Analysis, type Project } from './project'

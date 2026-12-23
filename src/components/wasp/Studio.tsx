@@ -170,7 +170,7 @@ function PresetStudio({ settings, setSettings }: { settings: FrameSettings; setS
         {canCopy && source === 'Copied files' ? (
           <p className="text-sm text-muted">Needs {framework === 'js' ? 'wasp-presets' : 'use-wasp and wasp-presets'} from the registry. The WASP page shows the command.</p>
         ) : (
-          !onNpm && <p className="text-sm text-muted">The package is finished and in the repository, and not on npm yet.</p>
+          !onNpm && <p className="text-sm text-muted">This needs the package, which is not on npm yet. HTML, React and Next.js can use the copied files today.</p>
         )}
       </div>
     </div>

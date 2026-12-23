@@ -38,7 +38,20 @@ writeFileSync(dist('wasp.min.js'), await bundle(`export * from './index.js'; exp
 writeFileSync(dist('wasp.dev.js'), await bundle(`export * from './index.js'; export { presets } from './wasp-presets.js'; export * as gesture from './wasp-gesture.js'; export * as svg from './wasp-svg.js'; export * as text from './wasp-text.js'; export { inspect } from './inspector.js'`, { format: 'iife', globalName: 'wasp' }))
 if (process.argv.includes('--site')) {
   mkdirSync(join(here, '../../public/wasp'), { recursive: true })
-  cpSync(dist('wasp.dev.js'), join(here, '../../public/wasp/wasp.dev.js'))
+  for (const name of ['wasp.dev.js', 'wasp.min.js']) cpSync(dist(name), join(here, '../../public/wasp', name))
+  // The MCP server as one file, so it can be used before the package is on npm.
+  const { VERCEL_PROJECT_PRODUCTION_URL: host, REGISTRY_URL } = process.env
+  await build({
+    entryPoints: [join(here, '../wasp-mcp/src/index.ts')],
+    outfile: join(here, '../../public/wasp/wasp-mcp.mjs'),
+    bundle: true,
+    minify: true,
+    platform: 'node',
+    format: 'esm',
+    target: 'node20',
+    define: { 'process.env.WASP_COPIED_FROM': JSON.stringify((REGISTRY_URL || (host ? `https://${host}` : 'http://localhost:3000')).replace(/\/+$/, '')) },
+    banner: { js: "import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);" },
+  })
 }
 if (existsSync(dist('cli.js'))) chmodSync(dist('cli.js'), 0o755)
 cpSync(join(here, '../../LICENSE'), join(here, 'LICENSE'))
