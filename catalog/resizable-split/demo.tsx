@@ -36,7 +36,7 @@ export default function ResizableSplitDemo(props: Partial<ResizableSplitProps>) 
   )
 
   const second = (
-    <div className="h-full overflow-auto bg-neutral-900 text-neutral-200 p-5 text-sm leading-7 font-mono">
+    <div tabIndex={0} role="region" aria-label="Output" className="h-full overflow-auto bg-neutral-900 text-neutral-200 p-5 text-sm leading-7 font-mono">
       <div className="text-xs font-sans font-semibold tracking-widest uppercase opacity-75 mb-4">Output</div>
       <div className="text-blue-400">{'{'}</div>
       <div className="ml-4">{'"id": '}<span className="text-green-400">{'"usr_01hx..."'}</span>,</div>
