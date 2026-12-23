@@ -17,7 +17,8 @@
     "Tween": {
       "WASP": 3.9,
       "GSAP": 27.17,
-      "Motion": 30.31
+      "Motion": 30.31,
+      "Motion mini": 3.22
     },
     "Tween and timeline": {
       "WASP": 4.8,

@@ -34,7 +34,7 @@ const triggers = {
 }
 /** What a page has to download for each job, minified and compressed. */
 const sizes = {
-  'Tween': { WASP: `export { animate } from ${from('wasp.js')}`, GSAP: `export { gsap } from 'gsap'`, Motion: `export { animate } from 'motion'` },
+  'Tween': { WASP: `export { animate } from ${from('wasp.js')}`, GSAP: `export { gsap } from 'gsap'`, Motion: `export { animate } from 'motion'`, 'Motion mini': `export { animate } from 'motion/mini'` },
   'Tween and timeline': { WASP: `export { animate, timeline, stagger } from ${from('wasp.js')}`, GSAP: `export { gsap } from 'gsap'`, Motion: `export { animate, stagger } from 'motion'` },
   'Tween, timeline and scroll triggers': { WASP: `export { animate, timeline, stagger } from ${from('wasp.js')}; export { onScroll } from ${from('wasp-scroll.js')}`, GSAP: `export { gsap } from 'gsap'; export { ScrollTrigger } from 'gsap/ScrollTrigger'`, Motion: `export { animate, stagger, scroll } from 'motion'` },
   'Smooth scrolling': { WASP: `export { smoothScroll } from ${from('wasp-scroll.js')}`, Lenis: `export { default } from 'lenis'` },

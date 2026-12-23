@@ -234,7 +234,7 @@ export default function WaspPage() {
           Measured
         </h2>
         <p className="max-w-3xl leading-7 text-pretty text-muted">
-          WASP is the smallest download of the three, by a wide margin. GSAP spends a little less time in script at every count we measured. With hundreds of elements the whole frame is what counts, styling included, and there WASP dropped the fewest. Native mode hands the animation to the browser: script is almost idle, but the browser then has more styling to do. Pick by what your page needs.
+          With the imports named below, WASP is a much smaller download than GSAP or Motion’s full animate. It is not the smallest there is: Motion’s mini animate, which hands CSS properties straight to the browser, is {waspResults.gzipKb.Tween['Motion mini'].toFixed(1)} kB, a little under ours. GSAP spends less time in script at every count we measured, about a third less at 250 boxes. At 500 boxes WASP had the fewest late frames. Native mode hands the animation to the browser: script is almost idle, but the browser then has more styling to do. Pick by what your page needs.
         </p>
         <Table caption="Download for each job, in kB, minified and compressed" head={['Job', 'WASP', 'GSAP', 'Motion', 'Lenis']} rows={Object.entries(waspResults.gzipKb).map(([job, cases]) => [job, ...['WASP', 'GSAP', 'Motion', 'Lenis'].map((name) => (cases as Record<string, number>)[name]?.toFixed(1) ?? '–')])} />
         <div className="grid gap-6 lg:grid-cols-2">
@@ -244,7 +244,7 @@ export default function WaspPage() {
           <Table caption="Script time for each frame while scrolling past scrubbed elements, in ms" head={['Elements', ...names(waspResults.scroll)]} rows={byCount(waspResults.scroll)} />
         </div>
         <p className="max-w-3xl text-sm leading-6 text-pretty text-muted">
-          Measured on {waspResults.measured} in {waspResults.machine.browser} on {waspResults.machine.processor}, slowed down {waspResults.machine.slowedDown} times to stand in for a phone. Each figure is the middle of {waspResults.machine.runs} runs. Versions: {Object.entries(waspResults.versions).map((each) => each.join(' ')).join(', ')}. The benchmark is in the repository, in the benchmarks folder, so you can run it on your own machine.
+          Imports: animate, timeline, stagger and onScroll from WASP; gsap and ScrollTrigger; animate, stagger and scroll from motion; animate from motion/mini; the default export of lenis. Measured on {waspResults.measured} in {waspResults.machine.browser} on {waspResults.machine.processor}, slowed down {waspResults.machine.slowedDown} times to stand in for a phone. Each figure is the middle of {waspResults.machine.runs} runs. Versions: {Object.entries(waspResults.versions).map((each) => each.join(' ')).join(', ')}. The benchmark is in the repository, in the benchmarks folder, so you can run it on your own machine.
         </p>
       </section>
 
