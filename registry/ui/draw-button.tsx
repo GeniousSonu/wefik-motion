@@ -78,8 +78,8 @@ export function DrawButton({
             pathLength="1"
             x={strokeWidth / 2}
             y={strokeWidth / 2}
-            width={`calc(100% - ${strokeWidth}px)`}
-            height={`calc(100% - ${strokeWidth}px)`}
+            // Sizes that are worked out belong in the style: Safari refuses calc() in an attribute.
+            style={{ width: `calc(100% - ${strokeWidth}px)`, height: `calc(100% - ${strokeWidth}px)` }}
             rx={svgRx}
             ry={svgRx}
             stroke={strokeColor || 'currentColor'}
