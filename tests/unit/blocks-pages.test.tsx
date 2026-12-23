@@ -30,7 +30,7 @@ test('each block has a page and a preview of its own', () => {
 })
 
 test('the sidebar beside blocks lists the guides and the blocks', () => {
-  expect(blockNavigation.map((group) => group.label)).toEqual(['Start here', 'Blocks'])
+  expect(blockNavigation.map((group) => group.label)).toEqual(['Start', 'Blocks'])
   expect(blockNavigation[1].items.map((item) => item.href)).toEqual([
     '/blocks/mosaic', '/blocks/spindle', '/blocks/showreel', '/blocks/dust-works', '/blocks/stillwater',
     '/blocks/hero-split', '/blocks/hero-centered', '/blocks/feature-bento', '/blocks/pricing-table',
