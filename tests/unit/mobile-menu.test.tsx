@@ -23,15 +23,14 @@ const open = async (button: string, dialog: string) => {
 }
 
 test('the header menu holds the navigation links and nothing else', async () => {
-  render(<Header github={{ url: 'https://github.com/owner/name', stars: null }} />)
+  render(<Header />)
   const menu = await open('Open menu', 'Menu')
   expect(menu.getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual([
     '/components',
     '/backgrounds',
     '/blocks',
     '/wasp',
-    '/docs/getting-started',
-    'https://github.com/owner/name',
+    '/docs/introduction',
   ])
   expect(menu.getByRole('link', { name: 'Components' })).toHaveAttribute('aria-current', 'page')
 })
@@ -60,6 +59,6 @@ test('on a guide page the panel lists the guides too', async () => {
   path = '/docs/installation'
   render(<Sidebar groups={navigation} />)
   const list = await open('Browse docs', 'Documentation list')
-  expect(list.getByRole('link', { name: 'Getting started' })).toBeInTheDocument()
+  expect(list.getByRole('link', { name: 'Introduction' })).toBeInTheDocument()
   expect(list.getByRole('link', { name: /GPU Pod Card/ })).toBeInTheDocument()
 })

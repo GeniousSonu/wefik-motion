@@ -5,6 +5,10 @@ import { resolveBaseUrl } from '../../scripts/to-registry'
 export const siteName = 'Wefik Motion'
 export const siteUrl = () => resolveBaseUrl(process.env)
 
+export const wefikUrl = 'https://wefik.in'
+/** Where questions, faults and requests go. */
+export const contactUrl = wefikUrl
+
 /** Everything a page tells search engines and link previews. `picture` names one of the images under /og. */
 export function pageMetadata({ title, description, path, picture = 'home', absolute = false }: { title: string; description: string; path: string; picture?: string; absolute?: boolean }): Metadata {
   const full = absolute ? title : `${title} · ${siteName}`
@@ -17,6 +21,9 @@ export function pageMetadata({ title, description, path, picture = 'home', absol
     twitter: { card: 'summary_large_image', title: full, description, images: [image.url] },
   }
 }
+
+/** The name of a guide's picture under /og. */
+export const guidePicture = (slug: string) => `docs-${slug.replaceAll('/', '-')}`
 
 interface CategoryCopy {
   /** What one of them is called in a page title: "Magnetic Button: React button". */
