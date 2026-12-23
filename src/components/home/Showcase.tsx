@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useRef, useState } from 'react'
+import { startTransition, useEffect, useRef, useState } from 'react'
 import { CopyButton } from '@/components/docs/CopyButton'
 import { useMotionSafe } from '@/hooks/wefik/use-motion-safe'
 import { useOnScreen } from '@/hooks/wefik/use-on-screen'
@@ -12,34 +12,21 @@ import { Files, type FilesApi } from './figures/Files'
 import { Rack } from './figures/Rack'
 import { Heading } from './Heading'
 
-const panels = [
-  { title: 'Browse', text: 'Pick a tile to see a category, from buttons to backgrounds.', link: 'All components', href: '/components', light: 'from-blue-950 via-blue-800/60' },
-  { title: 'Install', text: 'One command copies a component in. Checked in Next.js and Vite.', link: 'Installation guide', href: '/docs/installation', light: 'from-fuchsia-950 via-pink-800/50' },
-  { title: 'Own', text: 'You get the files, not a package. Read them and change them.', link: 'Customization', href: '/docs/customization', light: 'from-violet-950 via-purple-800/60' },
-  { title: 'Move', text: 'WASP handles timelines, scrolling and springs, with nothing to install.', link: 'See what WASP does', href: '/wasp', light: 'from-emerald-950 via-teal-800/50' },
-]
+type Category = { label: string; href: string; count: number }
 
-/** Four panels in a row. One is open; a bar under it fills, then the next one opens. */
-export function Showcase({ command, files, categories }: { command: string; files: string[]; categories: { label: string; href: string; count: number }[] }) {
+/** The drawings fill whatever room the stage has left, and fit themselves inside it. */
+const drawing = '!aspect-auto h-full'
+const action = 'inline-flex min-h-11 items-center rounded-3xl bg-fg px-4 py-2 text-sm font-medium text-bg transition-opacity hover:opacity-85 md:min-h-9'
+
+function Browse({ categories }: { categories: Category[] }) {
   const router = useRouter()
-  const root = useRef<HTMLDivElement>(null)
-  const onScreen = useOnScreen(root)
-  const motionSafe = useMotionSafe()
-  const [open, setOpen] = useState(0)
+  const [picked, setPicked] = useState(-1)
   // Once someone has tried the rack, it stops playing by itself.
   const [used, setUsed] = useState(false)
-  const [picked, setPicked] = useState(-1)
-  const [file, setFile] = useState(-1)
-  const belt = useRef<BeltApi>(null)
-  const stack = useRef<FilesApi>(null)
-  const dominoes = useRef<FallApi>(null)
   const pointer = useRef('mouse')
   const chosen = categories[picked]
-  const pick = (index: number) => {
-    if (index >= 0) setPicked(index)
-  }
-  const art = [
-    <div key="browse" className="w-full">
+  return (
+    <>
       <div
         className={chosen ? 'cursor-pointer' : undefined}
         onPointerEnter={() => setUsed(true)}
@@ -47,7 +34,7 @@ export function Showcase({ command, files, categories }: { command: string; file
         onPointerDown={(event) => {
           pointer.current = event.pointerType
         }}
-        // A tap only picks; the link below opens. A mouse click opens straight away.
+        // A tap only picks; the link beside it opens. A mouse click opens straight away.
         onClick={() => {
           if (chosen && pointer.current === 'mouse') router.push(chosen.href)
         }}
@@ -55,88 +42,204 @@ export function Showcase({ command, files, categories }: { command: string; file
           if (chosen && event.key === 'Enter') router.push(chosen.href)
         }}
       >
-        <Rack items={categories} onPick={pick} autoplay={!used} />
+        <Rack items={categories} onPick={(index) => index >= 0 && setPicked(index)} autoplay={!used} className={drawing} />
       </div>
-      <p className="min-h-6 text-center text-sm">
+      <div>
         {chosen ? (
-          <Link href={chosen.href} className="font-medium underline underline-offset-4">
+          <Link href={chosen.href} className={action}>
             Open {chosen.label}
           </Link>
         ) : (
-          <span className="text-muted">Pick a tile.</span>
+          <span className="inline-flex min-h-11 items-center text-sm text-muted md:min-h-9">Pick a tile.</span>
         )}
-      </p>
-    </div>,
-    <div key="install" className="w-full space-y-3">
-      <Belt apiRef={belt} />
-      <div className="mx-auto flex w-fit max-w-full items-center gap-2 rounded-2xl border border-border bg-surface py-1.5 pr-1.5 pl-4 text-xs">
-        <code tabIndex={0} className="min-w-0 font-mono break-all text-muted">
+      </div>
+    </>
+  )
+}
+
+function Install({ command }: { command: string }) {
+  const belt = useRef<BeltApi>(null)
+  return (
+    <>
+      <div>
+        <Belt apiRef={belt} className={drawing} />
+      </div>
+      <div className="flex w-full items-center gap-2 rounded-2xl border border-border bg-surface py-1.5 pr-1.5 pl-4 text-xs">
+        <code tabIndex={0} className="min-w-0 grow py-1 font-mono break-all">
           {command}
         </code>
         <CopyButton text={command} label="Copy install command" onCopy={() => belt.current?.send()} />
       </div>
-    </div>,
-    <div key="own" className="w-full">
-      <Files count={files.length} apiRef={stack} onPick={setFile} className="!aspect-[2/1]" />
-      <ul
-        className="mx-auto mt-2 w-fit space-y-0.5 font-mono text-xs"
-        onPointerLeave={() => {
-          stack.current?.show(-1)
-          setFile(-1)
-        }}
-      >
+    </>
+  )
+}
+
+function Own({ files }: { files: string[] }) {
+  const stack = useRef<FilesApi>(null)
+  const [file, setFile] = useState(-1)
+  const show = (index: number) => {
+    stack.current?.show(index)
+    setFile(index)
+  }
+  return (
+    <>
+      <div>
+        <Files count={files.length} apiRef={stack} onPick={setFile} className={drawing} />
+      </div>
+      <ul className="w-full space-y-0.5 font-mono text-xs" onPointerLeave={() => show(-1)}>
         {files.map((name, index) => (
-          <li
-            key={name}
-            onPointerEnter={() => {
-              stack.current?.show(index)
-              setFile(index)
-            }}
-            className={`rounded px-2 py-0.5 break-all transition-colors ${index === file ? 'bg-raised text-fg' : 'text-muted'}`}
-          >
+          <li key={name} onPointerEnter={() => show(index)} className={`rounded-md px-2 py-1 break-all transition-colors ${index === file ? 'bg-fg/15 text-fg' : 'text-fg/75'}`}>
             {name}
           </li>
         ))}
       </ul>
-    </div>,
-    <Fall key="move" apiRef={dominoes} />,
-  ]
+    </>
+  )
+}
+
+function Move() {
+  const dominoes = useRef<FallApi>(null)
+  const [fallen, setFallen] = useState(false)
+  return (
+    <>
+      <div>
+        <Fall apiRef={dominoes} className={drawing} />
+      </div>
+      <div>
+        <button
+          type="button"
+          onClick={() => {
+            dominoes.current?.fall(!fallen)
+            setFallen(!fallen)
+          }}
+          className={action}
+        >
+          {fallen ? 'Stand them up' : 'Push the first one'}
+        </button>
+      </div>
+    </>
+  )
+}
+
+const panels = [
+  { title: 'Browse', text: 'Pick a tile to see a category, from buttons to backgrounds.', link: 'All components', href: '/components', light: 'from-sky-950 via-sky-900/60' },
+  { title: 'Install', text: 'One command copies a component in. Checked in Next.js and Vite.', link: 'Installation guide', href: '/docs/installation', light: 'from-rose-950 via-rose-900/50' },
+  { title: 'Own', text: 'You get the files, not a package. Read them and change them.', link: 'How to customise', href: '/docs/customization', light: 'from-amber-950 via-amber-900/50' },
+  { title: 'Move', text: 'WASP handles timelines, scrolling and springs, with nothing to install.', link: 'See what WASP does', href: '/wasp', light: 'from-emerald-950 via-emerald-900/50' },
+]
+const keys: Record<string, (at: number) => number> = { ArrowRight: (at) => at + 1, ArrowDown: (at) => at + 1, ArrowLeft: (at) => at - 1, ArrowUp: (at) => at - 1, Home: () => 0, End: () => panels.length - 1 }
+/** How long, in ms, a panel stays after it is left: a little more than the change itself takes. */
+const GONE = 400
+
+/**
+ * One stage of a fixed size, and four tabs. Only the open panel is mounted, with the next one just before its turn
+ * and the last one while it fades. A change moves opacity and transform alone, so it can be interrupted at any point.
+ */
+export function Showcase({ command, files, categories }: { command: string; files: string[]; categories: Category[] }) {
+  const root = useRef<HTMLDivElement>(null)
+  const tabs = useRef<HTMLDivElement>(null)
+  const onScreen = useOnScreen(root)
+  const motionSafe = useMotionSafe()
+  const [open, setOpen] = useState(0)
+  // The tab answers at once. Building its panel is work, so that follows a moment later.
+  const [shown, setShown] = useState(0)
+  const [mounted, setMounted] = useState([0])
+  const [ready, setReady] = useState(-1)
+  // Choosing a tab ends the show for good; a finger on the stage only holds it.
+  const [chosen, setChosen] = useState(false)
+  const [held, setHeld] = useState(false)
+  const playing = motionSafe && onScreen && !chosen
+
+  const go = (index: number) => {
+    setOpen(index)
+    startTransition(() => {
+      setMounted((now) => [...new Set([...now, index])])
+      setReady(-1)
+      setShown(index)
+    })
+  }
+  const choose = (index: number) => {
+    setChosen(true)
+    go(index)
+  }
+  useEffect(() => {
+    const timer = setTimeout(() => setMounted((now) => (now.length > 1 ? [shown] : now)), GONE)
+    return () => clearTimeout(timer)
+  }, [shown])
+  useEffect(() => {
+    if (!held) return
+    const release = (event: PointerEvent) => {
+      if (!root.current?.contains(event.target as Node)) setHeld(false)
+    }
+    document.addEventListener('pointerdown', release)
+    return () => document.removeEventListener('pointerdown', release)
+  }, [held])
+
+  const inside = [<Browse key="browse" categories={categories} />, <Install key="install" command={command} />, <Own key="own" files={files} />, <Move key="move" />]
 
   return (
     <section aria-label="What you get" className="space-y-12 py-20">
       <Heading lead="All you need" tail="to move an interface.">
         Browse a component, install it with one command, and the code is yours to change.
       </Heading>
-      <div ref={root} className="panel-row flex flex-col gap-4 lg:flex-row">
-        {panels.map((panel, index) => {
-          const on = index === open
-          return (
-            <article key={panel.title} className={`flex min-w-0 flex-col transition-[flex-grow] duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] lg:basis-0 ${on ? 'lg:grow-[4]' : 'lg:grow'}`}>
-              {/* Always dark, so the drawings read against their coloured light in either theme. */}
-              <div onClick={() => setOpen(index)} className={`dark relative flex h-[28.75rem] justify-center overflow-hidden rounded-[1.25rem] bg-code text-fg ${on ? '' : 'lg:cursor-pointer'}`}>
-                <div aria-hidden="true" className={`absolute inset-0 bg-gradient-to-tr to-transparent ${panel.light}`} />
-                <div className={`relative flex w-[30rem] max-w-[calc(100vw-2rem)] shrink-0 items-center p-4 ${on ? '' : 'lg:[&_svg]:opacity-60'}`}>{art[index]}</div>
+      <div ref={root} className="showcase space-y-4" data-held={held || undefined} onPointerDown={(event) => event.pointerType !== 'mouse' && setHeld(true)}>
+        <div
+          ref={tabs}
+          role="tablist"
+          aria-label="What you get, in four parts"
+          className="grid grid-cols-4 gap-x-2 md:gap-x-4"
+          onKeyDown={(event) => {
+            const next = keys[event.key]?.(open)
+            if (next === undefined) return
+            event.preventDefault()
+            const index = (next + panels.length) % panels.length
+            choose(index)
+            ;(tabs.current?.children[index] as HTMLElement).focus()
+          }}
+        >
+          {panels.map(({ title }, index) => (
+            <button
+              key={title}
+              type="button"
+              role="tab"
+              id={`showcase-tab-${index}`}
+              aria-selected={index === open}
+              aria-controls="showcase-panel"
+              tabIndex={index === open ? 0 : -1}
+              onPointerEnter={() => index !== open && startTransition(() => setReady(index))}
+              onClick={() => choose(index)}
+              className="min-h-11 rounded-md text-left text-base font-medium text-muted transition-colors hover:text-fg aria-selected:text-fg md:text-lg"
+            >
+              {title}
+              <span aria-hidden="true" className="mt-2 block h-1 overflow-hidden rounded-full bg-raised">
+                {index === open && (
+                  <span
+                    className={`block h-full origin-left rounded-full bg-fg ${playing ? 'showcase-progress' : ''}`}
+                    onAnimationEnd={(event) => {
+                      const next = (index + 1) % panels.length
+                      if (event.animationName === 'showcase-ready') setReady(next)
+                      else go(next)
+                    }}
+                  />
+                )}
+              </span>
+            </button>
+          ))}
+        </div>
+        {/* Always dark, so the drawings read against their coloured light in either theme. */}
+        <div id="showcase-panel" role="tabpanel" aria-labelledby={`showcase-tab-${open}`} className="dark relative h-[36rem] overflow-hidden rounded-[1.25rem] bg-code text-fg md:h-[30rem]">
+          {panels.map(({ title, text, link, href, light }, index) =>
+            mounted.includes(index) || index === ready ? (
+              <div key={title} inert={index !== shown} data-open={index === shown || undefined} className={`showcase-panel bg-gradient-to-tr to-transparent ${light}`}>
+                <h3 className="max-w-sm text-base text-balance md:text-2xl md:leading-8">{text}</h3>
+                {inside[index]}
+                <Link href={href} className="inline-flex min-h-11 items-center gap-2 text-sm font-medium underline-offset-4 hover:underline md:min-h-9">
+                  {link} <span aria-hidden="true">→</span>
+                </Link>
               </div>
-              <div aria-hidden="true" className="mt-4 h-1 overflow-hidden rounded-full bg-raised">
-                {on && <div className={`h-full origin-left rounded-full bg-sky-500 ${motionSafe && onScreen ? 'panel-progress' : ''}`} onAnimationEnd={() => setOpen((index + 1) % panels.length)} />}
-              </div>
-              <h3 className="mt-4 font-medium">
-                <button type="button" aria-pressed={on} onClick={() => setOpen(index)} className="min-h-8 rounded">
-                  {panel.title}
-                </button>
-              </h3>
-              <p className="mt-1 max-w-sm text-sm text-muted">{panel.text}</p>
-              <Link
-                href={panel.href}
-                onPointerEnter={() => index === 3 && dominoes.current?.fall(true)}
-                onPointerLeave={() => index === 3 && dominoes.current?.fall(false)}
-                className={`mt-1 inline-flex min-h-9 w-fit items-center gap-2 text-sm font-medium ${on ? '' : 'lg:hidden'}`}
-              >
-                {panel.link} <span aria-hidden="true">→</span>
-              </Link>
-            </article>
-          )
-        })}
+            ) : null,
+          )}
+        </div>
       </div>
     </section>
   )

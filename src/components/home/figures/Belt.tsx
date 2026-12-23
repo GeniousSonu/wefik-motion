@@ -2,7 +2,8 @@
 
 import { useCallback, type RefObject } from 'react'
 import { LineFigure } from '@/components/ui/line-figure'
-import { Cam, disposer, facing, fit, mk, open, poly, prism, proj, put, reducedMotion, register, rings, solid, tdone, tset, tval, tween, type Mount, type Stop } from '@/lib/wefik/iso'
+import { disposer, facing, mk, open, poly, prism, proj, put, reducedMotion, register, rings, solid, tdone, tset, tval, tween, type Mount, type Stop } from '@/lib/wefik/iso'
+import { onCanvas, snug } from './onCanvas'
 
 /* A belt into a tray, your project. Each copy of the command sends one marked crate down it. */
 const LEN = 190, WIDE = 40, TOP = 16, BOX = 22
@@ -12,10 +13,10 @@ export type BeltApi = { send: () => void }
 
 export function Belt({ apiRef, className }: { apiRef: RefObject<BeltApi | null>; className?: string }) {
   const mount = useCallback<Mount>(
-    ({ stage, svg, read }) => {
+    (area, value) =>
+      onCanvas(({ stage, svg, read }) => {
       const bag = disposer()
-      const C = Cam(45, 0.5, 1.35)
-      fit(C, [[-12, -8, -16], [LEN + 62, WIDE + 12, -16], [LEN + 62, -8, 0], [-12, WIDE + 12, 0], [0, 0, TOP + BOX + 8]], 200, 166)
+      const C = snug([[-12, -8, -16], [LEN + 62, WIDE + 12, -16], [LEN + 62, -8, 0], [-12, WIDE + 12, 0], [0, 0, TOP + BOX], [LEN + 50, 0, BOX]])
       const P = proj(C), front = facing(C)
       let travelled = 14, sent = false
       const way = tween(0)
@@ -70,9 +71,9 @@ export function Belt({ apiRef, className }: { apiRef: RefObject<BeltApi | null>;
       }
       bag.add(() => { apiRef.current = null; svg.replaceChildren() })
       return { set: () => {}, destroy: bag.dispose }
-    },
+    })(area, value),
     [apiRef],
   )
 
-  return <LineFigure name="Install belt" mount={mount} range={[0, 0, 0]} tour={tour} autoplay={false} className={className} />
+  return <LineFigure name="Install belt" mount={mount} showLabel={false} range={[0, 0, 0]} tour={tour} autoplay={false} className={className} />
 }

@@ -2,7 +2,8 @@
 
 import { useCallback, type RefObject } from 'react'
 import { LineFigure } from '@/components/ui/line-figure'
-import { Cam, disposer, facing, fit, hull, mk, open, pointer, poly, prism, proj, put, rad, register, rings, rrect, solid, tdone, tset, tval, tween, type Mount, type Point, type Stop } from '@/lib/wefik/iso'
+import { disposer, facing, hull, mk, open, pointer, poly, prism, proj, put, rad, register, rings, rrect, solid, tdone, tset, tval, tween, type Mount, type Point, type Stop } from '@/lib/wefik/iso'
+import { onCanvas, snug } from './onCanvas'
 
 /* A row of dominoes that runs down when the way in is pointed at. */
 const N = 8, W = 32, H = 46, T = 6, G = 19
@@ -11,8 +12,7 @@ const REST = [0, 0, 0, 0, 0, 0, 9, 22]
 export type FallApi = { fall: (on: boolean) => void }
 
 function view() {
-  const C = Cam(45, 0.5, 1.55)
-  fit(C, [[-8, -12, -10], [W + 8, (N - 1) * G + H + 6, -10], [W + 8, -12, 0], [-8, (N - 1) * G + H + 6, 0], [0, -T, H]], 200, 166)
+  const C = snug([[-8, -12, -10], [W + 8, (N - 1) * G + H + 6, -10], [W + 8, -12, 0], [-8, (N - 1) * G + H + 6, 0], [0, -T, H], [0, (N - 1) * G, H + 4], [W, (N - 1) * G + H, H / 2]])
   const P = proj(C)
   return { C, P, middles: Array.from({ length: N }, (_, i) => P(W / 2, i * G, H / 2)) }
 }
@@ -21,7 +21,8 @@ const tour: Stop[] = [stops[5], stops[2], stops[0], null]
 
 export function Fall({ apiRef, autoplay, className }: { apiRef: RefObject<FallApi | null>; autoplay?: boolean; className?: string }) {
   const mount = useCallback<Mount>(
-    ({ stage, svg, read }) => {
+    (area, value) =>
+      onCanvas(({ stage, svg, read }) => {
       const bag = disposer()
       const { C, P, middles } = view()
       const front = facing(C)
@@ -76,9 +77,9 @@ export function Fall({ apiRef, autoplay, className }: { apiRef: RefObject<FallAp
       bag.add(pointer(stage, { move: (p) => { const a = hit(p); if (a !== act) choose(a) }, leave: () => { if (act >= 0) choose(-1) } }))
       bag.add(() => { apiRef.current = null; svg.replaceChildren() })
       return { set: () => {}, destroy: bag.dispose }
-    },
+    })(area, value),
     [apiRef],
   )
 
-  return <LineFigure name="Falling dominoes" mount={mount} range={[0, 0, 0]} tour={tour} autoplay={autoplay} className={className} />
+  return <LineFigure name="Falling dominoes" mount={mount} showLabel={false} range={[0, 0, 0]} tour={tour} autoplay={autoplay} className={className} />
 }

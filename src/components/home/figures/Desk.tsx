@@ -84,5 +84,5 @@ export function Desk({ levels, onLevel, className }: { levels: number[]; onLevel
   }, [levels])
 
   // It never plays itself: the settings only change when the visitor changes them.
-  return <LineFigure name="Settings desk" mount={mount} range={[0, 0, 0]} tour={tour} autoplay={false} className={className} />
+  return <LineFigure showLabel={false} name="Settings desk" mount={mount} range={[0, 0, 0]} tour={tour} autoplay={false} className={className} />
 }

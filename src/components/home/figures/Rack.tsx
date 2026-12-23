@@ -2,16 +2,17 @@
 
 import { useCallback, useMemo } from 'react'
 import { LineFigure } from '@/components/ui/line-figure'
-import { Cam, disposer, facing, fit, hull, mk, open, pointer, poly, prism, proj, put, rad, register, rings, rrect, solid, tdone, tset, tval, tween, type Mount, type Point, type Stop } from '@/lib/wefik/iso'
+import { disposer, facing, hull, mk, open, pointer, poly, prism, proj, put, rad, register, rings, rrect, solid, tdone, tset, tval, tween, type Mount, type Point, type Stop } from '@/lib/wefik/iso'
+import { onCanvas, snug } from './onCanvas'
 import { useLatest } from './useLatest'
 
 /* One tile per category, filed in a tray. The pointer pulls one up and its neighbours lean away. */
 const W = 82, H = 54, T = 4, G = 17, LIFT = 26, LEAN = -10
 
 function view(n: number) {
-  const C = Cam(45, 0.5, 1.45)
   const depth = (n - 1) * G
-  fit(C, [[-10, -30, -10], [W + 10, depth + 26, -10], [W + 10, -30, 0], [-10, depth + 26, 0], [0, -20, H], [0, 0, H + LIFT]], 200, 166)
+  // The tray, then every tile where it reaches furthest: pulled up, and leaning either way at the ends.
+  const C = snug([[-10, -30, -10], [W + 10, depth + 26, -10], [W + 10, -30, 0], [-10, depth + 26, 0], [0, -20, H], [0, 0, H + LIFT], [0, depth, H + LIFT], [W, depth + 14, H + LIFT], [W, depth, H + LIFT]])
   const P = proj(C)
   // Picked against where the tiles rest, so a tile moving away cannot change the choice.
   return { C, P, crest: Array.from({ length: n }, (_, i) => P(W / 2, i * G, H * 0.8)) }
@@ -26,7 +27,8 @@ export function Rack({ items, onPick, autoplay, className }: { items: { label: s
   }, [n])
 
   const mount = useCallback<Mount>(
-    ({ stage, svg, read }) => {
+    (area, value) =>
+      onCanvas(({ stage, svg, read }) => {
       const bag = disposer()
       const { C, P, crest } = view(n)
       const front = facing(C)
@@ -89,9 +91,9 @@ export function Rack({ items, onPick, autoplay, className }: { items: { label: s
       bag.add(pointer(stage, { move: (p) => { const a = hit(p); if (a !== act) choose(a) }, leave: () => { if (act >= 0) choose(-1) } }))
       bag.add(() => svg.replaceChildren())
       return { set: () => {}, destroy: bag.dispose }
-    },
+    })(area, value),
     [n, latest],
   )
 
-  return <LineFigure name="Category rack" mount={mount} range={[0, 0, 0]} tour={tour} autoplay={autoplay} className={className} />
+  return <LineFigure name="Category rack" mount={mount} showLabel={false} range={[0, 0, 0]} tour={tour} autoplay={autoplay} className={className} />
 }
