@@ -17,6 +17,19 @@ export const mobileTabBar: ComponentMeta = {
   controls: [],
   playable: true,
   snippet: { children: `items={items}` },
-  usage: `'use client'\nimport { MobileTabBar } from '@/components/ui/mobile-tab-bar'\n\nexport function Example() {\n  return (\n    <MobileTabBar\n      items={[\n        { id: 'home', label: 'Home', icon: <span>🏠</span> },\n        { id: 'search', label: 'Search', icon: <span>🔍</span> },\n        { id: 'profile', label: 'Profile', icon: <span>👤</span> },\n      ]}\n    />\n  )\n}`,
+  usage: `'use client'
+import { MobileTabBar } from '@/components/ui/mobile-tab-bar'
+
+export function Example() {
+  return (
+    <MobileTabBar
+      items={[
+        { id: 'home', label: 'Home', icon: <span>🏠</span> },
+        { id: 'search', label: 'Search', icon: <span>🔍</span> },
+        { id: 'profile', label: 'Profile', icon: <span>👤</span> },
+      ]}
+    />
+  )
+}`,
   related: ['slide-tabs', 'rail-sidebar', 'page-dots'],
 }

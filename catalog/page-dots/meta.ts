@@ -23,6 +23,13 @@ export const pageDots: ComponentMeta = {
   ],
   playable: true,
   snippet: { children: `total={20} current={5}` },
-  usage: `'use client'\nimport { useState } from 'react'\nimport { PageDots } from '@/components/ui/page-dots'\n\nexport function Example() {\n  const [page, setPage] = useState(1)\n  return <PageDots total={20} current={page} onPageChange={setPage} />\n}`,
+  usage: `'use client'
+import { useState } from 'react'
+import { PageDots } from '@/components/ui/page-dots'
+
+export function Example() {
+  const [page, setPage] = useState(1)
+  return <PageDots total={20} current={page} onPageChange={setPage} />
+}`,
   related: ['slide-tabs', 'crumb-trail', 'mobile-tab-bar'],
 }

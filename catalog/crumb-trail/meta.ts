@@ -15,6 +15,20 @@ export const crumbTrail: ComponentMeta = {
   ],
   controls: [{ type: 'range', prop: 'keepEnds', label: 'Keep ends', min: 1, max: 3, step: 1, default: 1 }],
   snippet: { children: `items={items}` },
-  usage: `import { CrumbTrail } from '@/components/ui/crumb-trail'\n\nexport function Example() {\n  return (\n    <CrumbTrail\n      items={[\n        { label: 'Home', href: '/' },\n        { label: 'Products', href: '/products' },\n        { label: 'Components', href: '/products/components' },\n        { label: 'Navigation', href: '/products/components/navigation' },\n        { label: 'Breadcrumbs' },\n      ]}\n    />\n  )\n}`,
+  usage: `import { CrumbTrail } from '@/components/ui/crumb-trail'
+
+export function Example() {
+  return (
+    <CrumbTrail
+      items={[
+        { label: 'Home', href: '/' },
+        { label: 'Products', href: '/products' },
+        { label: 'Components', href: '/products/components' },
+        { label: 'Navigation', href: '/products/components/navigation' },
+        { label: 'Breadcrumbs' },
+      ]}
+    />
+  )
+}`,
   related: ['hide-header', 'page-dots', 'slide-tabs'],
 }

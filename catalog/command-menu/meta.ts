@@ -18,6 +18,18 @@ export const commandMenu: ComponentMeta = {
   controls: [],
   playable: true,
   snippet: { children: `items={items}` },
-  usage: `'use client'\nimport { CommandMenu } from '@/components/ui/command-menu'\n\nexport function Example() {\n  return (\n    <CommandMenu\n      items={[\n        { id: 'home', label: 'Go to home', group: 'Navigation', onSelect: () => {} },\n        { id: 'settings', label: 'Open settings', group: 'Navigation', keys: ['⌘', ','] },\n      ]}\n    />\n  )\n}`,
+  usage: `'use client'
+import { CommandMenu } from '@/components/ui/command-menu'
+
+export function Example() {
+  return (
+    <CommandMenu
+      items={[
+        { id: 'home', label: 'Go to home', group: 'Navigation', onSelect: () => {} },
+        { id: 'settings', label: 'Open settings', group: 'Navigation', keys: ['⌘', ','] },
+      ]}
+    />
+  )
+}`,
   related: ['slide-tabs', 'fullscreen-menu', 'hide-header'],
 }

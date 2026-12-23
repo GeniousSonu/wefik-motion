@@ -16,6 +16,15 @@ export const hideHeader: ComponentMeta = {
   ],
   controls: [{ type: 'range', prop: 'threshold', label: 'Threshold (px)', min: 20, max: 200, step: 10, default: 60 }],
   snippet: { children: `threshold={60}` },
-  usage: `'use client'\nimport { HideHeader } from '@/components/ui/hide-header'\n\nexport function Example() {\n  return (\n    <HideHeader className="bg-white dark:bg-black px-6 py-4">\n      <nav>My navigation</nav>\n    </HideHeader>\n  )\n}`,
+  usage: `'use client'
+import { HideHeader } from '@/components/ui/hide-header'
+
+export function Example() {
+  return (
+    <HideHeader className="bg-white dark:bg-black px-6 py-4">
+      <nav>My navigation</nav>
+    </HideHeader>
+  )
+}`,
   related: ['rail-sidebar', 'command-menu', 'crumb-trail'],
 }

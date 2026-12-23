@@ -24,6 +24,19 @@ export const railSidebar: ComponentMeta = {
   ],
   playable: true,
   snippet: { children: `items={items}` },
-  usage: `'use client'\nimport { RailSidebar } from '@/components/ui/rail-sidebar'\n\nexport function Example() {\n  return (\n    <div className="flex h-screen">\n      <RailSidebar items={[\n        { id: 'home', label: 'Home', icon: <span>🏠</span> },\n        { id: 'settings', label: 'Settings', icon: <span>⚙️</span> },\n      ]} />\n      <main className="flex-1 p-6">Content</main>\n    </div>\n  )\n}`,
+  usage: `'use client'
+import { RailSidebar } from '@/components/ui/rail-sidebar'
+
+export function Example() {
+  return (
+    <div className="flex h-screen">
+      <RailSidebar items={[
+        { id: 'home', label: 'Home', icon: <span>🏠</span> },
+        { id: 'settings', label: 'Settings', icon: <span>⚙️</span> },
+      ]} />
+      <main className="flex-1 p-6">Content</main>
+    </div>
+  )
+}`,
   related: ['hide-header', 'command-menu', 'crumb-trail'],
 }

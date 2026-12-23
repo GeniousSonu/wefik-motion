@@ -18,6 +18,19 @@ export const slideTabs: ComponentMeta = {
   controls: [{ type: 'select', prop: 'variant', label: 'Variant', options: ['pill', 'underline'], default: 'pill' }],
   playable: true,
   snippet: { children: `tabs={tabs}` },
-  usage: `'use client'\nimport { SlideTabs } from '@/components/ui/slide-tabs'\n\nexport function Example() {\n  return (\n    <SlideTabs\n      tabs={[\n        { id: 'one', label: 'Overview' },\n        { id: 'two', label: 'Features' },\n        { id: 'three', label: 'Pricing' },\n      ]}\n    />\n  )\n}`,
+  usage: `'use client'
+import { SlideTabs } from '@/components/ui/slide-tabs'
+
+export function Example() {
+  return (
+    <SlideTabs
+      tabs={[
+        { id: 'one', label: 'Overview' },
+        { id: 'two', label: 'Features' },
+        { id: 'three', label: 'Pricing' },
+      ]}
+    />
+  )
+}`,
   related: ['command-menu', 'mobile-tab-bar', 'page-dots'],
 }

@@ -17,6 +17,19 @@ export const fullscreenMenu: ComponentMeta = {
   controls: [],
   playable: true,
   snippet: { children: `links={links}` },
-  usage: `'use client'\nimport { FullscreenMenu } from '@/components/ui/fullscreen-menu'\n\nexport function Example() {\n  return (\n    <FullscreenMenu\n      links={[\n        { id: 'work', label: 'Work', href: '/work' },\n        { id: 'about', label: 'About', href: '/about' },\n        { id: 'contact', label: 'Contact', href: '/contact' },\n      ]}\n    />\n  )\n}`,
+  usage: `'use client'
+import { FullscreenMenu } from '@/components/ui/fullscreen-menu'
+
+export function Example() {
+  return (
+    <FullscreenMenu
+      links={[
+        { id: 'work', label: 'Work', href: '/work' },
+        { id: 'about', label: 'About', href: '/about' },
+        { id: 'contact', label: 'Contact', href: '/contact' },
+      ]}
+    />
+  )
+}`,
   related: ['command-menu', 'slide-tabs', 'rail-sidebar'],
 }
