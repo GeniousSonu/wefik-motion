@@ -152,7 +152,7 @@ export function Playground({
           </div>
           <div hidden={view !== 'Code'}>{code}</div>
           {/* The slot is all the room the preview has and never changes size. The card inside it narrows, and the room it leaves shows a dashed grid. */}
-          <div hidden={view !== 'Preview'} ref={slot} className="relative flex h-[35rem]">
+          <div hidden={view !== 'Preview'} ref={slot} className="relative flex h-[26rem] sm:h-[32rem] xl:h-[35rem]">
             {/* The room behind the card, with its dashed grid: it only shows where the card has pulled back. */}
             {resized && (
               <div data-testid="full-size" aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden rounded-xl border border-border bg-raised">
@@ -164,7 +164,7 @@ export function Playground({
               data-testid="stage"
               {...(scrolls && !resized && { role: 'region', 'aria-label': 'Scrollable preview', tabIndex: 0 })}
               style={{ width: resized ? width : '100%', maxWidth: '100%' }}
-              className={`relative h-full flex-none rounded-xl border border-border shadow-sm ${dragging ? '' : 'transition-[width] duration-300'} ${resized ? 'bg-code' : stageBackground} ${framed ? 'grid grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] place-items-center overflow-hidden p-4' : !resized ? (scrolls ? 'block overflow-y-auto p-8' : `grid place-items-center overflow-hidden ${fill ? 'grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] p-0' : 'p-8'}`) : 'overflow-hidden'}`}
+              className={`@container relative h-full flex-none rounded-xl border border-border shadow-sm ${dragging ? '' : 'transition-[width] duration-300'} ${resized ? 'bg-code' : stageBackground} ${framed ? 'grid grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] place-items-center overflow-hidden p-4' : !resized ? (scrolls ? 'block overflow-y-auto p-8' : `grid place-items-center overflow-hidden ${fill ? 'grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] p-0' : 'p-8'}`) : 'overflow-hidden'}`}
             >
               {framed ? (
                 <PreviewBoundary key={revision} onCrash={() => setCrashed(true)}>

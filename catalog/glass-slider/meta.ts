@@ -8,6 +8,11 @@ export const glassSlider: ComponentMeta = {
   group: 'Range',
   fill: true,
   addedIn: '0.2.0',
+  tags: ['range input', 'liquid glass', 'ios style slider', 'volume control', 'frosted thumb', 'native slider'],
+  about: {
+    use: 'Sits well over photography or a colourful player background: volume and scrubbing in a media app, intensity in a photo filter, brightness in a smart-home card. Over plain white the glass has nothing to show, so use Liquid Fill or your normal slider there. It accepts the props of a native range input.',
+    how: 'A real input of type range lies invisible on top, so forms, keyboard and screen readers behave natively; two Glass Surface layers draw the track and thumb underneath. The thumb refracts in Chromium and is frosted blur elsewhere. No animation library. It swells while pressed by mouse or finger, unless reduced motion is set.',
+  },
   dependencies: [],
   registryDependencies: ['utils', 'glass-surface', 'use-motion-safe'],
   files: [{ path: 'registry/ui/glass-slider.tsx', type: 'registry:ui' }],

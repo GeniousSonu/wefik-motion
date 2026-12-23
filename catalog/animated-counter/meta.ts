@@ -6,6 +6,11 @@ export const animatedCounter: ComponentMeta = {
   description: 'A number counts up when it scrolls into view, formatted for any locale.',
   category: 'text',
   addedIn: '0.1.0',
+  tags: ['count up', 'number animation', 'stats section', 'kpi', 'rolling number', 'metrics'],
+  about: {
+    use: 'Put it where a figure is the point: downloads and uptime in a stats band, revenue on a dashboard summary tile, funds raised on a campaign page. It accepts Intl number options, so currencies and compact notation format correctly. It is not for clocks or rapidly streaming values, which should update directly.',
+    how: 'Once visible, a requestAnimationFrame loop eases from the start value to the target with a cubic ease-out and formats each step through Intl.NumberFormat; tabular digits keep the width steady. A later change of value counts on from where it stands. The loop stops on arrival and off screen. Screen readers hear only the final figure, and reduced motion prints it immediately.',
+  },
   dependencies: [],
   registryDependencies: ['utils', 'use-motion-safe', 'use-on-screen', 'use-raf-loop'],
   files: [{ path: 'registry/ui/animated-counter.tsx', type: 'registry:ui' }],

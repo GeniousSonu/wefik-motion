@@ -6,6 +6,11 @@ export const topography: ComponentMeta = {
   description: 'A landscape of glowing contour lines you fly over. The pointer lifts the ground, a click sends a ripple through it. WebGL2, with a ridge-line fallback.',
   category: 'backgrounds',
   addedIn: '0.3.0',
+  tags: ['contour lines', 'terrain animation', 'wireframe landscape', 'topographic map', 'synthwave horizon', 'flyover'],
+  about: {
+    use: 'A natural match for mapping, hiking, climate, geodata and drone products, and for any tech hero that wants a sense of travelling forward. Presets range from a calm paper map to a glitching radar. Fine lines compete with fine text, so keep copy short or panelled. String Planet suits a more global story.',
+    how: 'A height field is drawn as contour lines in WebGL 2 with bloom and depth of field passes; the pointer lifts ground and a click or tap ripples it. Without WebGL 2, Canvas 2D draws stacked ridge lines. These passes are not free, so give it one place per page. It pauses off screen, and reduced motion stops the flight.',
+  },
   fill: true,
   dependencies: [],
   registryDependencies: ['utils'],

@@ -1,0 +1,67 @@
+# Progress
+
+Read this first in every session, and update it before stopping. Work happens on `main` of the fork; the owner opens the pull request to the original.
+
+Last updated: 2026-12-23
+
+## Done and verified
+
+**Phase 1, repair**
+- No page scrolls sideways at 320, 390, 768, 1280 or 2560 px. `tests/e2e/overflow.spec.ts` checks all 299 pages and fails on clipping too. The cause on block pages was the preview: the server guessed a desktop width until JavaScript measured it.
+- Pointer effects follow a finger as well as a mouse, and the hints in previews are worded for the device. Swiping up and down still scrolls.
+- Controls on the site are at least 24 px high, most 32 or more.
+- Wide screens: content grows from 2200 px. The breakpoint is written in rem, because Tailwind cannot sort px against its own rem ones.
+- Main menu: Components, Backgrounds, Blocks, WASP, Docs, Search.
+- README and CONTRIBUTING match the repo.
+
+**Phase 2, get found**
+- Titles, descriptions, canonical links, Open Graph pictures, structured data, sitemap, robots and llms.txt, all made from the catalog.
+- Every item has its own text on when to use it and how it works. `pnpm check:docs` compares every documented prop, default and example with the code, and runs in CI.
+- Search forgives typing slips and knows synonyms.
+
+**Phase 3, WASP core** (see what is missing below)
+- Engine in `registry/lib/wasp*.ts`, no dependencies. One frame loop that sleeps when idle. Sizes are measured on every `pnpm wasp` and written to `packages/wasp/sizes.json`; the build fails over 6 kB for the core or 10 kB with all scrolling.
+- Package `packages/wasp` with React, Vue and Svelte bindings, a command line and an inspector. Tested by installing the packed file in an empty folder.
+- `tests/e2e/wasp.spec.ts` measures pinning, clean-up, memory, reduced motion and all 30 presets in a real browser.
+
+**Phase 4, use WASP here** (partly)
+- 30 presets, `/wasp` with docs and a reference, `/wasp/studio` with a timeline and an editor, and homepage sections that run on the engine.
+
+**Phase 5, pass 200 items**
+- 227 components, 15 blocks and 3 landing pages.
+
+**Phase 6, AI and tools**
+- `packages/wasp-mcp`: eight read-only tools over stdio and HTTP, with a test that drives it as a client would.
+
+## Missing
+
+- Phase 3: timelines inside timelines; `from` and `fromTo` as names of their own (a list of values does the same today); pausing in hidden tabs relies on the browser's own frame pause.
+- Phase 4: `useRafLoop` and the components that call `requestAnimationFrame` themselves are not on the shared scheduler yet, and the `motion` components have not been moved.
+- Phase 4: the scroll-played `/wasp` page (control bar, nine scenes), a page for each preset, settings in the address of the playground, `/wasp/docs`.
+- Phase 2: LCP, CLS and INP on a mid-range phone have not been measured.
+- Section 3: "Mixer" and "Find by feeling" have not been started.
+
+## Waiting for the owner
+
+- `@wefik/wasp` and `@wefik/wasp-mcp` are not on npm. After publishing, set `onNpm` to true in `src/lib/wasp-package.ts` and the site changes its wording.
+- Screenshot tests are made on the maintainer's Windows machine. New components have no pictures there yet, and some old ones will differ on purpose.
+
+## Next, in this order
+
+One release at a time: finish a step, give the owner "Ready for PR", and wait for "merged".
+
+1. **The /wasp experience.** Nine scenes on one timeline that scrolling plays, with a control bar (playhead, speed, X-ray, pause). Hero, control bar and the draggable timeline scene come first; show phone and desktop pictures before the rest. Then preset pages, playground and docs.
+2. **WASP Flow, Budget and Time Machine**, as modules of their own; the core stays within 6 kB. Connect them to the MCP server.
+3. **The well-known effects, our way.** Compare the owner's list with the catalog in a table here: have it, weak, or missing. Improve the weak ones first.
+4. **Raise the whole library.** Look at and score every item from 1 to 5; below 4 is improved, merged or removed with a redirect. Then search filters, the Mixer, and measured speed on a phone.
+
+## Rules worth remembering
+
+- Never write "smallest", "first" or "only" about WASP without equal features, named imports or linked evidence. Motion's mini `animate` is smaller than ours.
+- Work by helper agents is checked in the browser before it is committed.
+- Every real bug gets a test that would have caught it, and a search for the same mistake elsewhere.
+
+## Choices made
+
+- GSAP, Motion and Lenis are only in `benchmarks/`, which has its own packages. The site says where WASP is behind: GSAP spends less time in script at every count measured.
+- Tools and landing pages are not in the menu. They are reached from the footer, search, the sidebar and the Blocks page.

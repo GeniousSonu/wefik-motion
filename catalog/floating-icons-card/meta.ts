@@ -6,6 +6,11 @@ export const floatingIconsCard: ComponentMeta = {
   description: 'Icons drop into the card, bounce off each other and the walls, and can be grabbed and thrown with the mouse.',
   category: 'cards',
   addedIn: '0.3.0',
+  tags: ['physics', 'gravity', 'draggable icons', 'bouncing balls', 'integrations section', 'tech stack'],
+  about: {
+    use: 'A playful way to show integrations or a tool stack on a landing page: visitors grab the logos and throw them about while reading the caption. Pass SVGs, images or emoji. Because icons pile up unpredictably and are hidden from screen readers, list important integrations in text too. Keep the count modest.',
+    how: 'A small hand-written simulation handles gravity, wall bounces and circle collisions, writing transforms straight to the elements without re-rendering React. The loop sleeps once everything settles and stops off screen. Fingers can drag icons while the rest of the card still scrolls vertically; double-clicking empty space drops them again. Reduced motion starts them resting on the floor.',
+  },
   playable: true,
   dependencies: [],
   registryDependencies: ['utils', 'use-motion-safe', 'use-on-screen'],

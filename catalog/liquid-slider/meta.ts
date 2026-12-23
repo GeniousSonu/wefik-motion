@@ -7,6 +7,11 @@ export const liquidSlider: ComponentMeta = {
   category: 'inputs',
   group: 'Range',
   addedIn: '0.3.0',
+  tags: ['gooey slider', 'blob thumb', 'wobbly range', 'fill slider', 'svg goo', 'playful input'],
+  about: {
+    use: 'A cheerful control for consumer settings with a single obvious quantity, such as water intake in a health tracker, tip percentage, or playback speed in a kids\' app. The wobble lags slightly behind the true value, which is wrong for precision work; Stepped Glass or a number input are tighter.',
+    how: 'The fill and a trailing circle on a loose Motion spring are merged by an SVG blur-and-threshold filter, so quick moves stretch a droplet. The value itself follows your pointer exactly. That filter repaints during movement. Full slider keys and ARIA come from the shared hook, fingers can drag it, and reduced motion drops filter and wobble.',
+  },
   dependencies: ['motion'],
   registryDependencies: ['utils', 'use-motion-safe', 'use-range', 'range'],
   files: [{ path: 'registry/ui/liquid-slider.tsx', type: 'registry:ui' }],

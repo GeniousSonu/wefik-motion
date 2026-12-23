@@ -7,6 +7,11 @@ export const lineGears: ComponentMeta = {
   description: 'Three meshing gears. Moving across turns the big one, and it drives the others.',
   category: 'line-animation',
   addedIn: '0.3.0',
+  tags: ['cogwheels', 'gear animation', 'settings illustration', 'machinery', 'integration graphic', 'engineering'],
+  about: {
+    use: 'The familiar sign for configuration and things working together: an integrations page, an automation feature, a maintenance notice. Because every visitor reads gears as settings, it can mislead if it sits near a control that is not one. Line Conveyor suggests ongoing processing more clearly.',
+    how: 'Three toothed wheels mesh with correct relative ratios: the pointer\'s horizontal offset turns the large one and the others are derived from it, smoothed by a spring and drawn in SVG. A degree readout follows. It rotates by itself until touched, sleeps when still, and under reduced motion jumps to the new angle.',
+  },
   playable: true,
   fill: true,
   dependencies: [],

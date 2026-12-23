@@ -7,6 +7,11 @@ export const dialSlider: ComponentMeta = {
   category: 'inputs',
   group: 'Range',
   addedIn: '0.3.0',
+  tags: ['rotary knob', 'circular slider', 'volume knob', 'gauge input', 'audio control', 'temperature dial'],
+  about: {
+    use: 'Right where hardware habits apply: a thermostat, a synth or guitar effect panel, a timer. A knob takes more room and more skill than a straight track, so ordinary forms should not use one. For a tall meter-style alternative in the same family, see Vertical Level.',
+    how: 'The pointer\'s angle around the centre maps to the value; SVG draws ticks and an arc, and a motion value rotates the knob disc. It exposes slider semantics with arrow, Page, Home and End keys. The dial claims touch gestures so a finger can circle it without scrolling the page. Reduced motion moves it without spring.',
+  },
   dependencies: ['motion'],
   registryDependencies: ['utils', 'use-range', 'range'],
   files: [{ path: 'registry/ui/dial-slider.tsx', type: 'registry:ui' }],

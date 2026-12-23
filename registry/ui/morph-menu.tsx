@@ -48,8 +48,14 @@ export function MorphMenu({ items, panelWidth = 300, label = 'Main', className, 
       ref={root}
       aria-label={label}
       className={cn('relative w-full', className)}
-      onPointerLeave={(event) => event.pointerType !== 'touch' && setOpen(null)}
-      onBlur={(event) => !event.currentTarget.contains(event.relatedTarget) && setOpen(null)}
+      onPointerLeave={(event) => {
+        props.onPointerLeave?.(event)
+        if (event.pointerType !== 'touch') setOpen(null)
+      }}
+      onBlur={(event) => {
+        props.onBlur?.(event)
+        if (!event.currentTarget.contains(event.relatedTarget)) setOpen(null)
+      }}
       onKeyDown={(event) => {
         onKeyDown?.(event)
         if (event.key !== 'Escape' || open === null) return

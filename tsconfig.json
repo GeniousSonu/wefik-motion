@@ -27,11 +27,6 @@
       }
     ],
     "paths": {
-      "@/components/mosaic": ["./registry/blocks/mosaic"],
-      "@/components/showreel": ["./registry/blocks/showreel"],
-      "@/components/dust-works": ["./registry/blocks/dust-works"],
-      "@/components/stillwater": ["./registry/blocks/stillwater"],
-      "@/components/spindle": ["./registry/blocks/spindle"],
       "@/components/ui/*": [
         "./registry/ui/*"
       ],
@@ -40,6 +35,13 @@
       ],
       "@/lib/wefik/*": [
         "./registry/lib/*"
+      ],
+      "@/components/*": [
+        "./registry/blocks/*",
+        "./src/components/*"
+      ],
+      "@/wasp-tools/*": [
+        "./packages/wasp/src/tools/*"
       ],
       "@/catalog/*": [
         "./catalog/*"

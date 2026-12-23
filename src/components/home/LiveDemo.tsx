@@ -2,20 +2,22 @@
 
 import { useMemo, useRef, useState } from 'react'
 import { demos } from '@/catalog/demos'
-import { catalog } from '@/catalog/index'
+import type { ComponentMeta } from '@/catalog/types'
 import { ControlField } from '@/components/docs/ControlField'
 import { PreviewBoundary } from '@/components/docs/PreviewBoundary'
 import { useNearOnce } from '@/hooks/wefik/use-on-screen'
 import { Desk } from './figures/Desk'
 import { Heading } from './Heading'
 
-const item = catalog.find((entry) => entry.name === 'liquid-metal-button')!
+type Item = Pick<ComponentMeta, 'name' | 'title' | 'controls'>
+
 // The three settings on the desk, in fader order.
-const faders = ['speed', 'distortion', 'plate'].map((prop) => {
-  const control = item.controls.find((entry) => entry.prop === prop)!
-  if (control.type !== 'range') throw new Error(`${prop} is not a slider`)
-  return control
-})
+const fadersOf = (item: Item) =>
+  ['speed', 'distortion', 'plate'].map((prop) => {
+    const control = item.controls.find((entry) => entry.prop === prop)!
+    if (control.type !== 'range') throw new Error(`${prop} is not a slider`)
+    return control
+  })
 
 const tints = [
   ['Chrome', '#c9d1d9'],
@@ -26,12 +28,13 @@ const tints = [
 ]
 
 /** One real component, changed by the desk beside it or by the same controls its own page has. */
-export function LiveDemo() {
+export function LiveDemo({ item }: { item: Item }) {
+  const faders = useMemo(() => fadersOf(item), [item])
   const stage = useRef<HTMLDivElement>(null)
   const visible = useNearOnce(stage)
   const [values, setValues] = useState<Record<string, unknown>>(() => Object.fromEntries(item.controls.map((control) => [control.prop, control.default])))
   const Demo = demos[item.name]
-  const levels = useMemo(() => faders.map((f) => ((values[f.prop] as number) - f.min) / (f.max - f.min)), [values])
+  const levels = useMemo(() => faders.map((f) => ((values[f.prop] as number) - f.min) / (f.max - f.min)), [faders, values])
   const setLevel = (channel: number, level: number) => {
     const f = faders[channel]
     const value = Number((f.min + Math.round((level * (f.max - f.min)) / f.step!) * f.step!).toFixed(2))

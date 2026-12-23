@@ -6,6 +6,11 @@ export const radarLoader: ComponentMeta = {
   description: 'A sweeping radar whose blips light up as the beam passes over them.',
   category: 'loaders',
   addedIn: '0.3.0',
+  tags: ['scanning animation', 'sweep', 'searching indicator', 'nearby devices', 'sonar', 'security scan'],
+  about: {
+    use: 'Use it where the wait is a search: pairing Bluetooth devices, looking for drivers nearby, running a vulnerability or virus scan. The blips suggest things being found, which would mislead during an ordinary save or page load. Ring Loader is the neutral option for those, and it can show progress.',
+    how: 'Rings and crosshairs are stacked CSS gradients, the sweep is a rotating conic gradient, and each blip has an opacity keyframe delayed according to its bearing so it flashes as the beam passes. Blip positions are fixed, not random or data-driven. No script runs per frame. Off screen it pauses; with reduced motion the beam rests and blips stay faintly lit.',
+  },
   dependencies: [],
   registryDependencies: ['utils', 'use-on-screen'],
   files: [{ path: 'registry/ui/radar-loader.tsx', type: 'registry:ui' }],

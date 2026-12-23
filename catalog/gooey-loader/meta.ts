@@ -6,6 +6,11 @@ export const gooeyLoader: ComponentMeta = {
   description: 'Blobs of ink that pinch off a pulsing core and melt back into it, drawn with an SVG goo filter.',
   category: 'loaders',
   addedIn: '0.3.0',
+  tags: ['blob spinner', 'svg filter', 'metaball', 'liquid spinner', 'organic', 'loading indicator'],
+  about: {
+    use: 'Choose it for waits that can afford some character, like a creative tool preparing a canvas or a game loading a level, at around 60 to 120 pixels. At button or inline size the blobs merge into a smudge; Ring Loader reads clearly there. It reports no progress, so long uploads deserve a percentage.',
+    how: 'Circles in an SVG orbit and breathe on CSS keyframes while a filter blurs them and then sharpens the alpha channel, which fuses neighbours into one liquid shape. The filter is recalculated every frame and is the expensive part, especially when large. Animation pauses off screen. Reduced motion freezes a single blob. It needs no WebGL.',
+  },
   dependencies: [],
   registryDependencies: ['utils', 'use-on-screen'],
   files: [{ path: 'registry/ui/gooey-loader.tsx', type: 'registry:ui' }],

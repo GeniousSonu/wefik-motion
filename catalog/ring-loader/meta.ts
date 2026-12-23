@@ -6,6 +6,11 @@ export const ringLoader: ComponentMeta = {
   description: 'A comet ring that spins until the work is done, or fills up to a percentage you give it.',
   category: 'loaders',
   addedIn: '0.3.0',
+  tags: ['spinner', 'progress ring', 'circular progress', 'percentage', 'determinate', 'upload progress'],
+  about: {
+    use: 'This is the everyday choice. Leave value out while a request is pending, then pass 0 to 100 for file uploads, exports or profile completion and it becomes a labelled progress bar. It suits buttons, table rows and dialogs alike. When you want the wait itself to be a visual moment, Gooey Loader or Cube Loader do that.',
+    how: 'Both modes are masked conic gradients: two comets turning on CSS animations when indeterminate, or a fill whose angle is a registered custom property so changes glide over 0.6 seconds. It takes the progressbar role with aria values when a number is given. It pauses off screen, and reduced motion stops the spin and the transition.',
+  },
   dependencies: [],
   registryDependencies: ['utils', 'use-on-screen'],
   files: [{ path: 'registry/ui/ring-loader.tsx', type: 'registry:ui' }],

@@ -1,8 +1,8 @@
-import type { Metadata } from 'next'
+import { guideMetadata } from '@/lib/guide-metadata'
 import { CodeBlock } from '@/components/docs/CodeBlock'
 import { resolveBaseUrl } from '../../../../scripts/to-registry'
 
-export const metadata: Metadata = { title: 'Installation' }
+export const metadata = guideMetadata('installation')
 
 export default function Installation() {
   const base = resolveBaseUrl(process.env)

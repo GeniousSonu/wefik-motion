@@ -6,6 +6,11 @@ export const fanCards: ComponentMeta = {
   description: 'A neat pile of cards that fans out when the pointer comes over it. The card under the pointer straightens, lifts and turns dark. On a narrow screen it squeezes, then becomes a stack you tap through.',
   category: 'cards',
   addedIn: '0.3.0',
+  tags: ['card stack', 'team cards', 'fan out', 'testimonial cards', 'swipe deck', 'hover expand'],
+  about: {
+    use: 'Shows a handful of people or items in little space: the founding team, advisers, a few testimonials with a connect link each. Around five cards reads best, since each needs a visible edge to aim at. Long lists belong in a normal grid, and a single portrait with a reveal is better served by Halftone Card.',
+    how: 'Positions are CSS variables computed in React and eased by transitions. A ResizeObserver narrows the spread to fit the container and switches to a tap-through stack when cards would overlap too much. Touch opens the fan with a tap and raises a card with another. Keyboard focus works too. Reduced motion removes the transitions.',
+  },
   playable: true,
   dependencies: [],
   registryDependencies: ['utils'],

@@ -1,16 +1,19 @@
 import Link from 'next/link'
+import { addedOn } from '@/catalog/added-on'
 import { categoryLabels } from '@/catalog/categories'
-import { categoryHref } from '@/catalog/href'
+import { categoryHref, componentHref } from '@/catalog/href'
 import type { ComponentMeta } from '@/catalog/types'
 import { CodeBlock } from './CodeBlock'
 import { InstallCommand } from './InstallCommand'
+import { ManualInstall } from './ManualInstall'
 import { Pager } from './Pager'
 import { Playground } from './Playground'
 import { PropsTable } from './PropsTable'
 import { Related } from './Related'
 import { Segmented } from './Segmented'
-import { manualInstall } from '@/lib/source'
-import { resolveBaseUrl } from '../../../scripts/to-registry'
+import { breadcrumbs, categoryCopy, jsonLd, siteUrl } from '@/lib/seo'
+import { factsOf } from '@/lib/tech'
+import { techText } from '@/lib/tech-names'
 
 // 'magnetic-button' is exported as MagneticButton.
 const exportName = (name: string) => name.replace(/(^|-)([a-z0-9])/g, (_, __, letter) => letter.toUpperCase())
@@ -30,10 +33,41 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 
 /** The page for one component, wherever its address is. */
 export async function ComponentPage({ item }: { item: ComponentMeta }) {
-  const { files, packages } = await manualInstall(item)
+  const { tech, packages: own, size } = factsOf(item)
+  const packages = [...new Set([...own, ...(item.registryDependencies.includes('utils') ? ['clsx', 'tailwind-merge'] : [])])]
+  const path = componentHref(item)
+  const facts = [
+    ['Made with', tech.map((name) => techText[name]).join('. ')],
+    ['Works in', 'React 19 with Tailwind CSS 4. Checked in Next.js and Vite.'],
+    ['Packages', own.length ? own.join(', ') : 'None beyond two small class name helpers'],
+    ['Size', `${size} kB of source, compressed, with its shared files`],
+    ['Reduced motion', 'Respected. It stays readable and usable with little or no movement.'],
+    ['Licence', 'MIT, for personal and commercial work'],
+  ]
 
   return (
-    <main className="mx-auto max-w-3xl px-4 py-8 md:px-8 xl:max-w-7xl">
+    <main className="mx-auto max-w-3xl px-4 py-8 md:px-8 xl:max-w-7xl min-[137.5rem]:max-w-[110rem]">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={jsonLd({
+          '@graph': [
+            {
+              '@type': 'SoftwareSourceCode',
+              name: item.title,
+              description: item.description,
+              url: siteUrl() + path,
+              image: `${siteUrl()}/og/${item.name}`,
+              programmingLanguage: 'TypeScript',
+              runtimePlatform: 'React',
+              license: 'https://opensource.org/license/mit',
+              keywords: [categoryCopy[item.category].one, ...(item.tags ?? [])].join(', '),
+              dateCreated: addedOn[item.name],
+              isPartOf: { '@type': 'WebSite', name: 'Wefik Motion', url: siteUrl() },
+            },
+            breadcrumbs([...(item.category === 'backgrounds' ? [] : ([['Components', '/components']] as [string, string][])), [categoryLabels[item.category], categoryHref(item.category)], [item.title, path]]),
+          ],
+        })}
+      />
       <Playground
         name={item.name}
         componentName={exportName(item.name)}
@@ -51,13 +85,13 @@ export async function ComponentPage({ item }: { item: ComponentMeta }) {
             <nav aria-label="Breadcrumb" className="flex gap-2 text-sm text-muted">
               {item.category !== 'backgrounds' && (
                 <>
-                  <Link href="/components" className="hover:text-fg">
+                  <Link href="/components" className="inline-flex min-h-8 items-center hover:text-fg">
                     Components
                   </Link>
                   <span aria-hidden="true">/</span>
                 </>
               )}
-              <Link href={categoryHref(item.category)} className="hover:text-fg">
+              <Link href={categoryHref(item.category)} className="inline-flex min-h-8 items-center hover:text-fg">
                 {categoryLabels[item.category]}
               </Link>
             </nav>
@@ -70,21 +104,34 @@ export async function ComponentPage({ item }: { item: ComponentMeta }) {
           </header>
         }
       >
+        {item.about && (
+          <div className="grid gap-8 md:grid-cols-2">
+            <Section title="When to use it">
+              <p className="leading-7 text-pretty text-muted">{item.about.use}</p>
+            </Section>
+            <Section title="How it works">
+              <p className="leading-7 text-pretty text-muted">{item.about.how}</p>
+            </Section>
+          </div>
+        )}
+
         <Section title="Installation">
           <Segmented
             label="Install with"
             options={[
-              { label: 'CLI', panel: <InstallCommand name={item.name} base={resolveBaseUrl(process.env)} /> },
+              { label: 'CLI', panel: <InstallCommand name={item.name} base={siteUrl()} /> },
               {
                 label: 'Manual',
                 panel: (
                   <>
-                    <p className="text-sm text-muted">1. Install the packages.</p>
-                    <CodeBlock title="Terminal" code={`npm install ${packages.join(' ')}`} />
-                    <p className="text-sm text-muted">2. Copy these files into your project.</p>
-                    {files.map((file) => (
-                      <CodeBlock key={file.destination} title={file.destination} code={file.source} />
-                    ))}
+                    {packages.length > 0 && (
+                      <>
+                        <p className="text-sm text-muted">Install the packages.</p>
+                        <CodeBlock title="Terminal" code={`npm install ${packages.join(' ')}`} />
+                      </>
+                    )}
+                    <p className="text-sm text-muted">Copy these files into your project.</p>
+                    <ManualInstall name={item.name} />
                   </>
                 ),
               },
@@ -100,14 +147,15 @@ export async function ComponentPage({ item }: { item: ComponentMeta }) {
           <PropsTable props={item.props} />
         </Section>
 
-        <Section title="Dependencies">
-          <ul className="flex flex-wrap gap-2 font-mono text-sm">
-            {packages.map((name) => (
-              <li key={name} className="rounded-md border border-border bg-surface px-3 py-1">
-                {name}
-              </li>
+        <Section title="Good to know">
+          <dl className="grid gap-x-8 gap-y-5 text-sm sm:grid-cols-2">
+            {facts.map(([term, text]) => (
+              <div key={term}>
+                <dt className="font-medium">{term}</dt>
+                <dd className="mt-1 text-muted">{text}</dd>
+              </div>
             ))}
-          </ul>
+          </dl>
         </Section>
 
         {item.related.length > 0 && (

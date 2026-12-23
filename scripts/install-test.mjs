@@ -36,7 +36,8 @@ async function usageExamples(names) {
     const meta = await readFile(join(root, 'catalog', name, 'meta.ts'), 'utf8').catch(() => readFile(join(root, 'catalog-blocks', name, 'meta.ts'), 'utf8'))
     const usage = meta.match(/usage: `([\s\S]*?)`,\r?\n/)?.[1]
     if (!usage) throw new Error(`no usage example for ${name}`)
-    examples.push({ name, usage })
+    // The example is read as text, so what the file had to escape is put back.
+    examples.push({ name, usage: usage.replace(/\\([`$\\])/g, '$1') })
   }
   return examples
 }

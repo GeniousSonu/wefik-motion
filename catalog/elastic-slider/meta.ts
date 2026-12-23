@@ -7,6 +7,11 @@ export const elasticSlider: ComponentMeta = {
   category: 'inputs',
   group: 'Range',
   addedIn: '0.3.0',
+  tags: ['rubber band slider', 'bendy range', 'stretchy line', 'springy input', 'physics slider', 'string slider'],
+  about: {
+    use: 'Adds a moment of delight to a lone slider on a marketing page or an onboarding question like how often do you exercise. It needs vertical breathing room for the line to bend. In a stack of settings the springing becomes noise, so choose Stepped Glass or Glass Slider for dense panels.',
+    how: 'An SVG path is rebuilt from two motion values, position and bend, with a bell-shaped bulge under the thumb; dragging above or below the line pulls it and release lets a spring ring. Because of that it captures vertical touch gestures on itself. Keys and ARIA are included. Under reduced motion the line stays straight.',
+  },
   dependencies: ['motion'],
   registryDependencies: ['utils', 'use-motion-safe', 'use-range', 'range'],
   files: [{ path: 'registry/ui/elastic-slider.tsx', type: 'registry:ui' }],

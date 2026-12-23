@@ -6,6 +6,11 @@ export const chromeButton: ComponentMeta = {
   description: 'A dark pill rimmed with flowing chrome that speeds up on hover and ripples where you click.',
   category: 'buttons',
   addedIn: '0.3.0',
+  tags: ['metal border', 'shader button', 'click ripple', 'dark pill', '3d button', 'icon button'],
+  about: {
+    use: 'A good fit for a dark landing page where the main action should look like a physical, polished object, for example Get Started under a headline, or a round sparkle button opening an assistant panel. On light interfaces or in long forms, a plain Sheen Button or Orbit Button is quieter and far cheaper to render.',
+    how: 'The rim is the liquid metal fragment shader from @paper-design/shaders, mounted in WebGL under a black plate, with three stacked layers in CSS 3D for the press. Hovering raises the flow speed, a click bursts it and draws a radial ripple. Under reduced motion the metal is frozen and no ripple appears. If WebGL fails, the dark pill and its shadow remain.',
+  },
   dependencies: ['@paper-design/shaders'],
   registryDependencies: ['utils', 'use-motion-safe'],
   files: [{ path: 'registry/ui/chrome-button.tsx', type: 'registry:ui' }],

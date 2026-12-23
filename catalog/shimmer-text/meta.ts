@@ -6,6 +6,11 @@ export const shimmerText: ComponentMeta = {
   description: 'Text with a band of light that glides across it, like a loading state that looks expensive.',
   category: 'text',
   addedIn: '0.3.0',
+  tags: ['shiny text', 'text gradient animation', 'thinking indicator', 'loading text', 'highlight sweep', 'ai status'],
+  about: {
+    use: 'Handy for status lines like Thinking or Searching your files in a chat interface, and equally for a small New badge or eyebrow above a headline. It suggests activity, so leaving it on ordinary copy misleads. If you want a full loader with more presence, see Shimmer Loader.',
+    how: 'A linear gradient twice the width of the text is clipped to the glyphs with background-clip and slid across by a CSS keyframe. There is no per-frame JavaScript; an intersection observer merely pauses it off screen. Animating background position repaints the text, which is cheap at this size. Reduced motion leaves flat text in the base colour.',
+  },
   dependencies: [],
   registryDependencies: ['utils', 'use-on-screen'],
   files: [{ path: 'registry/ui/shimmer-text.tsx', type: 'registry:ui' }],

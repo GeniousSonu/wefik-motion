@@ -6,6 +6,11 @@ export const liquidMetalButton: ComponentMeta = {
   description: 'A button whose surface flows like molten chrome, with a gradient where WebGL is unavailable.',
   category: 'buttons',
   addedIn: '0.1.0',
+  tags: ['molten chrome', 'webgl button', 'shader', 'animated gradient', 'premium cta', 'mercury'],
+  about: {
+    use: 'Reach for it when one button should carry a lot of visual weight, such as Upgrade on a pricing table or the entry point of a game or music launch page. Each instance opens its own WebGL context, so never use it for rows of actions. Chrome Button gives a similar metal look confined to a slim rim.',
+    how: 'A small fragment shader warps sine bands across a canvas behind the label, with a darker plate keeping the text legible. It redraws only while on screen and pauses in hidden tabs. Without WebGL a CSS linear gradient of your tint shows instead. Reduced motion or a speed of 0 draws a single still frame. Touch behaves like a mouse, as nothing depends on hover.',
+  },
   dependencies: [],
   registryDependencies: ['utils', 'use-motion-safe', 'use-on-screen', 'use-shader-canvas', 'shader'],
   files: [{ path: 'registry/ui/liquid-metal-button.tsx', type: 'registry:ui' }],

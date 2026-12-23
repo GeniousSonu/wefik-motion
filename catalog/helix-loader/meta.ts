@@ -6,6 +6,11 @@ export const helixLoader: ComponentMeta = {
   description: 'Two strands of dots twisting around each other like DNA, joined by rungs that fold flat as they turn.',
   category: 'loaders',
   addedIn: '0.3.0',
+  tags: ['dna spinner', 'double helix', 'biotech', 'dots loader', 'wave dots', 'science app'],
+  about: {
+    use: 'An obvious match for genetics, health and research software while a sequence aligns or a report compiles, and a decent wide alternative to a spinner in any full-width panel. Its width grows with the number of rungs, so check narrow cards. For a compact square indicator choose Radar Loader or Gooey Loader.',
+    how: 'No real 3D is involved: each column has two dots that travel up and down while shrinking and fading, offset in time, and a rung that scales flat as they cross, which the eye reads as a twist. All CSS keyframes on transform and opacity, paused off screen. Reduced motion stops everything, leaving the dots at the centre line.',
+  },
   dependencies: [],
   registryDependencies: ['utils', 'use-on-screen'],
   files: [{ path: 'registry/ui/helix-loader.tsx', type: 'registry:ui' }],

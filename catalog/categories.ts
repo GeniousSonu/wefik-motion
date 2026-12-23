@@ -1,16 +1,22 @@
 import type { Category } from './types'
 
+/** In the order they are listed everywhere. */
 export const categoryLabels: Record<Category, string> = {
   buttons: 'Buttons',
   text: 'Text',
-  loaders: 'Loaders',
-  cursor: 'Cursor',
   cards: 'Cards',
   navigation: 'Navigation',
-  galleries: 'Image Gallery',
-  backgrounds: 'Backgrounds',
-  scroll: 'Scroll',
+  layout: 'Layout',
+  micro: 'Micro-interactions',
   inputs: 'Inputs',
+  scroll: 'Scroll',
+  transitions: 'Transitions',
+  'three-d': '3D',
+  media: 'Image Effects',
+  galleries: 'Image Gallery',
+  cursor: 'Cursor',
+  loaders: 'Loaders',
+  backgrounds: 'Backgrounds',
   'liquid-glass': 'Liquid Glass',
   'line-animation': 'Line Animation',
 }

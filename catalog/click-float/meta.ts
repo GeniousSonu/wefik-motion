@@ -6,6 +6,11 @@ export const clickFloat: ComponentMeta = {
   description: 'A heart, spark or any symbol you choose floats up from the click and fades out.',
   category: 'cursor',
   addedIn: '0.3.0',
+  tags: ['floating hearts', 'emoji reaction', 'live stream reactions', 'rising emoji', 'like animation', 'tap emoji'],
+  about: {
+    use: 'Recreates the drifting reactions of live video: a stream chat, a webinar applause area, a tap-to-cheer card. Pass any characters separated by spaces and one is chosen per press. Since emoji are text, their look differs between systems. For abstract sparks that take your brand colour, Click Burst is tidier.',
+    how: 'A single span holding your symbol is added where you press, then the Web Animations API lifts it by rise pixels with a little sideways drift, growing and fading before it is removed. The layer is behind the children and clipped by the wrapper. Touch works as a click does. With reduced motion, pressing adds nothing.',
+  },
   playable: true,
   dependencies: [],
   registryDependencies: ['utils', 'use-motion-safe'],

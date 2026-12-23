@@ -6,6 +6,11 @@ export const magneticButton: ComponentMeta = {
   description: 'A button that leans towards the pointer as it comes close, then springs back.',
   category: 'buttons',
   addedIn: '0.1.0',
+  tags: ['hover attraction', 'cursor follow', 'sticky cta', 'spring', 'pointer pull', 'interactive hero'],
+  about: {
+    use: 'Suits the single action you want noticed on a sparse screen: the Start free trial button in a hero, or a contact link at the foot of a portfolio. Keep it away from toolbars and dense forms, where neighbouring buttons that drift make aiming harder. If you only want feedback under the pointer, Spotlight Button stays put and lights up instead.',
+    how: 'A pointermove listener on the window measures the distance to the button\'s resting centre; inside radius, the button travels that offset multiplied by strength, eased by a Motion spring. Installs with motion and two media-query hooks. No canvas, though every instance adds its own listener. Touch devices, disabled buttons and reduced motion leave it completely still.',
+  },
   dependencies: ['motion'],
   registryDependencies: ['utils', 'use-motion-safe', 'use-fine-pointer', 'springs'],
   files: [{ path: 'registry/ui/magnetic-button.tsx', type: 'registry:ui' }],
@@ -24,7 +29,7 @@ export const magneticButton: ComponentMeta = {
     { name: 'weight', type: "'normal' | 'medium' | 'semibold' | 'bold'", default: "'medium'", description: 'Label weight.' },
   ],
   controls: [
-    { type: 'text', prop: 'children', label: 'Label', default: 'Hover near me' },
+    { type: 'text', prop: 'children', label: 'Label', default: 'Book a table' },
     { type: 'range', prop: 'strength', label: 'Strength', min: 0, max: 1, step: 0.05, default: 0.35 },
     { type: 'range', prop: 'radius', label: 'Radius', min: 40, max: 240, step: 10, default: 120 },
     { type: 'boolean', prop: 'disabled', label: 'Disabled', default: false },

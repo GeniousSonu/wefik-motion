@@ -6,6 +6,11 @@ export const sheenButton: ComponentMeta = {
   description: 'A solid button with a band of light that sweeps across it, on a loop or when you arrive.',
   category: 'buttons',
   addedIn: '0.3.0',
+  tags: ['shine effect', 'shimmer button', 'light sweep', 'glossy', 'attention cta', 'hover shine'],
+  about: {
+    use: 'When a buy or subscribe button should catch the eye but stay a normal solid button, this is the modest choice: checkout summaries, newsletter boxes, app store prompts. Set mode to hover if a repeating glint would nag someone filling in a form beside it. For a shine on words and not on a control, look at Shimmer Text.',
+    how: 'A skewed gradient strip, one third of the width, is translated across by a CSS keyframe, either on a timed loop with a pause or once per hover. Text colour is picked black or white from the fill you pass. Nothing runs in JavaScript apart from injecting the styles. With reduced motion the strip is hidden, and touch users see the loop mode normally.',
+  },
   dependencies: [],
   registryDependencies: ['utils'],
   files: [{ path: 'registry/ui/sheen-button.tsx', type: 'registry:ui' }],

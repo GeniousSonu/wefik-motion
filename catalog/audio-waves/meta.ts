@@ -6,6 +6,11 @@ export const audioWaves: ComponentMeta = {
   description: 'Three glowing wave lines that move to music: bass, mids and highs each drive one, and a kick drum makes the picture bounce. Plays any audio file you give it.',
   category: 'backgrounds',
   addedIn: '0.3.0',
+  tags: ['audio visualizer', 'music reactive', 'web audio api', 'sound wave', 'beat animation', 'music player background'],
+  about: {
+    use: 'Give a track somewhere to live: a musician\'s landing page, a podcast episode header, a release announcement. Pass an audio file as src, or leave it empty and Play animates a silent, simulated beat. It only reacts to sound it loads itself. For a slider over a single recording, use Waveform.',
+    how: 'The Web Audio API analyses the track into bass, mids and highs plus kick hits, and WebGL draws three glowing lines from those values, with Canvas 2D as a fallback. Sound starts only from the Play button. Drawing pauses off screen. Reduced motion keeps it still until you press play. A cross-origin file without CORS plays, but with simulated movement.',
+  },
   fill: true,
   dependencies: [],
   registryDependencies: ['utils'],

@@ -6,6 +6,11 @@ export const wordRotate: ComponentMeta = {
   description: 'A sentence with one slot that swaps through a list of words, sliding, blurring or flipping.',
   category: 'text',
   addedIn: '0.3.0',
+  tags: ['rotating words', 'changing headline', 'flip words', 'text carousel', 'slide up text', 'cycling text'],
+  about: {
+    use: 'The classic use is a headline with one variable part: Built for designers, founders, teachers. Put the changing words in braces and the rest of the sentence stays put. Keep the list short and each word meaningful, since most visitors see only two or three. To type phrases out instead, use Typewriter Text.',
+    how: 'All words are stacked in one slot and a timer moves the active one, with CSS transitions for slide, blur or flip. Each word is measured so the slot eases to its width and following text moves with it. Changing width causes layout, and the blur effect costs more than the others. The timer stops off screen and under reduced motion.',
+  },
   dependencies: [],
   registryDependencies: ['utils', 'use-motion-safe', 'use-on-screen'],
   files: [{ path: 'registry/ui/word-rotate.tsx', type: 'registry:ui' }],

@@ -6,6 +6,11 @@ export const glitchText: ComponentMeta = {
   description: 'Text that tears into cyan and magenta layers in short bursts, like a signal losing its lock.',
   category: 'text',
   addedIn: '0.3.0',
+  tags: ['glitch effect', 'cyberpunk', 'rgb split', 'distorted text', 'chromatic aberration', 'error title'],
+  about: {
+    use: 'Fits a 404 page, a music release or a game studio\'s headline, where a broken-signal mood is wanted. Keep it to a single large line; small text loses its shape during a burst. Calm brands and accessibility-sensitive pages should skip it, and Text Scramble offers a technical feel with less flashing.',
+    how: 'Two pseudo-elements copy the string in two colours and, during the first 12% of each cycle, jump sideways through changing clip-path strips; the main text jitters with them. It is all CSS with stepped keyframes, paused off screen, with no script per frame. Set trigger to hover to limit it. Reduced motion shows clean, still text.',
+  },
   dependencies: [],
   registryDependencies: ['utils', 'use-on-screen'],
   files: [{ path: 'registry/ui/glitch-text.tsx', type: 'registry:ui' }],

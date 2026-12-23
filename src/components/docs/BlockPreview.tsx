@@ -42,6 +42,9 @@ export function BlockPreview({ name }: { name: string }) {
   const narrowed = desktop && dragged !== null
   // The desktop window fills the column, like a background's stage; the phone keeps its own shape.
   const shown = narrowed ? dragged : desktop && room ? room : width * scale
+  // The server does not know the width. Until it is measured the window keeps its shape in whatever room there is,
+  // so the page is never wider than the screen and nothing jumps when the measuring is done.
+  const unmeasured = desktop && !room
 
   return (
     <div className="space-y-3">
@@ -86,14 +89,14 @@ export function BlockPreview({ name }: { name: string }) {
           </Tooltip>
         </div>
       </div>
-      <div ref={slot} className="relative" style={{ height: height * scale }}>
+      <div ref={slot} className="relative" style={unmeasured ? { aspectRatio: `${width} / ${height}`, maxHeight: TALLEST } : { height: height * scale }}>
         {/* The room the window has left, with the width of the screen it now shows. */}
         {narrowed && (
           <div className="absolute inset-0 flex items-end justify-end overflow-hidden rounded-xl border border-border bg-raised px-3 pb-2">
             <output className="font-mono text-xs text-muted">{Math.round(shown / scale)}px</output>
           </div>
         )}
-        <div ref={stage} className={`relative overflow-hidden rounded-xl border border-border bg-code ${desktop ? '' : 'mx-auto'}`} style={{ width: shown, height: height * scale }}>
+        <div ref={stage} className={`relative overflow-hidden rounded-xl border border-border bg-code ${desktop ? '' : 'mx-auto'}`} style={unmeasured ? { width: '100%', height: '100%' } : { width: shown, height: height * scale }}>
           <iframe key={revision} title="Block preview" src={path} className="block origin-top-left border-0" style={{ width: Math.round(shown / scale), height, transform: `scale(${scale})` }} />
         </div>
         {desktop && (

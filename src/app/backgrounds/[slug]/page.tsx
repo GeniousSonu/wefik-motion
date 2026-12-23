@@ -1,7 +1,9 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
+import { componentHref } from '@/catalog/href'
 import { catalog } from '@/catalog/index'
 import { ComponentPage } from '@/components/docs/ComponentPage'
+import { categoryCopy, pageMetadata } from '@/lib/seo'
 
 export const dynamicParams = false
 
@@ -18,7 +20,8 @@ const find = async ({ params }: Props) => {
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const item = await find(props)
-  return { title: item?.title, description: item?.description }
+  if (!item) return {}
+  return pageMetadata({ title: `${item.title}: ${categoryCopy[item.category].one}`, description: item.description, path: componentHref(item), picture: item.name })
 }
 
 export default async function Page(props: Props) {

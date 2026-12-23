@@ -10,9 +10,9 @@ export function Footer() {
   const columns = [
     { label: 'Guides', items: guides.map(([slug, title]) => ({ href: `/docs/${slug}`, title: title as string })) },
     { label: 'Categories', items: categories.map(({ href, label }) => ({ href, title: label })) },
-    { label: 'Buttons', items: inCategory('buttons') },
+    { label: 'More', items: [{ href: '/wasp', title: 'WASP engine' }, { href: '/tools', title: 'Tools' }, { href: '/blocks', title: 'Blocks' }, { href: '/landing-pages', title: 'Landing pages' }] },
     { label: 'Backgrounds', items: inCategory('backgrounds') },
-    { label: 'Line animations', items: inCategory('line-animation') },
+    { label: 'Scroll', items: inCategory('scroll') },
   ]
 
   return (

@@ -98,10 +98,11 @@ export function WaveformSlider({
       {...range.thumbProps}
       data-slot="waveform-slider"
       onPointerMove={(event) => {
+        props.onPointerMove?.(event)
         range.trackProps.onPointerMove(event)
         if (motionSafe && !disabled) hover(event.clientX)
       }}
-      onPointerLeave={() => hover(null)}
+      onPointerLeave={(event) => (hover(null), props.onPointerLeave?.(event))}
       style={{ ...range.trackProps.style, ...colorVars({ accent, trackColor, thumbColor }), ...style, height }}
       className={cn(
         'relative flex w-full min-w-48 select-none rounded-lg px-1 outline-none [--a:#65a30d] focus-visible:ring-2 focus-visible:ring-[var(--a)] dark:[--a:#a3e635]',

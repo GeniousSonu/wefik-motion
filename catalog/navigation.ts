@@ -1,4 +1,4 @@
-import { blocks } from '../catalog-blocks/index'
+import { blockHref, blocks } from '../catalog-blocks/index'
 import { addedOn } from './added-on'
 import { componentHref } from './href'
 import { categoryLabels } from './categories'
@@ -7,21 +7,21 @@ import type { Category } from './types'
 
 export interface NavGroup {
   /** Names the group's icon. */
-  id: 'start' | 'blocks' | Category
+  id: 'start' | 'blocks' | 'landing-pages' | Category
   label: string
   items: { href: string; title: string; /** A section heading shown above this item when it differs from the one before. */ group?: string; /** The day it joined the library, for the New badge. */ added?: string }[]
 }
 
 export const guides = [
-  ['getting-started', 'Getting started'],
-  ['installation', 'Installation'],
-  ['customization', 'Customization'],
-  ['changelog', 'Changelog'],
-  ['contributing', 'Contributing'],
+  ['getting-started', 'Getting started', 'What you need, and how the first component gets into your project.'],
+  ['installation', 'Installation', 'Add components with the shadcn command, by short name or by hand.'],
+  ['customization', 'Customization', 'Change colours, sizes and motion in your own copy of the code.'],
+  ['changelog', 'Changelog', 'What has been added, changed and fixed in each version.'],
+  ['contributing', 'Contributing', 'How a component is built, tested and added to the library.'],
 ] as const
 
 // Backgrounds have their own page in the header, so the sidebar leaves them out.
-const sidebarCategories = [...new Set(catalog.map((item) => item.category))].filter((category) => category !== 'backgrounds')
+const sidebarCategories = (Object.keys(categoryLabels) as Category[]).filter((category) => category !== 'backgrounds' && catalog.some((item) => item.category === category))
 
 const start: NavGroup = { id: 'start', label: 'Start here', items: guides.map(([slug, title]) => ({ href: `/docs/${slug}`, title })) }
 
@@ -33,14 +33,16 @@ const groupOf = (category: Category): NavGroup => ({
 
 export const navigation: NavGroup[] = [start, ...sidebarCategories.map(groupOf)]
 
-/** For the sections that have nothing to list yet. */
-export const guideNavigation: NavGroup[] = [start]
+const blockItem = (block: (typeof blocks)[number]) => ({ href: blockHref(block), title: block.title, added: addedOn[block.name] })
 
 /** The sidebar beside a block: the guides and the blocks. */
 export const blockNavigation: NavGroup[] = [
   start,
-  { id: 'blocks', label: 'Blocks', items: blocks.map((block) => ({ href: `/blocks/${block.name}`, title: block.title, added: addedOn[block.name] })) },
+  { id: 'blocks', label: 'Blocks', items: blocks.filter((block) => block.kind !== 'landing').map(blockItem) },
 ]
+
+/** The sidebar beside a landing page. */
+export const landingNavigation: NavGroup[] = [start, { id: 'landing-pages', label: 'Landing pages', items: blocks.filter((block) => block.kind === 'landing').map(blockItem) }]
 
 /** The sidebar beside a background: the guides and the other backgrounds, nothing else. */
 export const backgroundNavigation: NavGroup[] = [start, groupOf('backgrounds')]

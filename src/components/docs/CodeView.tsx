@@ -1,10 +1,10 @@
 'use client'
 
 import { useSyncExternalStore } from 'react'
-import { jsFileName } from '@/lib/to-js'
+import { jsFileName } from '@/lib/js-file-name'
 import { CopyButton } from './CopyButton'
 
-type Version = { code: string; html: string }
+export type Version = { code: string; html: string }
 type Language = 'ts' | 'js'
 
 const key = 'wefik-language'
@@ -57,7 +57,7 @@ export function CodeView({ title, ts, js }: { title: string; ts: Version; js?: V
                   type="button"
                   aria-pressed={option === language}
                   onClick={() => write(option)}
-                  className="rounded px-2 py-0.5 text-muted transition-colors hover:text-fg aria-pressed:bg-bg aria-pressed:text-fg aria-pressed:shadow-sm"
+                  className="grid h-8 min-w-9 place-items-center rounded px-2 text-muted transition-colors hover:text-fg aria-pressed:bg-bg aria-pressed:text-fg aria-pressed:shadow-sm"
                 >
                   {option.toUpperCase()}
                 </button>

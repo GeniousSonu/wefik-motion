@@ -359,11 +359,11 @@ export function LineRack({ accent, color, surface, lift = 30, stagger = 40, auto
           ...style,
         } as React.CSSProperties
       }
-      onPointerMove={point}
-      onPointerDown={point}
-      onPointerLeave={release}
-      onBlur={release}
-      onKeyDown={onKeyDown}
+      onPointerMove={(event) => (point(event), props.onPointerMove?.(event))}
+      onPointerDown={(event) => (point(event), props.onPointerDown?.(event))}
+      onPointerLeave={(event) => (release(), props.onPointerLeave?.(event))}
+      onBlur={(event) => (release(), props.onBlur?.(event))}
+      onKeyDown={(event) => (onKeyDown(event), props.onKeyDown?.(event))}
     >
       <svg ref={svg} aria-hidden="true" viewBox={view.map(n2).join(' ')} strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.2} className="absolute inset-0 h-full w-full">
         <path d={TRAY.shadow} fill="none" stroke={tone.lo} vectorEffect="non-scaling-stroke" opacity={0.6} />

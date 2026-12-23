@@ -7,6 +7,11 @@ export const stepSlider: ComponentMeta = {
   category: 'inputs',
   group: 'Range',
   addedIn: '0.3.0',
+  tags: ['discrete slider', 'segmented range', 'low medium high', 'quality selector', 'named steps', 'snap slider'],
+  about: {
+    use: 'Choose it when the values are words: reasoning effort in an AI settings panel, render quality, text size, a pricing plan with three or four levels. Each step keeps a visible name. For a continuous number use Liquid Fill or Waveform, and beyond six or seven steps a select menu is kinder.',
+    how: 'Built on the shared range hook with motion: dragging, arrow, Page, Home and End keys, ARIA value text with the step name and an optional hidden form input. A tinted pane fills to the thumb, and the name rolls with AnimatePresence. It is all DOM and CSS. Touch drags horizontally while the page scrolls vertically; reduced motion removes the roll.',
+  },
   dependencies: ['motion'],
   registryDependencies: ['utils', 'use-motion-safe', 'use-range', 'range'],
   files: [{ path: 'registry/ui/step-slider.tsx', type: 'registry:ui' }],

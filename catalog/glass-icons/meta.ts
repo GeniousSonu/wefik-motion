@@ -7,6 +7,11 @@ export const glassIcons: ComponentMeta = {
   category: 'liquid-glass',
   fill: true,
   addedIn: '0.2.0',
+  tags: ['draggable icons', 'liquid glass', 'visionos style', 'lens buttons', 'throwable', 'glass circles'],
+  about: {
+    use: 'A decorative, touchable row for a launch page or app showcase over a rich photograph, where people can pick up the lenses and watch them spring home. They are movable shapes, not links or buttons, so for icons that navigate use Glass Dock. Three to five fit comfortably.',
+    how: 'Motion handles drag within the row and snap back; velocity drives a stretch along the direction of travel. Each lens is a Glass Surface that refracts in Chromium at 420 pixels or less and blurs elsewhere. Touch dragging is captured, arrow keys nudge and Home resets. Reduced motion removes stretching and animated return.',
+  },
   dependencies: ['motion'],
   registryDependencies: ['utils', 'glass-surface', 'use-motion-safe'],
   files: [{ path: 'registry/ui/glass-icons.tsx', type: 'registry:ui' }],

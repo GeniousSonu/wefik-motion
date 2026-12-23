@@ -6,6 +6,11 @@ export const slotTextLoader: ComponentMeta = {
   description: 'Every letter spins like a slot machine reel and locks onto the word, left to right, then spins again.',
   category: 'loaders',
   addedIn: '0.3.0',
+  tags: ['slot machine', 'reel animation', 'spinning letters', 'rolling text', 'split flap style', 'casino'],
+  about: {
+    use: 'Good where chance or departure boards are part of the story: a raffle draw screen, a betting or game lobby, a flight app fetching arrivals. It lands on your word and then spins again, so it works as a loader and not as a one-off reveal. For letters that settle once, use Text Scramble.',
+    how: 'Each character is a clipped column of pseudo-random capitals and digits ending in the real letter, translated by a CSS keyframe with a delay per position. The letters are seeded, so server and browser render the same reels. Longer words mean more elements. No script per frame, paused off screen. Reduced motion shows the finished word, still.',
+  },
   dependencies: [],
   registryDependencies: ['utils', 'use-on-screen'],
   files: [{ path: 'registry/ui/slot-text-loader.tsx', type: 'registry:ui' }],

@@ -6,6 +6,11 @@ export const characterReveal: ComponentMeta = {
   description: 'A heading rises into place one letter or word at a time.',
   category: 'text',
   addedIn: '0.1.0',
+  tags: ['staggered text', 'letter animation', 'split text', 'heading entrance', 'text on scroll', 'word by word'],
+  about: {
+    use: 'Made for headings that deserve an entrance, such as the opening line of a landing page or the title of each chapter in a long case study. Avoid it on body copy and on anything users revisit often. For a value that should climb, use Animated Counter, and for text that keeps changing, Typewriter Text.',
+    how: 'The string is segmented into words and graphemes, so lines never break mid-word and scripts such as Arabic stay joined. Each unit gets an inline-block span with a CSS transition of opacity and translate, delayed by stagger, triggered by an intersection observer. No animation loop runs. Very long strings mean many elements. Reduced motion shows everything at once, on any device.',
+  },
   dependencies: [],
   registryDependencies: ['utils', 'use-motion-safe', 'use-on-screen'],
   files: [{ path: 'registry/ui/character-reveal.tsx', type: 'registry:ui' }],

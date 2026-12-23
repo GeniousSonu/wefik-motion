@@ -2,6 +2,43 @@
 
 ## Unreleased
 
+### WASP
+
+- WASP, the WEFIK Smooth Animation Programme: our own animation engine, with no dependencies. Tweens, timelines with labels and overlaps, staggering in lines and grids, springs, scroll triggers with scrubbing, pinning and snapping, smooth wheel scrolling, split text, SVG drawing and morphing, gestures, eight page transitions, and a React hook that cleans up after itself. Reduced motion is respected without any extra code.
+- Ten signature movements and thirty finished presets, from script or named in the markup with `data-wasp`.
+- WASP Studio at /wasp/studio: adjust a preset, line up a timeline or write your own, and copy the code for seven frameworks.
+- The same engine as a package, `@wefik/wasp`, with bindings for React, Vue and Svelte, a command line and a development inspector. It is built from the files the registry hands out, and its build fails if it outgrows its size limits. Not on npm yet.
+- An MCP server for coding agents, `@wefik/wasp-mcp`. It reads one folder, writes nothing and answers with diffs.
+- A benchmark against GSAP, Motion and Lenis, with the results on /wasp as measured, where WASP leads and where it does not.
+- The homepage moves with WASP: a scroll story, the ten movements side by side and an animation you can edit on the spot.
+
+### Library
+
+- More than a hundred new components, and five new sections: Layout, Micro-interactions, Transitions, 3D and Image Effects. Scroll grows from one component to a full set, built on WASP.
+- Three finished landing pages: a tide app, an architecture studio and a print fair.
+- New blocks for the usual parts of a page: first screens, features, prices, questions, quotes, figures, contact and footer.
+- Sixteen light backgrounds in CSS, SVG or a small canvas, safe to use several on a page.
+
+### Site
+
+- The components page is a searchable list. Filter by category and by what a part is made with; the filters live in the address, so a filtered list can be shared. Search forgives typing slips and knows other names for things, such as "marquee" or "odometer".
+- Seven tools at /tools: easing editor, gradient maker, shadow maker, fluid type calculator, contrast checker, palette maker and blob maker.
+- Every component page says when to use it, how it works, what it is made with and how large it is.
+- Search engines and link previews get a title, description, address, picture and structured data for every page, with a sitemap and an llms.txt for coding assistants.
+- Templates, which was announced and never filled, now leads to Landing pages.
+
+### Fixed
+
+- The JavaScript version of some files was broken: a function type inside a type argument took real code with it when types were removed.
+- Component and docs pages sent the whole TypeScript compiler (3.4 MB) to every visitor. They no longer do, and the source files are loaded only when the Manual tab is opened.
+- The homepage no longer downloads the data of every component, and a preview page no longer downloads every block.
+- The Blocks page was wider than a phone screen.
+- Chrome Button, Glass Search, Morph Menu, Orbit Menu, Waveform and the line figures ignored event handlers passed to them.
+- Line Conveyor kept drawing after it was scrolled away.
+- Helix Loader lost its strands with reduced motion.
+
+### Earlier in this version
+
 - A fifth block: Stillwater, a portfolio you drift through, with your work in glass orbs over a canal between white dunes.
 - A fourth block: Dust Works, a hold-to-enter portfolio scene where your work stands as sculptures of grains in a rainy stone hall.
 - A third block: Showreel, a hero whose headline opens to a reel that grows to full screen as you scroll, with services and a sign-off below.

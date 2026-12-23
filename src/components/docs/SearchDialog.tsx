@@ -1,13 +1,10 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { componentHref } from '@/catalog/href'
-import { categoryLabels } from '@/catalog/categories'
-import { searchCatalog, type SearchItem } from '@/lib/search'
+import { labelOf, searchCatalog, type SearchItem } from '@/lib/search'
 import { Icon } from './icons'
-
-const labelOf = (category: SearchItem['category']) => (category === 'start' ? 'Start here' : categoryLabels[category])
 
 /** The results under their headings; `flat` is the order on screen, which the arrow keys follow. */
 function grouped(query: string, items: SearchItem[]) {
@@ -19,14 +16,33 @@ function grouped(query: string, items: SearchItem[]) {
   return { groups, flat: groups.flatMap((group) => group.items) }
 }
 
-export function SearchDialog({ items }: { items: SearchItem[] }) {
+/** `source` is a file with the full list, fetched when the box is first opened and used in place of `items`. */
+export function SearchDialog({ items: given, source }: { items: SearchItem[]; source?: string }) {
   const router = useRouter()
   // A native modal dialog traps focus, closes on Escape and gives focus back.
   const dialog = useRef<HTMLDialogElement>(null)
   const [query, setQuery] = useState('')
+  const [loaded, setLoaded] = useState<SearchItem[] | null>(null)
+  const asked = useRef<Promise<SearchItem[] | null> | null>(null)
+  const items = loaded ?? given
   const [active, setActive] = useState(0)
   const { groups, flat: results } = grouped(query, items)
-  const open = () => dialog.current?.showModal()
+
+  const load = useCallback(() => {
+    if (!source || asked.current) return
+    asked.current = fetch(source)
+      .then((response) => response.json())
+      .then((list: SearchItem[]) => {
+        setLoaded(list)
+        return list
+      })
+      // Offline or blocked: the short list still works, and opening again tries again.
+      .catch(() => (asked.current = null))
+  }, [source])
+  const open = useCallback(() => {
+    load()
+    if (!dialog.current?.open) dialog.current?.showModal()
+  }, [load])
 
   // Keeps the highlighted row in view while moving with the keyboard.
   const activeName = results[active]?.name
@@ -38,12 +54,12 @@ export function SearchDialog({ items }: { items: SearchItem[] }) {
     const onKey = (event: KeyboardEvent) => {
       if (event.key.toLowerCase() === 'k' && (event.ctrlKey || event.metaKey)) {
         event.preventDefault()
-        if (!dialog.current?.open) dialog.current?.showModal()
+        open()
       }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [])
+  }, [open])
 
   const go = (item: SearchItem | undefined) => {
     if (!item) return
@@ -56,6 +72,8 @@ export function SearchDialog({ items }: { items: SearchItem[] }) {
       <button
         type="button"
         onClick={open}
+        // A head start: the list is usually here before the click is.
+        onPointerEnter={load}
         aria-keyshortcuts="Meta+K Control+K"
         className="flex h-8 items-center gap-2 rounded-lg px-2.5 whitespace-nowrap text-muted transition-colors hover:bg-raised hover:text-fg lg:w-40 lg:pr-1"
       >
@@ -85,7 +103,7 @@ export function SearchDialog({ items }: { items: SearchItem[] }) {
             aria-expanded="true"
             aria-controls="search-results"
             aria-activedescendant={results[active] ? `search-${results[active].name}` : undefined}
-            placeholder="Search components, guides…"
+            placeholder="Search components, tools, guides…"
             // Uncontrolled: while the page is still loading React can lag behind, and must not undo typing.
             defaultValue=""
             onChange={(event) => {
@@ -98,7 +116,11 @@ export function SearchDialog({ items }: { items: SearchItem[] }) {
                 const step = event.key === 'ArrowDown' ? 1 : -1
                 setActive((current) => (current + step + results.length) % Math.max(results.length, 1))
               }
-              if (event.key === 'Enter') go(grouped(event.currentTarget.value, items).flat[active])
+              if (event.key !== 'Enter') return
+              const typed = event.currentTarget.value
+              if (loaded || !asked.current) return go(grouped(typed, items).flat[active])
+              // Quicker than the list: go as soon as it is here, unless the box was closed in the meantime.
+              void asked.current.then((list) => dialog.current?.open && go(grouped(typed, list ?? given).flat[0]))
             }}
             // The box is the only thing to type in, so the caret is the focus mark.
             className="min-w-0 flex-1 bg-transparent text-base outline-none focus-visible:outline-none!"
@@ -139,7 +161,7 @@ export function SearchDialog({ items }: { items: SearchItem[] }) {
             </li>
           ))}
         </ul>
-        {!results.length && <p className="px-3 py-4 text-sm text-muted">No components match.</p>}
+        {!results.length && <p className="px-3 py-4 text-sm text-muted">{source && !loaded ? 'Loading the library…' : 'Nothing matches that.'}</p>}
       </dialog>
     </>
   )

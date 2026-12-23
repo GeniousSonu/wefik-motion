@@ -6,6 +6,11 @@ export const typewriterText: ComponentMeta = {
   description: 'Text that types itself out, deletes, and moves on to the next phrase, with a blinking caret.',
   category: 'text',
   addedIn: '0.3.0',
+  tags: ['typing effect', 'typing animation', 'blinking cursor', 'rotating phrases', 'terminal', 'hero headline'],
+  about: {
+    use: 'Suited to a hero line that lists several uses of a product in turn, or a mock terminal and chat prompt on a developer tool\'s home page. Put all phrases in one string separated by bars. Readers must wait for it, so essential information belongs elsewhere. Word Rotate swaps a single word far faster.',
+    how: 'Plain timeouts add and remove one character at a time, with a little random jitter on the typing speed, and re-render the component for each step. The caret is a CSS blink that only runs while idle. Typing pauses off screen. Screen readers get all phrases joined; reduced motion prints the first phrase, complete and steady. Touch is no different.',
+  },
   dependencies: [],
   registryDependencies: ['utils', 'use-motion-safe', 'use-on-screen'],
   files: [{ path: 'registry/ui/typewriter-text.tsx', type: 'registry:ui' }],

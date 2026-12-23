@@ -6,6 +6,11 @@ export const lanyardBadge: ComponentMeta = {
   description: 'An ID badge hanging from two straps and a metal clip. It swings under gravity, you can grab and throw it, and a shine slides across the card as it turns.',
   category: 'cards',
   addedIn: '0.3.0',
+  tags: ['id card', 'conference badge', 'rope physics', 'swinging card', 'draggable', 'event ticket'],
+  about: {
+    use: 'Fits event and community pages: a speaker\'s pass, a hackathon registration confirmation, the about section of a personal portfolio showing your name, role and number. It needs a tall area to hang in and draws the eye strongly, so use one per view. For a set of people use Fan Cards.',
+    how: 'Two straps and a clip are chains of points solved with Verlet integration in a requestAnimationFrame loop, drawn as SVG paths with the card as an HTML element. The loop sleeps when still or out of view. Drag it by mouse or finger, or nudge with arrow keys. Reduced motion skips the opening swing, though dragging still swings it.',
+  },
   playable: true,
   fill: true,
   dependencies: [],

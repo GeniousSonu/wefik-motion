@@ -2,6 +2,8 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 import { componentHref } from '../../catalog/href'
 import { catalog } from '../../catalog/index'
+import { blockHref, blocks } from '../../catalog-blocks/index'
+import { tools } from '../../src/components/tools/list'
 
 function collectErrors(page: Page) {
   const errors: string[] = []
@@ -38,11 +40,11 @@ const paths = [
   '/components/category/buttons',
   '/backgrounds',
   '/blocks',
-  '/blocks/mosaic',
-  '/blocks/spindle',
-  '/blocks/showreel',
-  '/blocks/dust-works',
-  '/blocks/stillwater',
+  '/landing-pages',
+  '/wasp',
+  '/tools',
+  ...tools.map((tool) => `/tools/${tool.name}`),
+  ...blocks.map(blockHref),
   '/preview/magnetic-button',
   ...['getting-started', 'installation', 'customization', 'changelog', 'contributing'].map((page) => `/docs/${page}`),
   ...catalog.map(componentHref),
@@ -59,7 +61,8 @@ for (const path of paths) {
         await page.goto(path)
         await expect(page.locator('h1')).toBeVisible()
         await fadesFinished(page)
-        expect(await seriousViolations(page)).toEqual([])
+        // WASP writes opacity itself, so the browser cannot say when such a fade is over. A fault that is gone a moment later was only a fade.
+        await expect(async () => expect(await seriousViolations(page)).toEqual([])).toPass({ timeout: 20_000 })
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
         expect(errors).toEqual([])
       })
@@ -193,7 +196,7 @@ test.describe('component page layout', () => {
       await expect(page.locator('iframe[title="Resized preview"]')).toBeVisible({ timeout: 500 })
     }).toPass()
     const inside = page.frameLocator('iframe[title="Resized preview"]')
-    await expect(inside.getByRole('button', { name: 'Hover near me' })).toBeVisible()
+    await expect(inside.getByRole('button', { name: 'Book a table' })).toBeVisible()
     // The card is 320 wide, less its 1px border on each side.
     // The card eases to that width, so wait for it rather than reading it mid-way.
     await expect.poll(() => inside.locator('body').evaluate(() => window.innerWidth)).toBe(318)
@@ -203,7 +206,7 @@ test.describe('component page layout', () => {
     await page.getByRole('separator', { name: 'Drag to resize preview' }).press('End')
     await expect(page.locator('iframe')).toHaveCount(0)
     expect(Math.round((await page.getByTestId('stage').boundingBox())!.height)).toBe(Math.round(stage.height))
-    await expect(page.getByTestId('stage').getByRole('button', { name: 'Hover near me' })).toBeVisible()
+    await expect(page.getByTestId('stage').getByRole('button', { name: 'Book a table' })).toBeVisible()
     await page.getByRole('textbox', { name: 'Label' }).fill('Pocket')
     await expect(page.getByTestId('stage').getByRole('button', { name: 'Pocket' })).toBeVisible()
     expect(errors).toEqual([])
@@ -258,7 +261,7 @@ test('the wide header is one row, and its tools explain themselves on hover', as
   const nav = page.getByRole('navigation', { name: 'Main' })
   const middle = async (box: Promise<{ y: number; height: number } | null>) => Math.round((await box)!.y + (await box)!.height / 2)
   const logo = await middle(page.getByRole('link', { name: 'Wefik Motion' }).boundingBox())
-  for (const name of ['Library', 'Explore']) expect(Math.abs((await middle(nav.getByRole('button', { name }).boundingBox())) - logo)).toBeLessThan(3)
+  for (const name of ['Components', 'Docs']) expect(Math.abs((await middle(nav.getByRole('link', { name }).boundingBox())) - logo)).toBeLessThan(3)
   const tools = (await page.locator('[data-tools]').boundingBox())!
   expect(tools.x + tools.width).toBeGreaterThan(1380)
 
@@ -285,7 +288,7 @@ test('on a phone the menu leads to the components, and the side panel picks one'
     await page.getByRole('button', { name: 'Open menu' }).click({ timeout: 1000 })
     await expect(menu).toBeVisible({ timeout: 1000 })
   }).toPass()
-  await expect(menu.getByRole('link')).toHaveText(['Components', 'Backgrounds', 'Blocks', 'TemplatesSoon', 'Landing PageSoon', 'Get started', 'Changelog', 'Docs'])
+  await expect(menu.getByRole('link')).toHaveText(['Components', 'Backgrounds', 'Blocks', 'WASP', 'Docs'])
   await menu.getByRole('link', { name: 'Components' }).click()
   await expect(page).toHaveURL('/components')
 

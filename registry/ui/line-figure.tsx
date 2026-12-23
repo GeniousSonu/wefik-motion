@@ -61,6 +61,7 @@ export function LineFigure({ mount, range, tour, name, accent, color, surface, i
   const i = Math.min(1, Math.max(0, intensity))
   const value = i < 0.5 ? range[0] + (range[1] - range[0]) * i * 2 : range[1] + (range[2] - range[1]) * (i - 0.5) * 2
   const latest = useRef(value)
+  const shown = useRef(true)
 
   useEffect(() => {
     latest.current = value
@@ -81,6 +82,8 @@ export function LineFigure({ mount, range, tour, name, accent, color, surface, i
       const dt = Math.min(0.05, Math.max(0, (now - last) / 1000))
       last = now
       frame = 0
+      // Some figures never settle, so the loop also has to stop when nobody can see it.
+      if (!shown.current) return
       if (now && stage.current === mine && mine.tick?.(dt, now)) wake()
     }
     const wake = () => {
@@ -108,6 +111,7 @@ export function LineFigure({ mount, range, tour, name, accent, color, surface, i
 
   // A loop that stopped off screen starts again when the figure comes back.
   useEffect(() => {
+    shown.current = onScreen
     if (onScreen) stage.current?.wake()
   }, [onScreen])
 
@@ -175,11 +179,11 @@ export function LineFigure({ mount, range, tour, name, accent, color, surface, i
       data-slot="line-figure"
       className={cn('wefik-line relative aspect-[5/4] w-full touch-pan-y rounded-lg outline-none select-none focus-visible:ring-2 focus-visible:ring-current', className)}
       style={{ ...(color && { '--line-ink': color }), ...(surface && { '--line-plate': surface }), ...(accent && { '--line-hi': accent }), ...style } as React.CSSProperties}
-      onPointerMove={move}
-      onPointerDown={move}
-      onPointerLeave={release}
-      onBlur={release}
-      onKeyDown={onKeyDown}
+      onPointerMove={(event) => (move(event), props.onPointerMove?.(event))}
+      onPointerDown={(event) => (move(event), props.onPointerDown?.(event))}
+      onPointerLeave={(event) => (release(), props.onPointerLeave?.(event))}
+      onBlur={(event) => (release(), props.onBlur?.(event))}
+      onKeyDown={(event) => (onKeyDown(event), props.onKeyDown?.(event))}
     >
       <svg ref={svg} aria-hidden="true" viewBox="0 0 400 320" className="absolute inset-0 h-full w-full" />
       <span ref={read} role="status" aria-live={held ? 'polite' : 'off'} className={cn('pointer-events-none absolute top-3 right-3 font-mono text-xs', !showLabel && 'sr-only')} />

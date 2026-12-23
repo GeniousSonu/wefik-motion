@@ -7,6 +7,11 @@ export const glassButton: ComponentMeta = {
   category: 'liquid-glass',
   fill: true,
   addedIn: '0.2.0',
+  tags: ['liquid glass', 'frosted button', 'glassmorphism', 'refraction', 'translucent cta', 'apple style button'],
+  about: {
+    use: 'Use over photos, video or gradients: play on a film hero, Add to bag on a product shot, floating map controls. On a flat background it reads as a faint grey pill and loses emphasis, so pick a solid option like Sheen Button there. Put only a few on one screen.',
+    how: 'A native button wraps Glass Surface, which bends the backdrop with an SVG displacement filter in Chromium and falls back to blur in other browsers, or solid colour under reduced transparency. Pressing squashes it, mouse hover lifts it slightly, and a glint tracks a fine pointer. Reduced motion keeps its shape.',
+  },
   dependencies: [],
   registryDependencies: ['utils', 'glass-surface', 'use-motion-safe'],
   files: [{ path: 'registry/ui/glass-button.tsx', type: 'registry:ui' }],

@@ -6,6 +6,11 @@ export const focusPullLoader: ComponentMeta = {
   description: 'Letters drift in and out of focus one after another inside a camera frame, like a lens racking focus.',
   category: 'loaders',
   addedIn: '0.3.0',
+  tags: ['camera focus', 'blur animation', 'viewfinder', 'lens', 'photography', 'cinematic loading'],
+  about: {
+    use: 'Belongs to photo and film products: developing previews in a gallery, opening a video editor, a portfolio loading its next project. The thin uppercase lettering and corner marks set a quiet, cinematic mood. In a data tool it would look odd, and on low-end phones a plain Ring Loader is safer than animated blur.',
+    how: 'Letters run the same CSS keyframe from blurred and faint to sharp, staggered along the word, while four corner brackets tighten in step. Animating filter blur forces repaints and costs more than transform-only loaders, more so with long words or large sizes. Frames stop once it leaves view. Reduced motion leaves the word sharp and still.',
+  },
   dependencies: [],
   registryDependencies: ['utils', 'use-on-screen'],
   files: [{ path: 'registry/ui/focus-pull-loader.tsx', type: 'registry:ui' }],

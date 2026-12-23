@@ -51,7 +51,7 @@ test('says when nothing matches and Enter then does nothing', async () => {
   render(<SearchDialog items={[...items]} />)
   await userEvent.click(screen.getByRole('button', { name: /search/i }))
   await userEvent.type(screen.getByRole('combobox'), 'zzz{Enter}')
-  expect(screen.getByText('No components match.')).toBeInTheDocument()
+  expect(screen.getByText('Nothing matches that.')).toBeInTheDocument()
   expect(push).not.toHaveBeenCalled()
 })
 
@@ -92,4 +92,39 @@ test('a guide page opens at its own address', async () => {
   await userEvent.click(screen.getByRole('button', { name: /search/i }))
   await userEvent.type(screen.getByRole('combobox'), '{Enter}')
   expect(push).toHaveBeenCalledWith('/docs/installation')
+})
+
+test('a typing slip is forgiven, every word has to fit, and tags count', () => {
+  const tagged = [
+    { name: 'a', title: 'Tilt Card', description: '', category: 'three-d', tags: ['hover', 'perspective'] },
+    { name: 'b', title: 'Marquee', description: '', category: 'text', tags: ['ticker'] },
+  ] as const
+  const names = (query: string) => searchCatalog(query, tagged).map((item) => item.name)
+  expect(names('marqeue')).toEqual(['b'])
+  expect(names('hovr')).toEqual(['a'])
+  expect(names('hover card')).toEqual(['a'])
+  expect(names('hover marquee')).toEqual([])
+  expect(names('?')).toEqual([])
+})
+
+test('the full list is fetched once, when the box is first wanted', async () => {
+  const fetched = vi.fn(async () => Response.json([{ name: 'late', title: 'Late Arrival', description: '', category: 'text', href: '/components/late' }]))
+  vi.stubGlobal('fetch', fetched)
+  render(<SearchDialog items={[...items]} source="/search.json" />)
+  expect(fetched).not.toHaveBeenCalled()
+  fireEvent.keyDown(window, { key: 'k', ctrlKey: true })
+  expect(await screen.findByText('Late Arrival')).toBeInTheDocument()
+  fireEvent.keyDown(window, { key: 'k', ctrlKey: true })
+  expect(fetched).toHaveBeenCalledTimes(1)
+})
+
+test('Enter pressed before the list has arrived goes there once it has', async () => {
+  let arrive: (response: Response) => void = () => {}
+  vi.stubGlobal('fetch', () => new Promise<Response>((done) => (arrive = done)))
+  render(<SearchDialog items={[...items]} source="/search.json" />)
+  await userEvent.click(screen.getByRole('button', { name: /search/i }))
+  await userEvent.type(screen.getByRole('combobox'), 'late arrival{Enter}')
+  expect(push).not.toHaveBeenCalled()
+  arrive(Response.json([{ name: 'late', title: 'Late Arrival', description: '', category: 'text', href: '/components/late' }]))
+  await vi.waitFor(() => expect(push).toHaveBeenCalledExactlyOnceWith('/components/late'))
 })

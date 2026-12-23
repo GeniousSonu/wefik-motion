@@ -1,26 +1,24 @@
-import type { Metadata } from 'next'
-import Link from 'next/link'
-import { categoryLabels } from '@/catalog/categories'
 import { catalog } from '@/catalog/index'
-import { CardGrid } from '@/components/docs/CardGrid'
+import { Browser } from '@/components/docs/Browser'
+import { ListData } from '@/components/docs/ListData'
+import { listing, PageIntro } from '@/components/docs/PageIntro'
+import { cardOf } from '@/lib/cards'
+import { categories } from '@/lib/pages'
+import { pageMetadata } from '@/lib/seo'
 
-export const metadata: Metadata = { title: 'Components' }
+export const metadata = pageMetadata({
+  title: 'Animated React components',
+  description: `Search ${catalog.length} animated React components: buttons, text effects, backgrounds, scroll animations, 3D and more. Preview each one live and copy the code.`,
+  path: '/components',
+})
 
 export default function ComponentsPage() {
-  const categories = [...new Set(catalog.map((item) => item.category))]
+  const cards = catalog.map(cardOf)
   return (
-    <main className="mx-auto max-w-5xl space-y-12 px-4 py-10 md:px-8">
-      <h1 className="font-display text-5xl font-extrabold uppercase">Components</h1>
-      {categories.map((category) => (
-        <section key={category} className="space-y-4">
-          <h2 className="font-display text-2xl font-bold uppercase">
-            <Link href={`/components/category/${category}`} className="hover:text-accent">
-              {categoryLabels[category]}
-            </Link>
-          </h2>
-          <CardGrid items={catalog.filter((item) => item.category === category)} />
-        </section>
-      ))}
+    <main className={listing}>
+      <ListData name="Animated React components" trail={[['Components', '/components']]} items={cards} />
+      <PageIntro title="Components">Everything here is live. Find something, change it until it fits, then copy the code or install it with one command.</PageIntro>
+      <Browser items={cards} categories={categories} />
     </main>
   )
 }

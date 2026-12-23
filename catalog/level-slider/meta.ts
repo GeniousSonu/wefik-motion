@@ -7,6 +7,11 @@ export const levelSlider: ComponentMeta = {
   category: 'inputs',
   group: 'Range',
   addedIn: '0.3.0',
+  tags: ['vertical slider', 'led meter', 'volume bar', 'equaliser fader', 'intensity control', 'segmented level'],
+  about: {
+    use: 'Gives a column of lit segments to things felt as levels: fan speed, microphone gain, light brightness, spice level in a food order. Several side by side make a small mixer. It is tall by nature; in a narrow form row a horizontal control such as Stepped Glass fits better.',
+    how: 'Segments are DOM spans whose colour is mixed in OKLab from lowColor to highColor, lit up to the value, with a bubble and handle riding on a motion value. Dragging up or down works by mouse and finger while sideways swipes still scroll, keys are supported, and reduced motion removes the easing.',
+  },
   dependencies: ['motion'],
   registryDependencies: ['utils', 'use-range', 'range'],
   files: [{ path: 'registry/ui/level-slider.tsx', type: 'registry:ui' }],

@@ -1,33 +1,87 @@
 'use client'
 
 import Link from 'next/link'
-import { useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import { demos } from '@/catalog/demos'
-import { useNearOnce } from '@/hooks/wefik/use-on-screen'
+import type { Category } from '@/catalog/types'
+import { useNearOnce, useOnScreen } from '@/hooks/wefik/use-on-screen'
+import type { Tech } from '@/lib/tech-names'
+import { animate } from '@/lib/wefik/wasp'
+import { PreviewBoundary } from './PreviewBoundary'
 
-export function ComponentCard({ name, href, title, description, defaults, playable = false }: { name: string; href: string; title: string; description: string; defaults: Record<string, unknown>; playable?: boolean }) {
-  const stage = useRef<HTMLDivElement>(null)
-  // A card mounts just before it scrolls in and then stays: each part pauses its own loop off screen, which is cheaper than rebuilding it.
-  const visible = useNearOnce(stage)
-  const Demo = demos[name]
+/** Cards in rows: one on a phone, up to six on the widest screens. */
+export const cardGrid = 'grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 min-[137.5rem]:grid-cols-6'
+
+export interface CardItem {
+  name: string
+  href: string
+  title: string
+  description: string
+  category: Category
+  tags: string[]
+  tech: Tech[]
+  /** The value each control starts with. */
+  defaults: Record<string, unknown>
+  playable?: boolean
+  scrolls?: boolean
+}
+
+type Props = Pick<CardItem, 'name' | 'href' | 'title' | 'description' | 'defaults' | 'playable' | 'scrolls'> & { tech?: Tech[]; heading?: 'h2' | 'h3' }
+
+/** A small page that scrolls itself up and down, so an effect that needs scrolling can be seen in a picture. */
+function ScrollingStage({ children }: { children: React.ReactNode }) {
+  const box = useRef<HTMLDivElement>(null)
+  const onScreen = useOnScreen(box, { pauseWhenHidden: true })
+
+  useEffect(() => {
+    const element = box.current
+    if (!element || !onScreen) return
+    // The demo loads after this mounts, so its height is read as it goes and not once at the start.
+    const travel = { at: 0 }
+    const motion = animate(travel, { at: [0, 1] }, { duration: 7, ease: 'inOutSine', repeat: Infinity, yoyo: true, delay: 0.6, onUpdate: () => (element.scrollTop = travel.at * (element.scrollHeight - element.clientHeight)) })
+    return motion.stop
+  }, [onScreen])
 
   return (
-    <article className="relative rounded-xl border border-border bg-surface p-2 transition-colors focus-within:border-muted hover:border-muted">
+    // Drawn half as big again and scaled to fit, so more of the page shows.
+    <div className="relative size-full overflow-hidden">
+      <div ref={box} className="@container no-scrollbar absolute top-0 left-0 h-[150%] w-[150%] origin-top-left scale-[0.6667] overflow-y-auto p-4">
+        {children}
+      </div>
+    </div>
+  )
+}
+
+export function ComponentCard({ name, href, title, description, defaults, playable = false, scrolls = false, tech = [], heading: Heading = 'h3' }: Props) {
+  const stage = useRef<HTMLDivElement>(null)
+  // A card mounts just before it scrolls in and then stays: each part pauses its own loop off screen, which is cheaper than rebuilding it.
+  const reached = useNearOnce(stage)
+  // Browsers keep only about 16 WebGL contexts a page and drop the oldest, so a shader is let go again once it is far away.
+  const near = useOnScreen(stage, { margin: '800px 0px' })
+  const visible = tech.includes('WebGL') ? near : reached
+  const Demo = demos[name]
+  const open = playable || scrolls
+
+  return (
+    <article className="relative flex min-w-0 flex-col rounded-xl border border-border bg-surface p-2 transition-colors focus-within:border-muted hover:border-muted">
       {/* A picture of the component, not a control: the link below is the only target. A playable one is lifted above that link so the pointer reaches it. */}
       <div
         ref={stage}
         {...(playable ? {} : { inert: true, 'aria-hidden': true })}
-        className={`stage-glow grid h-52 place-items-center overflow-hidden rounded-lg border border-border bg-code ${playable ? 'relative z-10 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] p-0' : 'p-4'}`}
+        className={`@container stage-glow grid h-52 place-items-center overflow-hidden rounded-lg border border-border bg-code ${playable ? 'relative z-10' : ''} ${open ? 'grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] p-0' : 'grid-cols-[minmax(0,1fr)] p-4'}`}
       >
-        {visible && <Demo {...defaults} />}
+        {visible && <PreviewBoundary>{scrolls ? <ScrollingStage><Demo {...defaults} /></ScrollingStage> : <Demo {...defaults} />}</PreviewBoundary>}
       </div>
       <div className="px-2 pt-3 pb-2">
-        <h3 className="font-semibold">
-          <Link href={href} className="after:absolute after:inset-0">
-            {title}
-          </Link>
-        </h3>
-        <p className="mt-1 text-sm text-muted">{description}</p>
+        <div className="flex items-baseline justify-between gap-3">
+          <Heading className="min-w-0 font-semibold">
+            <Link href={href} className="after:absolute after:inset-0">
+              {title}
+            </Link>
+          </Heading>
+          {tech[0] && <span className="shrink-0 font-mono text-xs text-muted">{tech[0]}</span>}
+        </div>
+        <p className="mt-1 text-sm text-pretty text-muted">{description}</p>
       </div>
     </article>
   )

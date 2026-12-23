@@ -6,6 +6,11 @@ export const cursorSpotlight: ComponentMeta = {
   description: 'A light glides after the pointer and uncovers a fine grid beneath it. It stays centred on touch screens.',
   category: 'cursor',
   addedIn: '0.1.0',
+  tags: ['mouse follow', 'flashlight effect', 'grid background', 'hover reveal', 'hero background', 'mouse glow'],
+  about: {
+    use: 'Wrap a hero or a feature panel in it when a dark, technical page needs a sign of life without moving on its own: developer tools, API landing pages, a call to action above the footer. Children sit on top and stay clickable. For a glow confined to a single control, Spotlight Button is the smaller tool.',
+    how: 'Pointer position goes into two registered CSS custom properties, which lets the browser glide the light with a short transition and no animation loop. A radial gradient draws the glow and also masks a grid or dot pattern, so the lines seem uncovered. Large areas repaint as it moves. On touch screens and under reduced motion it rests in the centre.',
+  },
   playable: true,
   dependencies: [],
   registryDependencies: ['utils', 'use-fine-pointer', 'use-motion-safe'],

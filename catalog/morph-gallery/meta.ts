@@ -6,6 +6,11 @@ export const morphGallery: ComponentMeta = {
   description: 'A full-bleed image gallery where each picture melts into the next. Its bright parts arrive first, the old picture is pulled away in the direction of travel, and a thin line of light runs along the seam. One WebGL shader, with arrows, thumbnails and arrow keys.',
   category: 'galleries',
   addedIn: '0.3.0',
+  tags: ['image slider', 'liquid transition', 'webgl carousel', 'displacement', 'slideshow', 'lookbook'],
+  about: {
+    use: 'A showpiece for photography portfolios, fashion lookbooks, travel or property pages, where a few large pictures should flow into one another. Give it high-quality images served with CORS headers. It shows one picture at a time, so visitors comparing many products need a grid. Image Dissolve is the scroll-driven alternative.',
+    how: 'Pictures are uploaded once as WebGL textures and a shader uses slow noise, raised where the incoming image is bright, to decide what melts first. Frames are drawn only during a transition. Arrows, thumbnails and arrow keys drive it; there is no swipe or autoplay. Without WebGL, or with reduced motion, images simply change.',
+  },
   fill: true,
   dependencies: [],
   registryDependencies: ['utils', 'use-motion-safe', 'shader'],

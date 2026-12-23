@@ -6,6 +6,11 @@ export const liquidTextLoader: ComponentMeta = {
   description: 'A word drawn in outline that fills with sloshing liquid, rising and draining on a loop.',
   category: 'loaders',
   addedIn: '0.3.0',
+  tags: ['text fill animation', 'wave fill', 'water text', 'outlined word', 'splash screen', 'svg clip path'],
+  about: {
+    use: 'Meant for a splash screen or app boot where a brand name or short word fills the view, such as a drinks company site or a game intro. Keep it to one word, because the letters are stretched to a fixed width each. The level rises and drains forever and says nothing about real progress.',
+    how: 'SVG draws the word twice: an outline, and a clip path through which a wave shape is seen. CSS keyframes slide the wave sideways and move its level up and down. It uses your page font at extra bold. Cost is modest, one clipped path repainting, paused off screen. Reduced motion holds the word filled to a still level.',
+  },
   dependencies: [],
   registryDependencies: ['utils', 'use-on-screen'],
   files: [{ path: 'registry/ui/liquid-text-loader.tsx', type: 'registry:ui' }],

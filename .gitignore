@@ -2,6 +2,7 @@ node_modules/
 .next/
 .superpowers/
 public/r/
+public/wasp/
 registry.json
 test-results/
 playwright-report/

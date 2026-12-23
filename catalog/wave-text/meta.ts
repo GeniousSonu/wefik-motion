@@ -6,6 +6,11 @@ export const waveText: ComponentMeta = {
   description: 'Letters that bob up and down in a rolling wave, all the time or when the pointer arrives.',
   category: 'text',
   addedIn: '0.3.0',
+  tags: ['bouncing letters', 'wavy text', 'rainbow text', 'playful heading', 'hover bounce', 'kids ui'],
+  about: {
+    use: 'A cheerful touch for places that are allowed to be silly: a party invitation site, a game\'s title screen, a Thanks for signing up message. Use the hover trigger for links in a footer. On serious product copy it looks childish, and Character Reveal gives movement that ends.',
+    how: 'Every letter is an inline-block span running the same CSS keyframe, offset by its index times stagger, so the wave rolls along without any JavaScript timing. Only transforms animate. The loop pauses off screen. Spectrum mode assigns hues by position. With the hover trigger, touch screens have no true hover, and reduced motion keeps the letters flat.',
+  },
   dependencies: [],
   registryDependencies: ['utils', 'use-on-screen'],
   files: [{ path: 'registry/ui/wave-text.tsx', type: 'registry:ui' }],

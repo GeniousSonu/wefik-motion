@@ -6,6 +6,11 @@ export const textScramble: ComponentMeta = {
   description: 'Random characters settle into your words, left to right.',
   category: 'text',
   addedIn: '0.1.0',
+  tags: ['decode effect', 'hacker text', 'random characters', 'matrix reveal', 'cipher', 'terminal'],
+  about: {
+    use: 'Good for short, technical strings that should look as if they are being resolved: a product codename in a hero, section labels on a security company\'s site, navigation words that decode on hover. Long paragraphs become unreadable noise. When the words themselves should stay legible while arriving, use Character Reveal instead.',
+    how: 'A requestAnimationFrame loop replaces everything to the right of the progress point with random picks from your character pool until it reaches the end, splitting by grapheme so emoji survive. The DOM text updates each frame only while running, then the loop stops. Screen readers get the real string. On touch the hover trigger fires on tap; reduced motion shows the finished text.',
+  },
   dependencies: [],
   registryDependencies: ['utils', 'use-motion-safe', 'use-on-screen', 'use-raf-loop'],
   files: [{ path: 'registry/ui/text-scramble.tsx', type: 'registry:ui' }],

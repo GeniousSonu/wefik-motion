@@ -1,20 +1,12 @@
-import { componentHref } from '@/catalog/href'
 import type { ComponentMeta } from '@/catalog/types'
-import { ComponentCard } from './ComponentCard'
+import { cardOf } from '@/lib/cards'
+import { cardGrid, ComponentCard } from './ComponentCard'
 
-export function CardGrid({ items }: { items: ComponentMeta[] }) {
+export function CardGrid({ items, heading }: { items: ComponentMeta[]; heading?: 'h2' | 'h3' }) {
   return (
-    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+    <div className={cardGrid}>
       {items.map((item) => (
-        <ComponentCard
-          href={componentHref(item)}
-          key={item.name}
-          name={item.name}
-          title={item.title}
-          description={item.description}
-          playable={item.playable}
-          defaults={Object.fromEntries(item.controls.map((control) => [control.prop, control.default]))}
-        />
+        <ComponentCard key={item.name} {...cardOf(item)} heading={heading} />
       ))}
     </div>
   )

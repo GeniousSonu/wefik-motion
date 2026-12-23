@@ -6,6 +6,11 @@ export const slimeMold: ComponentMeta = {
   description: 'Thousands of tiny agents follow each other\'s trails and grow a living network of glowing veins that keeps rewiring itself. Your pointer feeds it or clears it, and a click scatters new growth.',
   category: 'backgrounds',
   addedIn: '0.3.0',
+  tags: ['physarum simulation', 'generative', 'organic network', 'neural veins', 'agents', 'living background'],
+  about: {
+    use: 'Evokes growth and connection for biotech, networking and AI research pages, or an art piece that rewards lingering. It takes a moment to form its web, and no two areas look alike. It is among the more processor-hungry backgrounds, so for a marketing page on cheap phones use Mesh Gradient.',
+    how: 'Thousands of agents on a coarse grid sense, turn and deposit a trail that diffuses and decays, computed on the CPU and scaled up on Canvas 2D. Your pointer feeds or clears the trail and a click or tap seeds growth. Larger resolution values are lighter. Paused off screen; reduced motion simulates ahead and shows a still.',
+  },
   fill: true,
   dependencies: [],
   registryDependencies: ['utils'],

@@ -56,6 +56,10 @@ test('brackets that only held an assertion go, but brackets that keep the meanin
   expect(toJs('const a = (window as Foo).bar\nconst b = (x + y as number) * 2\nconst c = new (make() as Maker).Thing()\n')).toBe('const a = window.bar\nconst b = (x + y) * 2\nconst c = new (make()).Thing()\n')
 })
 
+test('a function inside a type argument is part of the type', () => {
+  expect(toJs(`function f({ a }: Props) {\n  const x = useRef<{ stop?: () => void } | null>(null)\n  const y = ({ a: 1 } as Map)[a]\n  return () => ({ y } as Foo)\n}\n`)).toBe(`function f({ a }) {\n  const x = useRef(null)\n  const y = { a: 1 }[a]\n  return () => ({ y })\n}\n`)
+})
+
 test('an object destructured with a type keeps its braces', () => {
   expect(toJs(`export function A({ x = 1, ...rest }: Props) {\n  return <i {...rest} />\n}\n`)).toBe(`export function A({ x = 1, ...rest }) {\n  return <i {...rest} />\n}\n`)
 })

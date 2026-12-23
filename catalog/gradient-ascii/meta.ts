@@ -6,6 +6,11 @@ export const gradientAscii: ComponentMeta = {
   description: 'A soft gradient drawn in text characters, in WebGL. The characters scramble where the pointer passes and ripple when you click.',
   category: 'backgrounds',
   addedIn: '0.3.0',
+  tags: ['ascii art background', 'text characters', 'terminal aesthetic', 'retro tech', 'interactive canvas', 'matrix'],
+  about: {
+    use: 'Fits developer tools, hacker-themed events and type-driven studios that want colour with a monospace grain. Change shape, characters and cellSize to go from fine texture to chunky blocks. Characters behind small body copy hurt reading, so keep text on a solid panel. For dots without letters, try Dither Field.',
+    how: 'A WebGL 2 pipeline paints a gradient and stamps glyphs over it with glow and grain; pointer movement scrambles characters and a click or tap sends a ripple. Without WebGL 2 it draws each character with Canvas 2D, throttled and without the extra effects. Scrolled out of view, it pauses. Under reduced motion it stays still and ignores interaction.',
+  },
   fill: true,
   dependencies: [],
   registryDependencies: ['utils'],

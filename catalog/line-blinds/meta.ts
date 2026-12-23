@@ -7,6 +7,11 @@ export const lineBlinds: ComponentMeta = {
   description: 'A venetian blind whose slats open around the pointer.',
   category: 'line-animation',
   addedIn: '0.3.0',
+  tags: ['venetian blind', 'window slats', 'open close', 'privacy illustration', 'isometric blinds', 'reveal metaphor'],
+  about: {
+    use: 'Reach for it when talking about visibility and control: privacy settings, permissions, a focus mode, or daylight in a smart-home app. The slats hide nothing real behind them. To uncover actual written content or a picture on hover, Halftone Card or Image Dissolve do that.',
+    how: 'Slats near the pointer turn flat and open, with the effect tapering off above and below. Each is an SVG shape on a spring, and drawing halts once the blind settles. It runs a gentle self-demonstration, follows finger drags while vertical page scrolling still works, accepts arrow keys, and skips animation for reduced-motion users.',
+  },
   playable: true,
   fill: true,
   dependencies: [],

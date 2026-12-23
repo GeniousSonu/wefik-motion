@@ -26,8 +26,9 @@ export function Drawer({
 
   return (
     <>
-      <button type="button" aria-label={trigger} onClick={() => drawer.current?.showModal()} className={drawerButton}>
+      <button type="button" aria-label={trigger} onClick={() => drawer.current?.showModal()} className={icon === 'panel' ? `${drawerButton} flex! w-auto! items-center gap-2 px-3 text-sm` : drawerButton}>
         <Icon name={icon} />
+        {icon === 'panel' && <span aria-hidden="true">{trigger}</span>}
       </button>
       <dialog
         ref={drawer}
