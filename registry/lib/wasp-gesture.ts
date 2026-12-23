@@ -110,13 +110,17 @@ export function followPointer(target: Target, { within = document.documentElemen
 }
 
 export interface DragState {
+  /** Pixels from where it began, across. */
   x: number
+  /** Pixels from where it began, down. */
   y: number
   /** Pixels a second. */
   velocityX: number
+  /** Pixels a second, down. */
   velocityY: number
 }
 export interface DragOptions {
+  /** The directions it may be moved in. */
   axis?: 'x' | 'y' | 'both'
   /** Limits: a box the element stays inside, or numbers in pixels from where it began. */
   bounds?: Element | { left?: number; right?: number; top?: number; bottom?: number }
@@ -128,8 +132,11 @@ export interface DragOptions {
   snap?: { x?: readonly number[]; y?: readonly number[] }
   /** Pixels for each press of an arrow key. The element is made focusable. 0 turns keys off. */
   step?: number
+  /** The spring that carries it to where it settles. */
   spring?: SpringSettings
+  /** Runs when a drag begins. */
   onStart?: () => void
+  /** Runs whenever it has moved. */
   onMove?: (state: DragState) => void
   /** `rest` is where it will come to a stop. */
   onEnd?: (state: DragState, rest: { x: number; y: number }) => void

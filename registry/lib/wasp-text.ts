@@ -2,10 +2,13 @@
 import { animate, onRevert, toTargets, type Playable, type Target, type TweenOptions } from '@/lib/wefik/wasp'
 
 export interface SplitText {
+  /** Filled when `chars` is asked for. */
   chars: HTMLElement[]
+  /** Always filled. */
   words: HTMLElement[]
   /** Filled when `lines` is asked for. Lines depend on the width, so split again after a resize. */
   lines: HTMLElement[]
+  /** Puts the text back as it was. */
   revert: () => void
 }
 

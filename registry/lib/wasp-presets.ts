@@ -18,7 +18,9 @@ import { scramble, splitText, typewrite } from '@/lib/wefik/wasp-text'
 export interface PresetOptions {
   /** Seconds. */
   duration?: number
+  /** Seconds to wait first. */
   delay?: number
+  /** How it speeds up and slows down. */
   ease?: Ease
   /** Seconds between children, words or letters. */
   stagger?: number
@@ -33,16 +35,21 @@ type Settings = Required<Omit<PresetOptions, 'ease'>> & { ease: Ease }
 
 export type PresetGroup = 'Entrance' | 'Interactive' | 'Text' | 'Scroll' | 'Image' | 'SVG'
 export interface Preset {
+  /** Its name for people. */
   title: string
+  /** The kind of effect it is. */
   group: PresetGroup
+  /** What it does, in a sentence. */
   text: string
   /** What sets it off. */
   on: 'view' | 'pointer' | 'press' | 'focus' | 'scroll' | 'state'
   /** What the element has to contain, when that is not obvious. */
   needs?: string
+  /** The options it uses when none are given. */
   defaults: PresetOptions
   /** Options that change something here, for tools that show controls. */
   uses: (keyof PresetOptions)[]
+  /** Starts it on one element. */
   run: (element: HTMLElement, settings: Settings) => void | (() => void)
 }
 
@@ -245,6 +252,7 @@ export function readOptions(element: Element): PresetOptions {
 }
 
 export interface WaspOptions {
+  /** The part of the page to look in. All of it when left out. */
   root?: Element
   /** Looks for data-wasp attributes, now and in anything added later. */
   presets?: boolean

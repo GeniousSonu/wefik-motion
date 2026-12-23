@@ -9,7 +9,9 @@ interface Look {
   oldOnTop?: boolean
 }
 export interface Point {
+  /** Pixels from the left of the window. */
   x: number
+  /** Pixels from the top of the window. */
   y: number
 }
 
@@ -31,9 +33,11 @@ const looks = {
 export type PageLook = keyof typeof looks
 
 export interface PageTransitionOptions {
+  /** Which transition to use. */
   look?: PageLook
   /** Seconds. */
   duration?: number
+  /** How it speeds up and slows down. */
   ease?: Ease
   /** Where `iris` opens from, in window pixels. The middle when left out. */
   from?: Point

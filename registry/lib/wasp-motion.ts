@@ -7,6 +7,7 @@
 import { cubicBezier, spring, type EaseFn } from '@/lib/wefik/wasp'
 
 export interface Motion {
+  /** How it speeds up and slows down. */
   ease: EaseFn
   /** Seconds. */
   duration: number
