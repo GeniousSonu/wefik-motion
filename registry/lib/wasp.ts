@@ -372,19 +372,28 @@ export interface PlayOptions {
   autoplay?: boolean
   /** Plays even when the visitor asks for reduced motion. Only for motion that carries meaning. */
   essential?: boolean
+  /** Runs when it begins to move. */
   onStart?: () => void
+  /** Runs on every frame, with the progress from 0 to 1. */
   onUpdate?: (progress: number) => void
+  /** Runs when it reaches the end. */
   onComplete?: () => void
 }
 
 export interface Playable {
   /** Seconds from start to end, waiting and repeats included. */
   readonly duration: number
+  /** Where the playhead is, in seconds. */
   readonly time: number
+  /** True while it is moving. */
   readonly playing: boolean
+  /** Goes on from where it is. */
   play: () => Playable
+  /** Holds it where it is. */
   pause: () => Playable
+  /** Turns round and plays the other way. */
   reverse: () => Playable
+  /** Plays from the beginning. */
   restart: () => Playable
   /** Jumps to a moment, in seconds. */
   seek: (time: number) => Playable
@@ -565,7 +574,9 @@ export function stagger(each: number, { from = 'start', columns }: StaggerOption
 }
 
 export interface TweenOptions extends PlayOptions {
+  /** Seconds. A spring brings its own. */
   duration?: number
+  /** How it speeds up and slows down. */
   ease?: Ease
   /** Seconds between targets, or the result of stagger(). */
   stagger?: number | Stagger
@@ -688,6 +699,7 @@ export function set(target: Target, vars: Vars): Playable {
 export type At = number | string
 
 export interface StepOptions extends Pick<TweenOptions, 'duration' | 'ease' | 'stagger' | 'repeat' | 'yoyo'> {
+  /** When it starts, if not after the step before. */
   at?: At
 }
 
@@ -697,7 +709,9 @@ export interface TimelineOptions extends PlayOptions {
 }
 
 export interface Timeline extends Playable {
+  /** Adds a step that moves something. */
   to: (target: Target, vars: Vars, options?: StepOptions) => Timeline
+  /** Adds a moment where values are applied at once. */
   set: (target: Target, vars: Vars, options?: { at?: At }) => Timeline
   /** Runs a function as the playhead passes it going forwards. */
   call: (work: () => void, options?: { at?: At }) => Timeline

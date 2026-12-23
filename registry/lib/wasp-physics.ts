@@ -2,8 +2,11 @@
 import { keep, onFrame, onRevert, prefersReducedMotion, read, toTargets, withUnit, write, type Target } from '@/lib/wefik/wasp'
 
 export interface SpringSettings {
+  /** How hard it pulls. More is faster. */
   stiffness?: number
+  /** How soon it comes to rest. Less swings for longer. */
   damping?: number
+  /** How heavy it is. More is slower to start and to stop. */
   mass?: number
 }
 
@@ -24,7 +27,9 @@ export interface Chase<Key extends string> {
   set: (values: Partial<Record<Key, number>>) => void
   /** Gives them a push, in units a second. */
   push: (velocity: Partial<Record<Key, number>>) => void
+  /** Where the values are now. */
   readonly values: Record<Key, number>
+  /** Stops it where it is. */
   stop: () => void
 }
 

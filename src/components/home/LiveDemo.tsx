@@ -42,18 +42,18 @@ export function LiveDemo({ item }: { item: Item }) {
   }
 
   const set = (prop: string, value: unknown) => setValues((current) => ({ ...current, [prop]: value }))
-  const choice = (on: boolean) => `rounded-full px-2.5 py-1 transition-colors ${on ? 'bg-raised text-fg' : 'text-muted hover:text-fg'}`
+  const choice = (on: boolean) => `min-h-8 rounded-full px-2.5 transition-colors ${on ? 'bg-raised text-fg' : 'text-muted hover:text-fg'}`
 
   return (
     <section aria-label="Playground" className="space-y-12 py-20">
       <Heading lead="Tune it here," tail="ship it as it looks.">
         This is the real {item.title}. Move a fader or pick a colour and watch it change.
       </Heading>
-      <div className="dark reveal relative overflow-hidden rounded-3xl border border-border bg-code text-fg">
-        <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(ellipse_at_30%_0%,rgb(76_29_149/0.55),transparent_55%),radial-gradient(ellipse_at_90%_100%,rgb(131_24_67/0.45),transparent_55%)]" />
+      <div className="dark reveal relative overflow-hidden rounded-[1.25rem] border border-border bg-code text-fg">
+        <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(ellipse_at_30%_0%,rgb(12_74_110/0.6),transparent_55%),radial-gradient(ellipse_at_90%_100%,rgb(6_78_59/0.5),transparent_55%)]" />
         <div className="relative grid items-center lg:grid-cols-2">
           <div ref={stage} className="grid min-h-80 min-w-0 place-items-center p-8">
-            <div role="group" aria-label="Live component">
+            <div role="group" aria-label="Live component" data-preview className="preview-stage min-h-14 min-w-44 rounded-full">
               {visible && (
                 <PreviewBoundary>
                   <Demo {...values} />
@@ -67,7 +67,9 @@ export function LiveDemo({ item }: { item: Item }) {
           <div className="flex items-center gap-1.5">
             <span className="mr-1 text-muted">Tint</span>
             {tints.map(([name, hex]) => (
-              <button key={name} type="button" aria-label={`Tint ${name}`} aria-pressed={values.tint === hex} onClick={() => set('tint', hex)} className="size-5 rounded-full border-2 border-transparent aria-pressed:border-fg" style={{ background: hex }} />
+              <button key={name} type="button" aria-label={`Tint ${name}`} aria-pressed={values.tint === hex} onClick={() => set('tint', hex)} className="grid size-8 place-items-center rounded-full border-2 border-transparent transition-colors hover:border-fg/40 aria-pressed:border-fg" >
+                <span aria-hidden="true" className="size-5 rounded-full" style={{ background: hex }} />
+              </button>
             ))}
           </div>
           {(['size', 'shape'] as const).map((prop) => {
@@ -86,7 +88,7 @@ export function LiveDemo({ item }: { item: Item }) {
           })}
         </div>
       </div>
-      <details className="rounded-2xl border border-border bg-surface">
+      <details className="rounded-[1.25rem] border border-border bg-surface">
         <summary className="cursor-pointer px-4 py-3 text-sm font-medium">All settings</summary>
         <form aria-label="Playground controls" onSubmit={(event) => event.preventDefault()} className="grid gap-2 p-2 sm:grid-cols-2">
           {item.controls.map((control) => (

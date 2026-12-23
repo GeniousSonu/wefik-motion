@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { Icon } from '@/components/docs/icons'
 import { Reeds } from './Reeds'
+import { Unfold } from './Unfold'
 import { useMotionSafe } from '@/hooks/wefik/use-motion-safe'
 
 const tones = ['from-sky-400 to-blue-600', 'from-rose-400 to-red-600', 'from-lime-400 to-emerald-600', 'from-amber-300 to-orange-600']
@@ -61,9 +62,12 @@ export function Hero({ components, kinds }: { components: number; kinds: number 
           Meet WASP
         </Link>
       </div>
-      <Link href="/docs/installation" className="enter mt-3 inline-flex min-h-9 items-center gap-2 text-sm text-muted transition-colors hover:text-fg" style={enter(0.4)}>
-        How to install <span aria-hidden="true">→</span>
-      </Link>
+      <div className="enter mt-3 flex flex-wrap justify-center gap-x-6 text-sm text-muted" style={enter(0.4)}>
+        <Link href="/docs/installation" className="inline-flex min-h-11 items-center gap-2 transition-colors hover:text-fg md:min-h-9">
+          How to install <span aria-hidden="true">→</span>
+        </Link>
+        <Unfold className="min-h-11 text-fg underline decoration-accent decoration-2 underline-offset-4 transition-opacity hover:opacity-70 md:min-h-9" />
+      </div>
     </section>
   )
 }

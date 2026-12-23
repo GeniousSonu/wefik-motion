@@ -67,8 +67,9 @@ export function ComponentCard({ name, href, title, description, defaults, playab
       {/* A picture of the component, not a control: the link below is the only target. A playable one is lifted above that link so the pointer reaches it. */}
       <div
         ref={stage}
+        data-preview
         {...(playable ? {} : { inert: true, 'aria-hidden': true })}
-        className={`@container stage-glow grid h-52 place-items-center overflow-hidden rounded-lg border border-border bg-code ${playable ? 'relative z-10' : ''} ${open ? 'grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] p-0' : 'grid-cols-[minmax(0,1fr)] p-4'}`}
+        className={`@container preview-stage stage-glow grid h-52 place-items-center overflow-hidden rounded-lg border border-border bg-code ${playable ? 'relative z-10' : ''} ${open ? 'grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] p-0' : 'grid-cols-[minmax(0,1fr)] p-4'}`}
       >
         {visible && <PreviewBoundary>{scrolls ? <ScrollingStage><Demo {...defaults} /></ScrollingStage> : <Demo {...defaults} />}</PreviewBoundary>}
       </div>

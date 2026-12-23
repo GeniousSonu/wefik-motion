@@ -8,6 +8,7 @@ import { BlockPreview } from './BlockPreview'
 import { CodeBlock } from './CodeBlock'
 import { InstallCommand } from './InstallCommand'
 import { PropsTable } from './PropsTable'
+import { Words } from './Words'
 
 /** The page for one block or one landing page. */
 export function BlockPage({ block }: { block: BlockMeta }) {
@@ -43,11 +44,11 @@ export function BlockPage({ block }: { block: BlockMeta }) {
         <div className="grid gap-8 md:grid-cols-2">
           <section className="space-y-4">
             <h2 className="font-display text-2xl font-bold uppercase">When to use it</h2>
-            <p className="leading-7 text-pretty text-muted">{block.about.use}</p>
+            <p className="leading-7 text-pretty text-muted"><Words>{block.about.use}</Words></p>
           </section>
           <section className="space-y-4">
             <h2 className="font-display text-2xl font-bold uppercase">How it works</h2>
-            <p className="leading-7 text-pretty text-muted">{block.about.how}</p>
+            <p className="leading-7 text-pretty text-muted"><Words>{block.about.how}</Words></p>
           </section>
         </div>
       )}

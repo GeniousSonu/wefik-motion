@@ -144,6 +144,7 @@ export interface ScrollState {
   direction: 1 | -1
   /** Pixels a second. */
   velocity: number
+  /** True between the start and the end line. */
   active: boolean
 }
 
@@ -162,6 +163,7 @@ export interface ScrollOptions {
   reverse?: boolean
   /** Stop watching after the first time it is reached. */
   once?: boolean
+  /** The direction of the scrolling: y is down the page. */
   axis?: Axis
   /** The scrolling box. Found by itself when left out. */
   scroller?: HTMLElement | Window
@@ -169,18 +171,28 @@ export interface ScrollOptions {
   pin?: boolean
   /** Settles on the nearest of these points, from 0 to 1, when scrolling stops between start and end. */
   snap?: readonly number[]
+  /** Runs when the start is passed going down. */
   onEnter?: (state: ScrollState) => void
+  /** Runs when the end is passed going down. */
   onLeave?: (state: ScrollState) => void
+  /** Runs when the end is passed going back up. */
   onEnterBack?: (state: ScrollState) => void
+  /** Runs when the start is passed going back up. */
   onLeaveBack?: (state: ScrollState) => void
+  /** Runs whenever the progress changes. */
   onUpdate?: (state: ScrollState) => void
 }
 
 export interface ScrollTrigger {
+  /** The scroll position of the start line, in pixels. */
   readonly start: number
+  /** The scroll position of the end line, in pixels. */
   readonly end: number
+  /** How far between the two it is, from 0 to 1. */
   readonly progress: number
+  /** Measures it again. */
   refresh: () => void
+  /** Stops watching, and lets go of what it pinned. */
   stop: () => void
 }
 
@@ -344,6 +356,7 @@ export interface ViewOptions {
   amount?: number
   /** Grows or shrinks the view, as a CSS margin. */
   margin?: string
+  /** Stop watching after the first time. */
   once?: boolean
 }
 
@@ -381,6 +394,7 @@ export interface SmoothOptions {
   anchors?: boolean
   /** Space to leave above an anchor, for a fixed header. */
   offset?: number
+  /** Runs whenever the page moves. */
   onScroll?: (state: { position: number; velocity: number; progress: number }) => void
 }
 
@@ -389,7 +403,9 @@ export interface SmoothScroll {
   scrollTo: (to: number | string | Element, options?: { offset?: number; duration?: number; ease?: Ease; immediate?: boolean }) => void
   /** Holds the page still, for example behind a dialog. */
   pause: () => void
+  /** Lets the page move again after pause. */
   resume: () => void
+  /** Turns it off and gives scrolling back to the browser. */
   stop: () => void
 }
 

@@ -36,9 +36,9 @@ export function Story() {
       <Heading lead="Scroll, and it plays." tail="WASP reads the bar.">
         Four steps on one timeline, with the scrollbar as its playhead. Scroll back and it runs backwards.
       </Heading>
-      <div data-scene className="grid min-h-svh content-center items-center gap-10 pt-20 pb-6 lg:grid-cols-2">
+      <div data-scene className="grid min-h-svh content-start gap-8 pt-24 pb-6 lg:grid-cols-2 lg:gap-10">
         {/* Without movement the last picture stands beside the four steps. */}
-        <div aria-hidden="true" className="relative grid h-64 place-items-center overflow-hidden rounded-[1.25rem] border border-border bg-code lg:order-2 lg:h-[26rem]">
+        <div aria-hidden="true" className="relative grid h-[clamp(11rem,calc(100svh-29rem),24rem)] place-items-center overflow-hidden rounded-[1.25rem] border border-border bg-code lg:order-2 lg:h-[clamp(24rem,calc(100svh-9rem),40rem)]">
           <svg viewBox="0 0 320 160" className="absolute w-80 overflow-visible" fill="none">
             <path className="thread stroke-fg/50" d="M44 96C66 96 80 50 102 50S138 102 160 102 196 54 218 54 254 90 276 90" pathLength={1} strokeDasharray="1" strokeDashoffset={1} strokeWidth="2" strokeLinecap="round" />
           </svg>
@@ -46,7 +46,7 @@ export function Story() {
             <span key={index} className="tile absolute size-12 rounded-lg border border-black/10 bg-accent shadow-lg" style={{ transform: `translate3d(0, ${(2 - index) * 26}px, 0) rotateX(58deg) rotate(225deg)`, filter: `brightness(${0.7 + index * 0.09})` }} />
           ))}
         </div>
-        <ol className="space-y-5 lg:space-y-8">
+        <ol className="space-y-5 lg:flex lg:flex-col lg:justify-between lg:space-y-0">
           {steps.map(({ title, text, code }, index) => (
             <li key={title} className="relative pl-6">
               <span aria-hidden="true" className="absolute inset-y-0 left-0 w-0.5 overflow-hidden rounded-full bg-raised">

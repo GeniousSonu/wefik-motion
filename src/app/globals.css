@@ -58,8 +58,9 @@
   --font-display: var(--font-shoulders), ui-sans-serif, sans-serif;
 }
 
+/* Leaves room for the header, floating or not, above whatever is jumped to. */
 html {
-  scroll-padding-top: 5rem;
+  scroll-padding-top: 6rem;
 }
 
 body {
@@ -85,24 +86,135 @@ body {
     radial-gradient(circle at 80% 100%, var(--glow), transparent 40%);
 }
 
-/* Homepage. The header starts bare and gathers into a floating pill once the page moves. */
+/*
+ * Homepage. The header keeps to the same edges as the text below it, and a pill fades in behind it once the page moves.
+ * Only opacity and transform change, so scrolling costs no layout.
+ */
 .home-header {
   display: contents;
 }
 
 .home-header > header {
-  border-color: transparent;
   margin-inline: auto;
-  width: 100%;
-  max-width: 100%;
-  transition: max-width 0.3s cubic-bezier(0.4, 0, 0.2, 1), top 0.3s cubic-bezier(0.4, 0, 0.2, 1), border-radius 0.3s, background-color 0.3s, border-color 0.3s;
+  max-width: 72rem;
+  border: 0;
+  background: none;
+  backdrop-filter: none;
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.home-header > header::before,
+.home-header > header::after {
+  content: "";
+  position: absolute;
+  inset: 0 0.25rem;
+  z-index: -1;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.home-header > header::before {
+  border: 1px solid var(--border);
+  border-radius: 2rem;
+  background: color-mix(in srgb, var(--bg) 96%, transparent);
+  backdrop-filter: blur(12px);
+}
+
+/* The strip above the pill, where lines of text would otherwise slip past. */
+.home-header > header::after {
+  inset: -0.75rem 0 50%;
+  z-index: -2;
+  background: var(--bg);
 }
 
 .home-header[data-scrolled] > header {
-  top: 0.75rem;
-  max-width: min(64rem, calc(100% - 1.5rem));
-  border: 1px solid var(--border);
-  border-radius: 2rem;
+  transform: translateY(0.75rem);
+}
+
+.home-header[data-scrolled] > header::before,
+.home-header[data-scrolled] > header::after {
+  opacity: 1;
+}
+
+@media (width >= 48rem) {
+  .home-header > header {
+    padding-inline: 2rem;
+  }
+
+  .home-header > header::before {
+    inset-inline: 0.75rem;
+  }
+}
+
+@media (width >= 137.5rem) {
+  .home-header > header {
+    max-width: 96rem;
+  }
+}
+
+/* The logo puts itself together, once a session: three layers drop in from the bottom one up, then settle. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-intro] .home-header .logo {
+    overflow: visible;
+    transform-origin: right center;
+    animation: logo-settle 0.6s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+  }
+
+  [data-intro] .home-header .logo-layer {
+    animation: logo-drop 0.36s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+  }
+}
+
+@keyframes logo-settle {
+  from {
+    transform: scale(1.5);
+  }
+}
+
+@keyframes logo-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-3rem);
+  }
+}
+
+/* The next page is taking its time. It nears the end and never claims to have reached it. */
+.route-line {
+  transform-origin: left;
+  transform: scaleX(0.9);
+  animation: route-line 6s cubic-bezier(0.1, 0.7, 0.2, 1) both;
+}
+
+@keyframes route-line {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* Holds the place of a preview, at its size, until it is there. */
+.preview-wait,
+.preview-stage:empty::after {
+  content: "";
+  place-self: stretch;
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: inherit;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--fg) 6%, transparent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .preview-wait,
+  .preview-stage:empty::after {
+    animation: preview-wait 1.4s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes preview-wait {
+  to {
+    opacity: 0.35;
+  }
 }
 
 /* Lines that sharpen as they rise into place. */
@@ -165,37 +277,252 @@ body {
   }
 }
 
-.panel-progress {
-  animation: panel-progress 6s linear both;
+/* Homepage cards. The bar fills, and near its end asks for the next panel to be made ready. */
+.showcase-progress {
+  animation: showcase-progress 6s linear both, showcase-ready 5s linear;
 }
 
 /* The bar waits while someone is looking closely, then carries on. */
-.panel-row:has(:focus-visible) .panel-progress {
+.showcase:is(:focus-within, [data-held]) .showcase-progress {
   animation-play-state: paused;
 }
 
 @media (hover: hover) {
-  .panel-row:hover .panel-progress {
+  .showcase:hover .showcase-progress {
     animation-play-state: paused;
   }
 }
 
-@keyframes panel-progress {
+@keyframes showcase-progress {
   from {
     transform: scaleX(0);
+  }
+}
+
+@keyframes showcase-ready {
+}
+
+/* The new panel comes in over the old one, which fades beneath it. */
+.showcase-panel {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template: auto minmax(0, 1fr) auto auto / minmax(0, 1fr);
+  justify-items: start;
+  gap: 0.75rem;
+  padding: 1.25rem;
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(0.985);
+  transition: opacity 0.18s ease, transform 0.32s cubic-bezier(0.23, 1, 0.32, 1), visibility 0s 0.32s;
+}
+
+.showcase-panel[data-open] {
+  z-index: 1;
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity 0.32s ease, transform 0.32s cubic-bezier(0.23, 1, 0.32, 1), visibility 0s;
+}
+
+/* What it says, the drawing, what you can do, where to go. The drawing takes the room that is left. */
+.showcase-panel > :nth-child(2) {
+  width: 100%;
+  min-height: 0;
+}
+
+@media (width >= 48rem) {
+  .showcase-panel {
+    grid-template: 1fr auto auto 1fr / minmax(0, 2fr) minmax(0, 3fr);
+    gap: 1.25rem 2rem;
+    padding: 2rem;
+  }
+
+  .showcase-panel > :first-child {
+    align-self: end;
+  }
+
+  .showcase-panel > :nth-child(2) {
+    grid-area: 1 / 2 / -1 / 3;
+  }
+
+  .showcase-panel > :nth-child(3) {
+    grid-area: 2 / 1;
+  }
+}
+
+@starting-style {
+  .showcase-panel[data-open] {
+    opacity: 0;
+    transform: scale(0.985);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .enter,
   .hero-slot-tile,
-  .panel-progress {
+  .route-line {
     animation: none;
   }
 
   .hero-slot-layer,
-  .home-header > header {
+  .showcase-panel,
+  .home-header > header,
+  .home-header > header::before,
+  .home-header > header::after {
     transition: none;
+  }
+}
+
+/* The page taken apart: three sheets of its own size in one 3D scene, inside a dialog. */
+.unfold {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: radial-gradient(ellipse at 50% 44%, color-mix(in srgb, #0891b2 16%, var(--unfold-ground)), var(--unfold-ground) 68%);
+  color: var(--fg);
+  --unfold-ground: #e7e9ec;
+}
+
+.dark .unfold {
+  --unfold-ground: #030304;
+}
+
+.unfold-stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  outline: none;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.unfold-stage:active {
+  cursor: grabbing;
+}
+
+.unfold-stage:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+.unfold [data-scene] {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.unfold [data-plate] {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  will-change: transform;
+}
+
+.unfold [data-plate]:first-child {
+  background: var(--bg);
+}
+
+/* The upper two are glass: there is an edge to see, and hardly anything else. */
+.unfold [data-edge] {
+  position: absolute;
+  inset: 0;
+  border: 3px solid color-mix(in srgb, var(--accent) 60%, transparent);
+  opacity: 0;
+}
+
+.unfold [data-plate]:not(:first-child) > [data-edge] {
+  background: rgb(34 211 238 / 0.05);
+}
+
+.unfold [data-sheet] {
+  position: absolute;
+  inset: 0;
+}
+
+/* A row of stems. They lie in the page until it opens, and then stand up out of it. */
+.unfold [data-row] {
+  position: absolute;
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+
+.unfold [data-row] > i {
+  position: absolute;
+  bottom: 0;
+  transform-origin: 50% 100%;
+  transform: rotateX(calc(var(--stand, 0) * -90deg)) var(--own, scale(1));
+  opacity: calc(var(--ends) * var(--fade, 1));
+}
+
+/* A sheet is a still of the moment, so nothing in it enters or fades again. */
+.unfold [data-sheet] * {
+  transition: none !important;
+}
+
+.unfold [data-tint] {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #65a30d, #0891b2);
+  opacity: 0;
+}
+
+.unfold [data-label] {
+  position: absolute;
+  bottom: 0.7em;
+  left: 0.9em;
+  font-family: var(--font-mono);
+  white-space: nowrap;
+  color: var(--accent);
+  opacity: 0;
+}
+
+.unfold-name {
+  position: absolute;
+  inset: auto 0 calc(10rem + 1dvh);
+  text-align: center;
+  font: 800 clamp(2.5rem, 9vmin, 5rem) / 1 var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.unfold-bar {
+  position: absolute;
+  inset: auto 0 max(1rem, env(safe-area-inset-bottom));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: min(40rem, 100% - 1.5rem);
+  margin-inline: auto;
+  padding: 0.5rem 0.5rem 0.5rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 1.75rem;
+  background: var(--bg);
+}
+
+@media (width >= 40rem) {
+  .unfold-name {
+    bottom: calc(5.5rem + 5dvh);
+  }
+}
+
+/* Without script the button could do nothing. */
+@media (scripting: none) {
+  .unfold-button {
+    display: none;
   }
 }
 

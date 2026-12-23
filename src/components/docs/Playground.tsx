@@ -162,6 +162,7 @@ export function Playground({
             <div
               ref={stage}
               data-testid="stage"
+              data-preview
               {...(scrolls && !resized && { role: 'region', 'aria-label': 'Scrollable preview', tabIndex: 0 })}
               style={{ width: resized ? width : '100%', maxWidth: '100%' }}
               className={`@container relative h-full flex-none rounded-xl border border-border shadow-sm ${dragging ? '' : 'transition-[width] duration-300'} ${resized ? 'bg-code' : stageBackground} ${framed ? 'grid grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] place-items-center overflow-hidden p-4' : !resized ? (scrolls ? 'block overflow-y-auto p-8' : `grid place-items-center overflow-hidden ${fill ? 'grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] p-0' : 'p-8'}`) : 'overflow-hidden'}`}

@@ -3,7 +3,7 @@ import type { ComponentMeta } from '../types'
 export const labelCursor: ComponentMeta = {
   name: 'label-cursor',
   title: 'Label Cursor',
-  description: 'A pill label that follows the pointer and updates its text when inside areas marked with `data-cursor-label`.',
+  description: 'A pill label that follows the pointer and updates its text when inside areas that carry a label.',
   category: 'cursor',
   addedIn: '0.4.0',
   playable: true,

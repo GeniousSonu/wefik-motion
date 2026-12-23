@@ -14,7 +14,7 @@ const items: NavItem[] = [
   { href: '/backgrounds', label: 'Backgrounds', icon: 'backgrounds', active: under('/backgrounds') },
   { href: '/blocks', label: 'Blocks', icon: 'blocks', active: (path) => under('/blocks')(path) || under('/landing-pages')(path) },
   { href: '/wasp', label: 'WASP', icon: 'wasp', active: under('/wasp') },
-  { href: '/docs/getting-started', label: 'Docs', icon: 'book', active: under('/docs') },
+  { href: '/docs/introduction', label: 'Docs', icon: 'book', active: under('/docs') },
 ]
 
 const itemClass = 'flex items-center gap-3 rounded-lg px-3 py-3 font-medium text-muted transition-colors hover:bg-raised hover:text-fg aria-[current=page]:bg-raised aria-[current=page]:text-fg'
@@ -40,7 +40,7 @@ export function NavLinks({ menu = false }: { menu?: boolean }) {
       </div>
     )
   return (
-    <div className="hidden items-center gap-6 md:flex">
+    <div className="hidden items-center gap-4 md:flex lg:gap-6">
       {items.map((item) => (
         <Link key={item.href} href={item.href} aria-current={item.active(path) ? 'page' : undefined} className="rounded-lg py-2 font-medium text-muted transition-colors hover:text-fg aria-[current=page]:text-fg">
           {item.label}

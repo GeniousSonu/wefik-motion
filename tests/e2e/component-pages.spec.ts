@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 import { componentHref } from '../../catalog/href'
 import { catalog } from '../../catalog/index'
+import { guides } from '../../catalog/navigation'
 import { blockHref, blocks } from '../../catalog-blocks/index'
 import { tools } from '../../src/components/tools/list'
 
@@ -46,7 +47,7 @@ const paths = [
   ...tools.map((tool) => `/tools/${tool.name}`),
   ...blocks.map(blockHref),
   '/preview/magnetic-button',
-  ...['getting-started', 'installation', 'customization', 'changelog', 'contributing'].map((page) => `/docs/${page}`),
+  ...guides.map(([slug]) => `/docs/${slug}`),
   ...catalog.map(componentHref),
 ]
 

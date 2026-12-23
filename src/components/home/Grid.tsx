@@ -19,7 +19,7 @@ function Tile({ name, href, title, defaults }: CardItem) {
   return (
     <article className="relative overflow-hidden rounded-[1.25rem] border border-border bg-surface transition-colors focus-within:border-muted hover:border-muted">
       {/* A picture of the component, not a control: the link below is the only target. */}
-      <div ref={stage} inert aria-hidden="true" className={`@container grid h-56 grid-cols-[minmax(0,1fr)] overflow-hidden bg-code ${fills.includes(name) ? 'grid-rows-[minmax(0,1fr)]' : 'place-items-center p-4'}`}>
+      <div ref={stage} inert aria-hidden="true" className={`@container preview-stage grid h-56 grid-cols-[minmax(0,1fr)] overflow-hidden bg-code ${fills.includes(name) ? 'grid-rows-[minmax(0,1fr)]' : 'place-items-center p-4'}`}>
         {visible && (
           <PreviewBoundary>
             <Demo {...defaults} />

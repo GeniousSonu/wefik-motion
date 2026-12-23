@@ -9,7 +9,7 @@ vi.mock('next/navigation', () => ({ usePathname: () => '/components/glass-dock',
 test('five plain links sit by the logo, with theme and search after them', () => {
   render(<Header />)
   const nav = within(screen.getByRole('navigation', { name: 'Main' }))
-  expect(nav.getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual(['/components', '/backgrounds', '/blocks', '/wasp', '/docs/getting-started'])
+  expect(nav.getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual(['/components', '/backgrounds', '/blocks', '/wasp', '/docs/introduction'])
   expect(nav.getByRole('link', { name: 'Components' })).toHaveAttribute('aria-current', 'page')
   expect(nav.getByRole('link', { name: 'Blocks' })).not.toHaveAttribute('aria-current')
   const order = [nav.getByRole('link', { name: 'Docs' }), nav.getByRole('button', { name: 'Toggle colour theme' }), nav.getByRole('button', { name: /search/i })]

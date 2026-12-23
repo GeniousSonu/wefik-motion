@@ -1,18 +1,18 @@
 import { readFileSync, realpathSync, statSync } from 'node:fs'
 import { extname, isAbsolute, relative, resolve, sep } from 'node:path'
 import { McpServer } from '@modelcontextprotocol/server'
-import { analyze, api, compatibility, eases, frameworks, generate, guides, migrate, optimize, presetList, search, validate, type Finding } from '@wefik/wasp/tools'
+import { analyze, api as allApi, compatibility, eases, frameworks as allFrameworks, fromCopied, generate, guides, migrate, optimize, presetList, search, toCopied, validate, type Finding } from '@wefik/wasp/tools'
 import * as z from 'zod/v4'
 import { diff } from './diff.js'
 
 export interface ServerOptions {
   /** The one folder that may be read. Without it no file can be, and code has to be passed as text. */
   root?: string
+  /** The address of a site that hands out the engine's files. Answers then use the copied files and not the npm package. */
+  copiedFrom?: string
 }
 
 const readable = new Set(['.js', '.jsx', '.ts', '.tsx', '.mjs', '.vue', '.svelte', '.astro', '.html'])
-const text = (value: string) => ({ content: [{ type: 'text' as const, text: value }] })
-const json = (value: unknown) => text(JSON.stringify(value, null, 2))
 const show = (findings: Finding[]) => (findings.length ? findings.map(({ level, line, text }) => `${level}, line ${line}: ${text}`).join('\n') : 'Nothing found.')
 
 /** Turns a path into a real one, and refuses any that ends up outside the workspace, through ".." or a link. */
@@ -29,25 +29,34 @@ export function within(root: string, path: string): string {
  * Builds the server. It reads and proposes; it never writes a file or runs code. Changes come back as text and as a
  * diff, for the agent to apply with its own tools and its own approval step.
  */
-export function createServer({ root }: ServerOptions = {}): McpServer {
-  const server = new McpServer({ name: 'wasp', version: '0.1.0' }, { instructions: 'WASP is the animation library @wefik/wasp. Search before writing code from memory, start from a preset when one fits, and run wasp_validate on what you write. This server never changes files: show the user the diff and apply it with your own tools.' })
+export function createServer({ root, copiedFrom }: ServerOptions = {}): McpServer {
+  // Without the package there is nothing for Vue and Svelte to import, and no inspector.
+  const api = allApi.filter(({ from }) => !copiedFrom || !/\/(vue|svelte|inspector)$/.test(from))
+  const frameworks = allFrameworks.filter((name) => !copiedFrom || (name !== 'vue' && name !== 'svelte')) as unknown as typeof allFrameworks
+  const say = (value: string) =>
+    copiedFrom
+      ? toCopied(value.replace(/npm install @wefik\/wasp\b[^\n]*/g, `Copy the engine in with: npx shadcn@latest add ${copiedFrom}/r/use-wasp.json. Add wasp-scroll, wasp-text, wasp-presets and the other parts in the same way. Import from the files.`))
+      : value
+  const text = (value: string) => ({ content: [{ type: 'text' as const, text: say(value) }] })
+  const json = (value: unknown) => text(JSON.stringify(value, null, 2))
+  const server = new McpServer({ name: 'wasp', version: '0.1.0' }, { instructions: `WASP is ${copiedFrom ? `an animation engine copied into the project as files, from ${copiedFrom}` : 'the animation library @wefik/wasp'}. Search before writing code from memory, start from a preset when one fits, and run wasp_validate on what you write. This server never changes files: show the user the diff and apply it with your own tools.` })
   const readOnly = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false }
   const source = {
     code: z.string().max(400_000).optional().describe('The code itself.'),
     file: z.string().optional().describe('Or a file in the workspace, as a path from its root.'),
   }
   const read = ({ code, file }: { code?: string; file?: string }) => {
-    if (code !== undefined) return { code, name: file ?? 'code' }
+    if (code !== undefined) return { code: fromCopied(code), name: file ?? 'code' }
     if (!file) throw new Error('Give either code or file.')
     if (!root) throw new Error('This server was started without a workspace, so it cannot read files. Pass the code itself.')
     const path = within(root, file)
     if (!readable.has(extname(path))) throw new Error('Only script and markup files are read.')
     if (statSync(path).size > 400_000) throw new Error('That file is too large.')
-    return { code: readFileSync(path, 'utf8'), name: file }
+    return { code: fromCopied(readFileSync(path, 'utf8')), name: file }
   }
 
   server.registerTool('wasp_search', { title: 'Search WASP', description: 'Find the WASP functions, presets and guides for what you want to do, in plain words such as "pin a section while scrolling".', inputSchema: z.object({ query: z.string().min(2), limit: z.number().int().min(1).max(20).default(6) }), annotations: readOnly }, async ({ query, limit }) => {
-    const hits = search(query, limit)
+    const hits = search(query, limit).filter((hit) => !copiedFrom || !/@wefik\/wasp\/(vue|svelte|inspector)/.test(JSON.stringify(hit)))
     return hits.length ? json(hits) : text('Nothing found. Try other words, or read wasp://presets and wasp://api.')
   })
 
@@ -83,7 +92,7 @@ export function createServer({ root }: ServerOptions = {}): McpServer {
     return text(`Carried over: ${made.changed.join(', ')}\n${made.left.length ? `\nTo look at by hand:\n${made.left.map((line) => `- ${line}`).join('\n')}\n` : ''}\nProposed change:\n\n${diff(code, made.code, name)}`)
   })
 
-  const page = (name: string, title: string, description: string, body: () => string) => server.registerResource(name, `wasp://${name}`, { title, description, mimeType: 'text/markdown' }, async (uri) => ({ contents: [{ uri: uri.href, mimeType: 'text/markdown', text: body() }] }))
+  const page = (name: string, title: string, description: string, body: () => string) => server.registerResource(name, `wasp://${name}`, { title, description, mimeType: 'text/markdown' }, async (uri) => ({ contents: [{ uri: uri.href, mimeType: 'text/markdown', text: say(body()) }] }))
   const guide = (...titles: string[]) => guides.filter(({ title }) => titles.includes(title)).map(({ title, text }) => `## ${title}\n\n${text}`).join('\n\n')
   page('api', 'API reference', 'Every function, where it comes from and what it does.', () => `# WASP API\n\n${api.map((entry) => `## ${entry.name}\n\n\`${entry.from}\`, takes ${entry.takes || 'nothing'}\n\n${entry.text}${entry.example ? `\n\n\`\`\`js\n${entry.example}\n\`\`\`` : ''}`).join('\n\n')}`)
   page('presets', 'Presets', 'The thirty presets and their options.', () => `# WASP presets\n\n${presetList.map((preset) => `## ${preset.name}\n\n${preset.text} Starts on: ${preset.on}.${preset.needs ? ` Needs: ${preset.needs}` : ''}\n\nOptions: ${preset.uses.join(', ')}. Defaults: ${JSON.stringify(preset.defaults)}`).join('\n\n')}`)

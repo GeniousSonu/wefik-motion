@@ -1,12 +1,12 @@
 'use client'
 
 import dynamic from 'next/dynamic'
-import type { ComponentType } from 'react'
+import { createElement, type ComponentType } from 'react'
 
 type Demo = ComponentType<Record<string, unknown>>
 
 // Loaded on demand, so one component page does not download every effect.
-const load = (loader: () => Promise<{ default: ComponentType<never> }>) => dynamic(loader as () => Promise<{ default: Demo }>)
+const load = (loader: () => Promise<{ default: ComponentType<never> }>) => dynamic(loader as () => Promise<{ default: Demo }>, { loading: () => createElement('span', { 'aria-hidden': true, className: 'preview-wait' }) })
 
 // Each demo receives the playground's current control values as props.
 export const demos: Record<string, Demo> = {

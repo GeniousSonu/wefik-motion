@@ -34,7 +34,7 @@ export function Reeds() {
     }
   })
   return (
-    <div ref={root} aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 flex h-44 items-end justify-between [mask-image:linear-gradient(90deg,transparent,#000_12%_88%,transparent)] md:h-56">
+    <div ref={root} data-stand aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 flex h-44 items-end justify-between [mask-image:linear-gradient(90deg,transparent,#000_12%_88%,transparent)] md:h-56">
       {Array.from({ length: COUNT }, (_, index) => (
         <span key={index} className="w-[3px] origin-bottom rounded-full bg-gradient-to-t from-transparent via-accent/45 to-accent" style={{ height: `${38 + ((index * 37) % 61)}%` }} />
       ))}

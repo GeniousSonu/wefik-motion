@@ -6,6 +6,9 @@ import { createMcpHandler } from '@modelcontextprotocol/server'
 import { serveStdio } from '@modelcontextprotocol/server/stdio'
 import { createServer } from './server.js'
 
+// Set when the single file on the website is made: see packages/wasp/build.mjs.
+const copiedFrom = process.env.WASP_COPIED_FROM
+
 const { values } = parseArgs({ options: { root: { type: 'string' }, http: { type: 'boolean' }, port: { type: 'string', default: '7331' }, host: { type: 'string', default: '127.0.0.1' }, allow: { type: 'string', multiple: true, default: [] }, help: { type: 'boolean', short: 'h' } } })
 
 if (values.help) {
@@ -20,7 +23,7 @@ if (values.help) {
 `)
 } else if (values.http) {
   // Over HTTP others may be able to call it, so files are only read when a folder is named.
-  const handle = toNodeHandler(createMcpHandler(() => createServer({ root: values.root })))
+  const handle = toNodeHandler(createMcpHandler(() => createServer({ root: values.root, copiedFrom })))
   // Refusing other host names and origins keeps web pages from reaching a server on this machine.
   const names = ['localhost', '127.0.0.1', '[::1]', ...values.allow]
   const [host, origin] = [hostHeaderValidation(names), originValidation(names)]
@@ -33,4 +36,4 @@ if (values.help) {
     const address = http.address()
     console.error(`WASP MCP server at http://${values.host}:${typeof address === 'object' ? address?.port : values.port}/mcp`)
   })
-} else serveStdio(() => createServer({ root: values.root ?? process.cwd() }))
+} else serveStdio(() => createServer({ root: values.root ?? process.cwd(), copiedFrom }))

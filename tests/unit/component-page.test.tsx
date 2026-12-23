@@ -64,3 +64,18 @@ test('manual install includes the CSS a component needs', async () => {
   const { files } = await manualInstall(needy)
   expect(files.find((file) => file.destination.endsWith('.css'))?.source).toContain('@keyframes wefik-spin')
 })
+
+test('names from the code are shown as code, without their backticks', async () => {
+  const { Words } = await import('@/components/docs/Words')
+  const { container } = render(<Words>{'Uses `pageTransition`, once.'}</Words>)
+  expect(container).toHaveTextContent('Uses pageTransition, once.')
+  expect(container.querySelector('code')).toHaveTextContent('pageTransition')
+})
+
+test('every backtick in the catalog has its partner, and descriptions have none', async () => {
+  const { catalog } = await import('@/catalog/index')
+  const { blocks } = await import('../../catalog-blocks/index')
+  // Descriptions also go to search engines and link previews, which show them as they are.
+  for (const item of [...catalog, ...blocks]) expect(item.description, item.name).not.toContain('`')
+  for (const item of [...catalog, ...blocks]) for (const text of [item.about?.use, item.about?.how]) expect((text ?? '').split('`').length % 2, `${item.name}: ${text}`).toBe(1)
+})

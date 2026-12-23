@@ -34,7 +34,7 @@ function SectionHeading({ group, path }: { group: NavGroup; path: string | null 
   // Stays under the filter while its own pages scroll past, so you always know which section you are in.
   const className = 'sticky top-26 z-10 flex h-8 items-center justify-between bg-bg px-3 text-[11px] font-semibold tracking-[0.14em] text-fg uppercase'
   const count = <span className="text-[10px] font-medium tracking-normal text-muted tabular-nums">{group.items.length}</span>
-  if (group.id === 'start') {
+  if (group.items[0]?.href.startsWith('/docs/')) {
     return (
       <p id={id} className={className}>
         {group.label}
@@ -42,7 +42,7 @@ function SectionHeading({ group, path }: { group: NavGroup; path: string | null 
       </p>
     )
   }
-  const href = categoryHref(group.id)
+  const href = categoryHref(group.id as Parameters<typeof categoryHref>[0])
   return (
     <Link id={id} href={href} aria-current={path === href ? 'page' : undefined} className={`${className} group/heading rounded-md hover:bg-raised aria-[current=page]:bg-raised`}>
       <span className="flex items-center gap-1">

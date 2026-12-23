@@ -186,7 +186,7 @@ export default function WaspPage() {
           <p className="leading-7 text-pretty text-muted">The hook brings the core with it. Put its ref on the outer element, and write selectors as if nothing else on the page existed.</p>
           <InstallCommand name="use-wasp" base={siteUrl()} />
           <p className="text-sm text-muted">Add wasp-scroll, wasp-text or wasp-page the same way when you need them. Components that use WASP bring the right files along.</p>
-          <p className="text-sm text-muted">{onNpm ? 'Prefer a package, or not using React? npm install @wefik/wasp.' : 'WASP is also built as a package, @wefik/wasp, with bindings for Vue and Svelte. It is finished and in the repository, and not on npm yet.'}</p>
+          <p className="text-sm text-muted">{onNpm ? 'Prefer a package, or not using React? npm install @wefik/wasp.' : 'WASP is also built as a package, @wefik/wasp, with bindings for Vue and Svelte. It is not on npm yet, so copy the files for now.'}</p>
           <nav aria-label="On this page" className="flex flex-wrap gap-2 pt-2">
             {[...parts, ...['Measured', 'Browsers', 'Frameworks', 'Agents', 'Reference'].map((title) => ({ id: title.toLowerCase(), title }))].map((part) => (
               <a key={part.id} href={`#${part.id}`} className="rounded-full border border-border px-3 py-1.5 text-sm text-muted transition-colors hover:bg-raised hover:text-fg">
@@ -244,7 +244,7 @@ export default function WaspPage() {
           <Table caption="Script time for each frame while scrolling past scrubbed elements, in ms" head={['Elements', ...names(waspResults.scroll)]} rows={byCount(waspResults.scroll)} />
         </div>
         <p className="max-w-3xl text-sm leading-6 text-pretty text-muted">
-          Imports: animate, timeline, stagger and onScroll from WASP; gsap and ScrollTrigger; animate, stagger and scroll from motion; animate from motion/mini; the default export of lenis. Measured on {waspResults.measured} in {waspResults.machine.browser} on {waspResults.machine.processor}, slowed down {waspResults.machine.slowedDown} times to stand in for a phone. Each figure is the middle of {waspResults.machine.runs} runs. Versions: {Object.entries(waspResults.versions).map((each) => each.join(' ')).join(', ')}. The benchmark is in the repository, in the benchmarks folder, so you can run it on your own machine.
+          Imports: animate, timeline, stagger and onScroll from WASP; gsap and ScrollTrigger; animate, stagger and scroll from motion; animate from motion/mini; the default export of lenis. Measured on {waspResults.measured} in {waspResults.machine.browser} on {waspResults.machine.processor}, slowed down {waspResults.machine.slowedDown} times to stand in for a phone. Each figure is the middle of {waspResults.machine.runs} runs. Versions: {Object.entries(waspResults.versions).map((each) => each.join(' ')).join(', ')}.
         </p>
       </section>
 
@@ -274,20 +274,22 @@ export default function WaspPage() {
       <section id="agents" aria-labelledby="agents-title" className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-10">
         <div className="space-y-4">
           <h2 id="agents-title" className="font-display text-3xl font-bold uppercase">
-            Command line and agents
+            Coding agents
           </h2>
-          <p className="leading-7 text-pretty text-muted">The package has a command that sets a project up, checks WASP code for mistakes and carries GSAP or Lenis code over. The same knowledge is there for coding agents through an MCP server, with eight tools for searching, writing and checking.</p>
+          <p className="leading-7 text-pretty text-muted">An MCP server gives your coding agent eight tools: it searches the functions and presets, writes examples, checks WASP code for mistakes and carries GSAP or Lenis code over.</p>
           <p className="leading-7 text-pretty text-muted">The server reads only the project folder you start it in. It never writes a file and never runs code: changes come back as a diff, and your agent asks you as it always does.</p>
-          {!onNpm && <p className="text-sm text-muted">Both come with the npm release. Until then, build them from the packages folder of the repository.</p>}
+          <p className="text-sm text-muted">
+            <Link href="/docs/ai/mcp" className="text-fg underline underline-offset-4">
+              Set up the server
+            </Link>
+            . It is one file, and needs nothing from npm.
+          </p>
         </div>
         <div className="min-w-0 space-y-4">
-          <CodeBlock title="Terminal" code={`npx wasp init
-npx wasp add rise-up --framework vue
-npx wasp validate
-npx wasp migrate src/hero.js`} />
+          <CodeBlock title="Terminal" code={`curl -o wasp-mcp.mjs ${siteUrl()}/wasp/wasp-mcp.mjs`} />
           <CodeBlock title=".mcp.json" code={`{
   "mcpServers": {
-    "wasp": { "command": "npx", "args": ["-y", "@wefik/wasp-mcp"] }
+    "wasp": { "command": "node", "args": ["./wasp-mcp.mjs"] }
   }
 }`} />
         </div>

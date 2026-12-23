@@ -2,8 +2,9 @@ import type { Metadata, Viewport } from 'next'
 import { Big_Shoulders, Geist, Geist_Mono } from 'next/font/google'
 import { Header } from '@/components/docs/Header'
 import { instrumentSerif, jetbrainsMono, sora, spaceGrotesk } from '../fonts'
+import { RouteLine } from '@/components/docs/RouteLine'
 import { SiteHeader } from '@/components/docs/SiteHeader'
-import { githubRepo } from '@/lib/github'
+import { introScript } from '@/lib/intro'
 import { siteName, siteUrl } from '@/lib/seo'
 import { themeScript } from '@/lib/theme'
 import './globals.css'
@@ -26,16 +27,16 @@ export const viewport: Viewport = {
   ],
 }
 
-export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const github = await githubRepo()
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${geist.variable} ${geistMono.variable} ${shoulders.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable} ${sora.variable} ${instrumentSerif.variable}`} suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script dangerouslySetInnerHTML={{ __html: themeScript + introScript }} />
       </head>
       <body className="min-h-dvh font-sans antialiased">
+        <RouteLine />
         <SiteHeader>
-          <Header github={github} />
+          <Header />
         </SiteHeader>
         {children}
       </body>

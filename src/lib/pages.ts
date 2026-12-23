@@ -7,7 +7,7 @@ import type { Category } from '@/catalog/types'
 import { tools } from '@/components/tools/list'
 import { blockHref, blocks } from '../../catalog-blocks/index'
 import type { SearchItem } from './search'
-import { categoryCopy } from './seo'
+import { categoryCopy, guidePicture } from './seo'
 
 /** Categories in the order they are shown. */
 export const categories = (Object.keys(categoryLabels) as Category[]).filter((category) => catalog.some((item) => item.category === category))
@@ -19,7 +19,7 @@ type Page = SearchItem & { href: string; added?: string }
 
 /** Every page worth finding, for the search box, the sitemap and llms.txt alike. */
 export const pages: Page[] = [
-  ...guides.map(([slug, title, description]) => ({ name: slug, title, description, category: 'start' as const, href: `/docs/${slug}` })),
+  ...guides.map(([slug, title, description]) => ({ name: guidePicture(slug), title, description, category: 'start' as const, href: `/docs/${slug}` })),
   { name: 'wasp', title: 'WEFIK WASP animation engine', description: 'Tweens, timelines, scroll triggers, gestures, springs, text and page transitions, with no dependencies.', category: 'wasp', tags: ['gsap alternative', 'lenis', 'smooth scroll', 'timeline', 'scrolltrigger', 'easing'], href: '/wasp' },
   { name: 'wasp-studio', title: 'WEFIK WASP Studio', description: 'Adjust thirty animation presets, line up a timeline and copy the code.', category: 'wasp', tags: ['playground', 'animation editor', 'easing', 'spring', 'code generator'], href: '/wasp/studio' },
   ...tools.map(({ name, title, description, tags }) => ({ name, title, description, tags, category: 'tools' as const, href: `/tools/${name}` })),

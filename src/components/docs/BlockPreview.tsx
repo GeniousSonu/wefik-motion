@@ -97,7 +97,8 @@ export function BlockPreview({ name }: { name: string }) {
           </div>
         )}
         <div ref={stage} className={`relative overflow-hidden rounded-xl border border-border bg-code ${desktop ? '' : 'mx-auto'}`} style={unmeasured ? { width: '100%', height: '100%' } : { width: shown, height: height * scale }}>
-          <iframe key={revision} title="Block preview" src={path} className="block origin-top-left border-0" style={{ width: Math.round(shown / scale), height, transform: `scale(${scale})` }} />
+          <span aria-hidden="true" className="preview-wait absolute inset-0" />
+          <iframe key={revision} title="Block preview" src={path} className="relative block origin-top-left border-0" style={{ width: Math.round(shown / scale), height, transform: `scale(${scale})` }} />
         </div>
         {desktop && (
           <ResizeHandle

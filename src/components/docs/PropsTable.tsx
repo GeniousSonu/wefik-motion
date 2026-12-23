@@ -1,4 +1,5 @@
 import type { PropDoc } from '@/catalog/types'
+import { Words } from './Words'
 
 export function PropsTable({ props }: { props: PropDoc[] }) {
   return (
@@ -19,7 +20,7 @@ export function PropsTable({ props }: { props: PropDoc[] }) {
               <th scope="row" className="px-4 py-2.5 font-mono font-medium">{prop.name}</th>
               <td className="px-4 py-2.5 font-mono text-muted">{prop.type}</td>
               <td className="px-4 py-2.5 font-mono text-muted">{prop.default ?? '—'}</td>
-              <td className="px-4 py-2.5 text-muted">{prop.description}</td>
+              <td className="px-4 py-2.5 text-muted"><Words>{prop.description}</Words></td>
             </tr>
           ))}
         </tbody>

@@ -2,7 +2,8 @@
 
 import { useCallback, useMemo, type RefObject } from 'react'
 import { LineFigure } from '@/components/ui/line-figure'
-import { Cam, clamp, disposer, facing, fit, mk, open, pointer, poly, prism, proj, put, register, ringAt, rings, rrect, solid, spring, stepS, type Mount, type Point, type Stop } from '@/lib/wefik/iso'
+import { clamp, disposer, facing, mk, open, pointer, poly, prism, proj, put, register, ringAt, rings, rrect, solid, spring, stepS, type Mount, type Point, type Stop } from '@/lib/wefik/iso'
+import { onCanvas, snug } from './onCanvas'
 import { useLatest } from './useLatest'
 
 /* What one install puts in a project, one layer per file. The first is the component itself, on top. */
@@ -11,8 +12,7 @@ const W = 112, D = 82, T = 6, CLOSED = 6, OPEN = 24
 export type FilesApi = { show: (index: number) => void }
 
 function view(n: number) {
-  const C = Cam(45, 0.5, 1.5)
-  fit(C, [[0, 0, 0], [W, D, 0], [W, 0, 0], [0, D, 0], [0, 0, (n - 1) * (OPEN + T) + T]], 200, 166)
+  const C = snug([[0, 0, 0], [W, D, 0], [W, 0, 0], [0, D, 0], [0, 0, (n - 1) * (OPEN + T) + T]])
   return { C, P: proj(C) }
 }
 
@@ -25,7 +25,8 @@ export function Files({ count, apiRef, onPick, className }: { count: number; api
   }, [count])
 
   const mount = useCallback<Mount>(
-    ({ stage, svg, read }) => {
+    (area, value) =>
+      onCanvas(({ stage, svg, read }) => {
       const bag = disposer()
       const { C, P } = view(count)
       const front = facing(C)
@@ -74,9 +75,9 @@ export function Files({ count, apiRef, onPick, className }: { count: number; api
       bag.add(pointer(stage, { move: (p) => choose(hit(p)), leave: () => choose(-1) }))
       bag.add(() => { apiRef.current = null; svg.replaceChildren() })
       return { set: () => {}, destroy: bag.dispose }
-    },
+    })(area, value),
     [count, apiRef, latest],
   )
 
-  return <LineFigure name="File stack" mount={mount} range={[0, 0, 0]} tour={tour} className={className} />
+  return <LineFigure name="File stack" mount={mount} showLabel={false} range={[0, 0, 0]} tour={tour} className={className} />
 }

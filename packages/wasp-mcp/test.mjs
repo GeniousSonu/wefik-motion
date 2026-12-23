@@ -3,11 +3,13 @@ import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { mkdtempSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client'
 import { StdioClientTransport } from '@modelcontextprotocol/client/stdio'
 
-const server = join(import.meta.dirname, 'dist/index.js')
+// Another file can be named, such as the single one the website hands out: node test.mjs ../../public/wasp/wasp-mcp.mjs
+const server = resolve(process.argv[2] ?? join(import.meta.dirname, 'dist/index.js'))
+const copied = Boolean(process.argv[2])
 const root = mkdtempSync(join(tmpdir(), 'wasp-mcp-'))
 const outside = mkdtempSync(join(tmpdir(), 'wasp-out-'))
 writeFileSync(join(outside, 'secret.js'), 'const secret = 1')
@@ -37,6 +39,14 @@ async function tryAll(transport, files) {
   assert.match((await call('wasp_validate', { code: "import { nope } from '@wefik/wasp'" })).text, /nothing called "nope"/)
   assert.match((await call('wasp_optimize', { code: "animate('.a', { width: [0, 1] })" })).text, /scaleX/)
   assert.match((await call('wasp_migrate', { code: "gsap.to('.a', { x: 1 })" })).text, /\+animate\('.a'/)
+  if (copied) {
+    // Nothing may send people to a package they cannot install.
+    const answers = [await call('wasp_generate', { preset: 'rise-up', framework: 'react' }), await call('wasp_get_example', { name: 'onScroll' }), await call('wasp_migrate', { code: "gsap.to('.a', { x: 1 })" }), await call('wasp_search', { query: 'install' })]
+    for (const { text } of answers) assert.ok(!/@wefik\/wasp|npm install/.test(text), text)
+    assert.match(answers[0].text, /from '@\/lib\/wefik\/wasp-presets'[\s\S]*from '@\/hooks\/wefik\/use-wasp'/)
+    for (const { uri } of (await client.listResources()).resources) assert.doesNotMatch((await client.readResource({ uri })).contents[0].text, /@wefik\/wasp|npm install/, uri)
+    assert.match((await call('wasp_validate', { code: "import { nope } from '@/lib/wefik/wasp'" })).text, /nothing called "nope"/)
+  }
   if (files) {
     assert.match((await call('wasp_migrate', { file: 'a.js' })).text, /--- a\/a\.js/)
     const found = await call('wasp_analyze')

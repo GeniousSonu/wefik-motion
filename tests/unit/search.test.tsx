@@ -81,7 +81,7 @@ test('results are grouped under headings, and arrows follow what is on screen', 
   ] as const
   render(<SearchDialog items={[...mixed]} />)
   await userEvent.click(screen.getByRole('button', { name: /search/i }))
-  expect(screen.getAllByRole('group').map((group) => group.getAttribute('aria-label'))).toEqual(['Start here', 'Backgrounds', 'Navigation'])
+  expect(screen.getAllByRole('group').map((group) => group.getAttribute('aria-label'))).toEqual(['Docs', 'Backgrounds', 'Navigation'])
   expect(screen.getAllByRole('option').map((option) => option.textContent)).toEqual(['Installation↵', 'Aurora', 'Aurora Two', 'Glass Dock'])
   await userEvent.type(screen.getByRole('combobox'), '{ArrowDown}{ArrowDown}{Enter}')
   expect(push).toHaveBeenCalledWith('/backgrounds/aurora-2')

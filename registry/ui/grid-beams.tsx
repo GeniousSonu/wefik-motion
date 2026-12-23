@@ -86,7 +86,7 @@ export function GridBeams({
           <rect
             key={i}
             className="wefik-gb-beam"
-            y={`calc(${frac * 100}% - 1px)`}
+            y={`${frac * 100}%`}
             width={beamWidth}
             height="1.5"
             fill={`url(#${id}-bh)`}
@@ -101,7 +101,7 @@ export function GridBeams({
           <rect
             key={i}
             className="wefik-gb-beam"
-            x={`calc(${frac * 100}% - 1px)`}
+            x={`${frac * 100}%`}
             y="0"
             width="1.5"
             height={beamWidth}
