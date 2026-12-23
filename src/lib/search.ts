@@ -2,7 +2,7 @@ import { categoryLabels } from '@/catalog/categories'
 import type { ComponentMeta } from '@/catalog/types'
 
 /** Kinds of page that are not components, with the heading they are listed under. */
-export const pageKinds = { start: 'Start here', wasp: 'WASP', tools: 'Tools', blocks: 'Blocks', 'landing-pages': 'Landing pages' } as const
+export const pageKinds = { start: 'Docs', wasp: 'WASP', tools: 'Tools', blocks: 'Blocks', 'landing-pages': 'Landing pages' } as const
 
 export type SearchItem = Pick<ComponentMeta, 'name' | 'title' | 'description'> & {
   /** A component's category, or the kind of page it is. */

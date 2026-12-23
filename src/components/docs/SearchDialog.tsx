@@ -78,7 +78,7 @@ export function SearchDialog({ items: given, source }: { items: SearchItem[]; so
         className="flex h-8 items-center gap-2 rounded-lg px-2.5 whitespace-nowrap text-muted transition-colors hover:bg-raised hover:text-fg lg:w-40 lg:pr-1"
       >
         <Icon name="search" className="size-4" />
-        <span className="sr-only md:not-sr-only">Search</span>
+        <span className="sr-only lg:not-sr-only">Search</span>
         <kbd aria-hidden="true" className="ml-auto hidden h-6 items-center gap-1 rounded-md border border-border bg-bg px-1.5 font-sans text-xs font-medium lg:inline-flex">
           <Icon name="command" className="size-3" />K
         </kbd>
