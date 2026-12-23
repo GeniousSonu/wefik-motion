@@ -11,6 +11,7 @@ import { Playground } from './Playground'
 import { PropsTable } from './PropsTable'
 import { Related } from './Related'
 import { Segmented } from './Segmented'
+import { Words } from './Words'
 import { breadcrumbs, categoryCopy, jsonLd, siteUrl } from '@/lib/seo'
 import { factsOf } from '@/lib/tech'
 import { techText } from '@/lib/tech-names'
@@ -22,7 +23,7 @@ const anchor = (title: string) => title.toLowerCase().replaceAll(' ', '-')
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="space-y-4">
+    <section className="min-w-0 space-y-4">
       <h2 id={anchor(title)} className="font-display text-2xl font-bold uppercase">
         {title}
       </h2>
@@ -107,10 +108,10 @@ export async function ComponentPage({ item }: { item: ComponentMeta }) {
         {item.about && (
           <div className="grid gap-8 md:grid-cols-2">
             <Section title="When to use it">
-              <p className="leading-7 text-pretty text-muted">{item.about.use}</p>
+              <p className="leading-7 text-pretty text-muted"><Words>{item.about.use}</Words></p>
             </Section>
             <Section title="How it works">
-              <p className="leading-7 text-pretty text-muted">{item.about.how}</p>
+              <p className="leading-7 text-pretty text-muted"><Words>{item.about.how}</Words></p>
             </Section>
           </div>
         )}

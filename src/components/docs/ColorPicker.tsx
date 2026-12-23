@@ -41,9 +41,10 @@ export function ColorPicker({ label, value, onChange }: { label: string; value: 
         className={`${controlRow} w-full cursor-pointer`}
       >
         <span>{label}</span>
-        <span className="flex items-center gap-2">
-          <span className="font-mono font-medium">{value || 'none'}</span>
-          <span className="size-6 rounded-md ring-1 ring-fg/20 ring-inset" style={{ background: value }} />
+        <span className="flex min-w-0 items-center gap-2">
+          {/* A colour written out in full takes two small lines. */}
+          <span className={`text-right font-mono font-medium ${value.length > 9 ? 'text-xs leading-4 break-all' : ''}`}>{value || 'none'}</span>
+          <span className="size-6 shrink-0 rounded-md ring-1 ring-fg/20 ring-inset" style={{ background: value }} />
         </span>
       </button>
       {open && (

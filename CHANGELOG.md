@@ -25,6 +25,7 @@
 - With some fonts the header was a few pixels wider than a tablet screen.
 - The editor on the homepage did not say what was wrong in Safari.
 - Long file names in code blocks were cut off on small phones.
+- Names from the code are shown as code on component pages, without stray backticks, and long colour values fit their row.
 
 ### WASP
 
