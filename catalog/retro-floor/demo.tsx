@@ -9,9 +9,9 @@ export default function RetroFloorDemo(props: RetroFloorProps) {
         <p className="text-xs tracking-[0.4em] text-pink-400 uppercase" style={{ fontVariantNumeric: 'tabular-nums' }}>
           Wefik&nbsp;Records
         </p>
-        <h1 className="text-5xl font-black uppercase leading-none tracking-tight">
+        <h2 className="text-5xl font-black uppercase leading-none tracking-tight">
           Neon nights
-        </h1>
+        </h2>
         <p className="text-pink-300 text-sm tracking-widest uppercase">Volume III out now</p>
       </div>
     </RetroFloor>

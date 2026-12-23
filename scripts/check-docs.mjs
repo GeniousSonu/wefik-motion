@@ -2,6 +2,7 @@
 //   - every documented prop exists, with the default the page gives, and every prop is documented
 //   - every prop a component takes is used by it
 //   - every example compiles
+//   - no demo brings a second main heading into the page
 //   - no demo sets a prop again after {...props}, which would leave that control dead
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -77,6 +78,7 @@ try {
       if (said !== undefined && real !== undefined && /^['"\d[-]|^(?:true|false)$/.test(real) && !real.startsWith("'var(") && plain(said) !== plain(real)) problems.push(`${name}: says "${prop}" is ${said} by default, but it is ${real.slice(0, 60)}`)
     }
     if (!existsSync(join(root, demo))) continue
+    if (demo.startsWith('catalog/') && /<h1[\s>]/.test(read(demo))) problems.push(`${name}: the demo has an h1, but the page around it already has one`)
     const controls = find(source, (node) => ts.isPropertyAssignment(node) && node.name.getText() === 'prop' && ts.isStringLiteral(node.initializer)).map((node) => node.initializer.text)
     const page = ts.createSourceFile(demo, read(demo), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
     // One the demo takes by name is its own to pass on.

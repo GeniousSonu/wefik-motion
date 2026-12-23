@@ -8,9 +8,9 @@ export default function ScrollProgressDemo(props: ScrollProgressProps) {
       <ScrollProgress {...props} />
 
       <div className="mx-auto max-w-xl px-6 pt-16">
-        <h1 className="mb-6 font-[family-name:var(--font-instrument-serif)] text-3xl font-normal tracking-tight text-neutral-900 dark:text-neutral-100">
+        <h2 className="mb-6 font-[family-name:var(--font-instrument-serif)] text-3xl font-normal tracking-tight text-neutral-900 dark:text-neutral-100">
           The Long Read
-        </h1>
+        </h2>
         <p className="mb-8 text-sm font-medium uppercase tracking-widest text-neutral-600 dark:text-neutral-400">12 min read</p>
 
         {[

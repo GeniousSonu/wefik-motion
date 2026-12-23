@@ -11,9 +11,9 @@ export default function BlendCursorDemo(props: BlendCursorProps) {
     >
       <div className="space-y-6 text-center text-white select-none">
         <p className="text-xs tracking-[0.3em] text-neutral-400 uppercase"><Hint mouse="Move your cursor" touch="Swipe sideways" /></p>
-        <h1 className="text-5xl font-bold leading-tight">
+        <h2 className="text-5xl font-bold leading-tight">
           Colour inversion<br />in real time
-        </h1>
+        </h2>
         <div className="flex gap-4 justify-center">
           <a href="#" className="px-6 py-2 rounded-full border border-white/30 hover:bg-white hover:text-black transition-colors">
             Hover me
