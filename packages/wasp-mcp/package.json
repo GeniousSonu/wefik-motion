@@ -1,0 +1,16 @@
+{
+  "name": "@wefik/wasp-mcp",
+  "version": "0.1.0",
+  "description": "MCP server for WASP: gives coding agents the presets, the API and checks for animation code.",
+  "license": "MIT",
+  "type": "module",
+  "repository": { "type": "git", "url": "git+https://github.com/wefikofficial/wefik-motion.git", "directory": "packages/wasp-mcp" },
+  "keywords": ["mcp", "animation", "wasp", "wefik"],
+  "engines": { "node": ">=20" },
+  "bin": { "wasp-mcp": "./dist/index.js" },
+  "exports": { ".": "./dist/server.js" },
+  "files": ["dist", "README.md", "LICENSE"],
+  "scripts": { "build": "tsc -p .", "test": "node test.mjs" },
+  "dependencies": { "@modelcontextprotocol/node": "^2.0.0", "@modelcontextprotocol/server": "^2.6.0", "@wefik/wasp": "workspace:^", "zod": "^4.6.7" },
+  "devDependencies": { "@modelcontextprotocol/client": "^2.0.0", "@types/node": "^22", "typescript": "^6" }
+}
