@@ -24,6 +24,7 @@ jobs:
       - run: pnpm test
       - run: pnpm build
       - run: pnpm --filter @wefik/wasp-mcp build && pnpm --filter @wefik/wasp-mcp test
+      - run: node packages/wasp-mcp/test.mjs public/wasp/wasp-mcp.mjs
       - run: pnpm exec playwright install --with-deps
       - run: pnpm e2e
       - run: pnpm test:install
