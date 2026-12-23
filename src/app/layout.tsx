@@ -1,9 +1,10 @@
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import { Big_Shoulders, Geist, Geist_Mono } from 'next/font/google'
 import { Header } from '@/components/docs/Header'
 import { instrumentSerif, jetbrainsMono, sora, spaceGrotesk } from '../fonts'
 import { SiteHeader } from '@/components/docs/SiteHeader'
 import { githubRepo } from '@/lib/github'
+import { siteName, siteUrl } from '@/lib/seo'
 import { themeScript } from '@/lib/theme'
 import './globals.css'
 
@@ -12,8 +13,17 @@ const geistMono = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono'
 const shoulders = Big_Shoulders({ subsets: ['latin'], variable: '--font-shoulders', adjustFontFallback: false })
 
 export const metadata: Metadata = {
-  title: { default: 'Wefik Motion', template: '%s · Wefik Motion' },
+  metadataBase: new URL(siteUrl()),
+  title: { default: siteName, template: `%s · ${siteName}` },
   description: 'Animated React components you can install one at a time.',
+  applicationName: siteName,
+}
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
+    { media: '(prefers-color-scheme: dark)', color: '#09090b' },
+  ],
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {

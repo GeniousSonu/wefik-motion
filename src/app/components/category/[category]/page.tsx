@@ -1,35 +1,37 @@
 import type { Metadata } from 'next'
 import { notFound, permanentRedirect } from 'next/navigation'
 import { categoryLabels } from '@/catalog/categories'
+import { componentHref } from '@/catalog/href'
 import { catalog } from '@/catalog/index'
+import type { Category } from '@/catalog/types'
 import { CardGrid } from '@/components/docs/CardGrid'
+import { ListData } from '@/components/docs/ListData'
+import { listing, PageIntro } from '@/components/docs/PageIntro'
+import { categories } from '@/lib/pages'
+import { categoryCopy, pageMetadata } from '@/lib/seo'
 
 export const dynamicParams = false
 
-export function generateStaticParams() {
-  return [...new Set(catalog.map((item) => item.category))].map((category) => ({ category }))
-}
+export const generateStaticParams = () => categories.map((category) => ({ category }))
 
-type Props = { params: Promise<{ category: string }> }
+type Props = { params: Promise<{ category: Category }> }
 
-const items = async ({ params }: Props) => {
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { category } = await params
-  return catalog.filter((item) => item.category === category)
+  const copy = categoryCopy[category]
+  return copy ? pageMetadata({ title: copy.title, description: copy.text, path: `/components/category/${category}`, picture: `category-${category}` }) : {}
 }
 
-export async function generateMetadata(props: Props): Promise<Metadata> {
-  const [first] = await items(props)
-  return { title: first && categoryLabels[first.category] }
-}
-
-export default async function CategoryPage(props: Props) {
-  const found = await items(props)
-  if (!found.length) notFound()
-  if (found[0].category === 'backgrounds') permanentRedirect('/backgrounds')
+export default async function CategoryPage({ params }: Props) {
+  const { category } = await params
+  const items = catalog.filter((item) => item.category === category)
+  if (!items.length) notFound()
+  if (category === 'backgrounds') permanentRedirect('/backgrounds')
   return (
-    <main className="mx-auto max-w-5xl space-y-8 px-4 py-10 md:px-8">
-      <h1 className="font-display text-5xl font-extrabold uppercase">{categoryLabels[found[0].category]}</h1>
-      <CardGrid items={found} />
+    <main className={listing}>
+      <ListData name={categoryCopy[category].title} trail={[['Components', '/components'], [categoryLabels[category], `/components/category/${category}`]]} items={items.map((item) => ({ title: item.title, href: componentHref(item) }))} />
+      <PageIntro title={categoryLabels[category]}>{categoryCopy[category].text}</PageIntro>
+      <CardGrid items={items} heading="h2" />
     </main>
   )
 }

@@ -4,7 +4,7 @@ import { SelectRow } from './SelectRow'
 import { controlRow } from './control-row'
 
 // The field is transparent: the row is what you see, and it shows the focus ring.
-const bare = 'min-w-0 flex-1 bg-transparent text-right font-medium outline-none focus-visible:outline-none!'
+const bare = 'h-8 min-w-0 flex-1 bg-transparent text-right font-medium outline-none focus-visible:outline-none!'
 const ticks = [10, 20, 30, 40, 50, 60, 70, 80, 90]
 
 export function ControlField({ control, value, onChange }: { control: Control; value: unknown; onChange: (value: unknown) => void }) {
@@ -19,7 +19,7 @@ export function ControlField({ control, value, onChange }: { control: Control; v
       {control.type === 'boolean' && (
         <input
           type="checkbox"
-          className="relative h-5 w-9 shrink-0 cursor-pointer appearance-none rounded-full bg-fg/15 transition-colors before:absolute before:top-0.5 before:left-0.5 before:size-4 before:rounded-full before:bg-bg before:transition-transform checked:bg-accent checked:before:translate-x-4"
+          className="relative h-7 w-12 shrink-0 cursor-pointer appearance-none rounded-full bg-fg/15 transition-colors before:absolute before:top-0.5 before:left-0.5 before:size-6 before:rounded-full before:bg-bg before:transition-transform checked:bg-accent checked:before:translate-x-5"
           checked={Boolean(value)}
           onChange={(e) => onChange(e.target.checked)}
         />

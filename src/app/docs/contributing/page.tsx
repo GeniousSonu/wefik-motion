@@ -1,8 +1,8 @@
-import type { Metadata } from 'next'
+import { guideMetadata } from '@/lib/guide-metadata'
 import { CodeBlock } from '@/components/docs/CodeBlock'
 import { readSource } from '@/lib/source'
 
-export const metadata: Metadata = { title: 'Contributing' }
+export const metadata = guideMetadata('contributing')
 
 export default async function Contributing() {
   return (

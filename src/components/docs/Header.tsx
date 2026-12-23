@@ -1,5 +1,4 @@
 import Link from 'next/link'
-import { catalog } from '@/catalog/index'
 import { guides } from '@/catalog/navigation'
 import type { GithubRepo } from '@/lib/github'
 import { GithubLink } from './GithubLink'
@@ -9,10 +8,8 @@ import { NavLinks } from './NavLinks'
 import { SearchDialog } from './SearchDialog'
 import { ThemeToggle } from './ThemeToggle'
 
-const items = [
-  ...guides.map(([slug, title]) => ({ name: slug, title, description: 'Guide', category: 'start' as const, href: `/docs/${slug}` })),
-  ...catalog.map(({ name, title, description, category }) => ({ name, title, description, category })),
-]
+// The guides are there at once; the rest of the library arrives when the box is first opened.
+const items = guides.map(([slug, title, description]) => ({ name: slug, title, description, category: 'start' as const, href: `/docs/${slug}` }))
 
 export function Header({ github }: { github?: GithubRepo | null }) {
   return (
@@ -26,7 +23,7 @@ export function Header({ github }: { github?: GithubRepo | null }) {
         <div data-tools className="ml-auto flex items-center rounded-xl border border-border bg-surface p-1">
           <ThemeToggle />
           <span data-divider aria-hidden="true" className="mx-1.5 h-5 w-px bg-fg/15" />
-          <SearchDialog items={items} />
+          <SearchDialog items={items} source="/search.json" />
         </div>
         {github && (
           <span className="hidden md:inline-flex">

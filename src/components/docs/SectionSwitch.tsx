@@ -6,9 +6,8 @@ import { Tooltip, type TooltipSide } from './Tooltip'
 const sections: { href: string; label: string; icon: IconName; side: TooltipSide }[] = [
   { href: '/components', label: 'Components', icon: 'components', side: 'bottom-start' },
   { href: '/backgrounds', label: 'Backgrounds', icon: 'image', side: 'bottom' },
-  { href: '/templates', label: 'Templates', icon: 'templates', side: 'bottom' },
   { href: '/blocks', label: 'Blocks', icon: 'blocks', side: 'bottom' },
-  { href: '/landing-pages', label: 'Landing Page', icon: 'landing', side: 'bottom-end' },
+  { href: '/landing-pages', label: 'Landing pages', icon: 'landing', side: 'bottom-end' },
 ]
 
 /** One icon for each part of the library, with the one you are in picked out. */
