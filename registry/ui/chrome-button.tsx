@@ -47,7 +47,7 @@ function Sparkles({ color }: { color: string }) {
   )
 }
 
-export function ChromeButton({ label = 'Get Started', viewMode = 'text', textColor = '#8a8a8a', speed = 0.6, onClick, onPointerDown, className, style, disabled, type = 'button', ...props }: ChromeButtonProps) {
+export function ChromeButton({ label = 'Get Started', viewMode = 'text', textColor = '#8a8a8a', speed = 0.6, onClick, onPointerDown, onPointerEnter, onPointerLeave, onPointerUp, onBlur, className, style, disabled, type = 'button', ...props }: ChromeButtonProps) {
   const motionSafe = useMotionSafe()
   const [hovered, setHovered] = useState(false)
   const [pressed, setPressed] = useState(false)
@@ -168,11 +168,11 @@ export function ChromeButton({ label = 'Get Started', viewMode = 'text', textCol
           disabled={disabled}
           aria-label={label}
           onClick={click}
-          onPointerEnter={() => setHovered(true)}
-          onPointerLeave={() => (setHovered(false), setPressed(false))}
+          onPointerEnter={(event) => (setHovered(true), onPointerEnter?.(event))}
+          onPointerLeave={(event) => (setHovered(false), setPressed(false), onPointerLeave?.(event))}
           onPointerDown={(event) => (setPressed(true), onPointerDown?.(event))}
-          onPointerUp={() => setPressed(false)}
-          onBlur={() => setPressed(false)}
+          onPointerUp={(event) => (setPressed(false), onPointerUp?.(event))}
+          onBlur={(event) => (setPressed(false), onBlur?.(event))}
           style={{ ...layer, background: 'transparent', border: 'none', cursor: disabled ? 'not-allowed' : 'pointer', outline: 'none', zIndex: 40, transform: 'translateZ(25px)', overflow: 'hidden', borderRadius: 100 }}
           className="focus-visible:shadow-[0_0_0_2px_#737373]"
         >

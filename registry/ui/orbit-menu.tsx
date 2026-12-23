@@ -45,7 +45,10 @@ export function OrbitMenu({ items, radius = 104, arc = 180, label = 'Quick menu'
       {...props}
       aria-label={label}
       className={cn('relative inline-grid size-14 place-items-center', className)}
-      onBlur={(event) => !event.currentTarget.contains(event.relatedTarget) && setOpen(false)}
+      onBlur={(event) => {
+        props.onBlur?.(event)
+        if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false)
+      }}
       onKeyDown={(event) => {
         onKeyDown?.(event)
         if (event.key === 'Escape' && open) close()

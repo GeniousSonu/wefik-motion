@@ -5,6 +5,7 @@ import { useOnScreen } from '@/hooks/wefik/use-on-screen'
 import { cn } from '@/lib/utils'
 
 const styleId = 'wefik-helix-loader-style'
+// With reduced motion the dots are paused, not stopped: the delays then hold them apart in a still helix.
 const css = `
 @keyframes wefik-helix {
   0%, 100% { transform: translateY(calc(var(--s) * -0.38)) scale(1); opacity: 1; }
@@ -18,7 +19,7 @@ const css = `
 .wefik-helix-dot[data-strand="b"] { animation-delay: calc(var(--T) * (var(--i) * -0.07 - 0.5)); }
 .wefik-helix-rung { position: absolute; left: 50%; top: 50%; width: max(1.5px, calc(var(--s) * 0.02)); height: calc(var(--s) * 0.76); background: currentColor; opacity: 0.25; transform: translate(-50%, -50%); animation: wefik-helix-rung var(--T) ease-in-out infinite; animation-delay: calc(var(--T) * var(--i) * -0.07); }
 .wefik-helix[data-active="false"] * { animation-play-state: paused; }
-@media (prefers-reduced-motion: reduce) { .wefik-helix * { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .wefik-helix * { animation-play-state: paused !important; } }
 `
 
 export type HelixLoaderProps = Omit<React.HTMLAttributes<HTMLSpanElement>, 'children'> & {
