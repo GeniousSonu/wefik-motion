@@ -6,6 +6,11 @@ export const clickConfetti: ComponentMeta = {
   description: 'Coloured paper is thrown up from the click and tumbles back down under gravity.',
   category: 'cursor',
   addedIn: '0.3.0',
+  tags: ['confetti', 'celebration', 'success animation', 'party popper', 'reward', 'gamification'],
+  about: {
+    use: 'Save it for moments worth marking, such as a completed onboarding checklist, a first sale or a birthday message. Fired on every ordinary click it soon grates. Pieces are clipped to the wrapper, so give it a generous area around the trigger. It answers presses only and cannot be fired from code.',
+    how: 'Each press creates up to 60 small coloured spans and animates them up, then down, with three Web Animations keyframes that imitate gravity. There is no canvas, physics engine or loop, and elements are deleted when done, so very high counts on slow phones are the main cost. It works on touch and does nothing under reduced motion.',
+  },
   playable: true,
   dependencies: [],
   registryDependencies: ['utils', 'use-motion-safe'],

@@ -6,6 +6,11 @@ export const vortexCard: ComponentMeta = {
   description: 'A dark card with a hot glow rising from below and a funnel of fine lines. Glossy orbs carrying icons drift in from the edges and fall into it, and the panel with the words leans towards the pointer.',
   category: 'cards',
   addedIn: '0.3.0',
+  tags: ['dark feature card', 'orbiting icons', 'funnel animation', 'glow card', '3d tilt', 'bento grid'],
+  about: {
+    use: 'Suited to a bento grid or a feature section making a point about things flowing into one place, such as habits in a journalling app, data sources in an analytics product or tools in an automation service. It is large and dark by design, so it sits poorly among light, compact cards.',
+    how: 'Glow and funnel are gradients and static SVG; up to six orbs fall on CSS keyframes, each circled by small sparks. A pointermove listener tilts the text panel only for mouse users. Animations pause off screen and in hidden tabs, and reduced motion holds them paused and stops the tilt. Touch devices see the fall without any lean.',
+  },
   dependencies: [],
   registryDependencies: ['utils', 'use-motion-safe', 'use-on-screen'],
   files: [{ path: 'registry/ui/vortex-card.tsx', type: 'registry:ui' }],

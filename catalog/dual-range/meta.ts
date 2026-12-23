@@ -7,6 +7,11 @@ export const dualRange: ComponentMeta = {
   category: 'inputs',
   group: 'Range',
   addedIn: '0.3.0',
+  tags: ['price filter', 'min max slider', 'two handle slider', 'range selector', 'double slider', 'interval'],
+  about: {
+    use: 'The control for filtering between two bounds: price on a shop listing, age on a search form, a time window in analytics. minGap stops the handles crossing or meeting. The chrome variant is showy, so set the plain one inside a filter sidebar. For a single value, choose another range input.',
+    how: 'Each thumb is its own labelled slider with keyboard support, and pressing the track moves the nearer one, by mouse or finger. It is plain DOM and CSS with no motion library. The chrome look adds rising sparkle dots that animate continuously and gains colour on hover or focus. Reduced motion holds the sparkles still.',
+  },
   dependencies: [],
   registryDependencies: ['utils', 'range'],
   files: [{ path: 'registry/ui/dual-range.tsx', type: 'registry:ui' }],

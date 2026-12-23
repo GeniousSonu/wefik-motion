@@ -6,6 +6,11 @@ export const cubeLoader: ComponentMeta = {
   description: 'A wireframe cube turning in real 3D, with a solid cube spinning the other way inside it.',
   category: 'loaders',
   addedIn: '0.3.0',
+  tags: ['3d spinner', 'wireframe', 'css 3d transforms', 'rotating box', 'geometric loader', 'loading animation'],
+  about: {
+    use: 'Fits products that deal in objects and space: a 3D model viewer fetching a mesh, a storage or packaging app, a blockchain explorer waiting on a block. It occupies a square of its own, so it belongs in an empty panel or a full-page wait and not beside a line of text, where Ring Loader fits.',
+    how: 'Twelve plain spans form two nested cubes using CSS preserve-3d and perspective; the outer tumbles slowly and the solid core spins the other way. The browser composites the transforms without any script per frame, canvas or library. Colour follows the surrounding text unless set. It pauses off screen, and reduced motion holds the cube at a fixed angle.',
+  },
   dependencies: [],
   registryDependencies: ['utils', 'use-on-screen'],
   files: [{ path: 'registry/ui/cube-loader.tsx', type: 'registry:ui' }],

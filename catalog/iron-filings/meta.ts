@@ -6,6 +6,11 @@ export const ironFilings: ComponentMeta = {
   description: 'A grid of tiny needles that line up with drifting magnetic poles, like iron filings round a magnet. Your pointer is a pole too, and a click flips it.',
   category: 'backgrounds',
   addedIn: '0.3.0',
+  tags: ['magnetic field', 'needle grid', 'interactive background', 'physics', 'compass needles', 'monochrome'],
+  about: {
+    use: 'Speaks to science, engineering, research and hardware subjects, or any page about attraction and alignment: recruitment, matching, search. The restraint of it lets dark text on pale presets stay readable. If you want colour and playfulness from a similar grid of marks, pick Shape Grid instead.',
+    how: 'Each cell draws a short needle on Canvas 2D, turned towards the summed pull of a few drifting poles and your pointer, with some inertia. A click or tap flips the pointer\'s polarity. Work scales with the number of needles, so tighter spacing costs more. Off screen it stops; reduced motion settles the field into a still.',
+  },
   fill: true,
   dependencies: [],
   registryDependencies: ['utils'],

@@ -7,6 +7,11 @@ export const colorPicker: ComponentMeta = {
   category: 'inputs',
   group: 'Color',
   addedIn: '0.2.0',
+  tags: ['colour selector', 'hex input', 'eyedropper', 'swatches', 'alpha slider', 'theme customiser'],
+  about: {
+    use: 'Drop it into a settings screen, theme editor or drawing tool where users choose a colour by eye and may want it again. It is a full panel, so place it in a popover you control. For a short fixed palette, a row of radio buttons is simpler and quicker to use.',
+    how: 'Three tabs offer a grid, a spectrum and channel sliders, with hex entry, opacity, saved swatches and an eyedropper where the browser has EyeDropper. It works controlled or uncontrolled and reports hex strings. Colour maths installs alongside; no packages. Saved swatches last only while mounted. Spectrum and sliders accept touch and keys.',
+  },
   dependencies: [],
   registryDependencies: ['utils', 'color'],
   files: [{ path: 'registry/ui/color-picker.tsx', type: 'registry:ui' }],

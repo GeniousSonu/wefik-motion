@@ -7,6 +7,11 @@ export const glassSearch: ComponentMeta = {
   category: 'liquid-glass',
   fill: true,
   addedIn: '0.2.0',
+  tags: ['expanding search bar', 'collapsible search', 'liquid glass', 'search icon animation', 'morphing input', 'header search'],
+  about: {
+    use: 'For headers and media screens where search is secondary and space is tight: a photo library, a music app, a travel home page with a large picture behind. It opens from a round bubble into a field. If search is the main thing people do there, show an ordinary always-visible input instead.',
+    how: 'A motion form animates width and height through overshooting keyframes, swapping a button for a search input; Escape or leaving it empty closes it. The bubble refracts in Chromium while closed and is frosted blur elsewhere. Animating size triggers layout. It works by tap, and reduced motion resizes instantly.',
+  },
   dependencies: ['motion'],
   registryDependencies: ['utils', 'glass-surface', 'use-motion-safe'],
   files: [{ path: 'registry/ui/glass-search.tsx', type: 'registry:ui' }],

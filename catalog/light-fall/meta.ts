@@ -6,6 +6,11 @@ export const lightFall: ComponentMeta = {
   description: 'A broad fall of fine light strands pours down from the top onto a dark floor, breaking into mist at its foot, and glowing veins flow out across the floor like molten rock. The pointer parts the strands and warms the lava. One WebGL shader.',
   category: 'backgrounds',
   addedIn: '0.3.0',
+  tags: ['light waterfall', 'lava floor', 'light strands', 'cinematic hero', 'pouring light', 'magma'],
+  about: {
+    use: 'The most theatrical of the dark backdrops, made for a launch page\'s first screen: a new AI model, a game reveal, a festival line-up. Its pour-in plays when first seen. It is demanding and visually dense, so one per page is plenty; Ember Slats or Eclipse are lighter on the eye behind forms.',
+    how: 'A single shader layers falling strands, mist, noise veins on a perspective floor and faint stars; the pointer parts the strands and warms the lava. It is one of the heavier fragment shaders here, capped at 1.5 pixel ratio and paused off screen. Without WebGL there is a still CSS version; reduced motion skips the pour.',
+  },
   fill: true,
   dependencies: [],
   registryDependencies: ['utils', 'use-motion-safe', 'use-on-screen', 'use-shader-canvas', 'shader'],

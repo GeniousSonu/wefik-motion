@@ -6,6 +6,11 @@ export const lightLines: ComponentMeta = {
   description: 'A gradient crossed by thin lines, with bright dashes running up and down them. Pure SVG, so it works everywhere.',
   category: 'backgrounds',
   addedIn: '0.3.0',
+  tags: ['vertical lines', 'moving dashes', 'svg background', 'data streams', 'gradient stripes', 'no webgl'],
+  about: {
+    use: 'A dependable backdrop for infrastructure, networking and fintech pages that must look alive on any machine, including locked-down browsers with WebGL off. Text sits comfortably on it at low line opacity. It does not react to the pointer at all; choose Shape Grid or Iron Filings when visitors should be able to play.',
+    how: 'An SVG of thin lines over a CSS gradient, stretched to its box, with bright dashes moved by transforms from a small requestAnimationFrame loop. No canvas or shader is used, and cost stays low, rising with glow. It pauses off screen and in hidden tabs. Reduced motion leaves the dashes parked. Touch screens see the same thing.',
+  },
   fill: true,
   dependencies: [],
   registryDependencies: ['utils'],

@@ -6,6 +6,11 @@ export const eclipse: ComponentMeta = {
   description: 'A dark disc with a corona of fine streamers, a thin hot rim and one point where it burns brightest. That point turns to face the pointer. One WebGL shader.',
   category: 'backgrounds',
   addedIn: '0.3.0',
+  tags: ['corona', 'solar eclipse', 'glowing ring', 'space background', 'dark orb', 'sun rays'],
+  about: {
+    use: 'One strong central shape for an announcement page, an astronomy or science event, a keynote teaser or a focused empty dashboard in dark mode. Centre your headline on the dark disc and it reads cleanly. Off-centre layouts and long scrolling pages suit a directional backdrop such as Light Fall or Aurora Ribbon better.',
+    how: 'A fragment shader draws the disc, a hot rim and fine radial streamers sized to the shorter side, so it always fits. The brightest point creeps round by itself and turns towards a mouse or finger. Capped at 1.5 pixel ratio and idle off screen. Fallback without WebGL is a CSS ring; reduced motion keeps it still.',
+  },
   fill: true,
   dependencies: [],
   registryDependencies: ['utils', 'use-motion-safe', 'use-on-screen', 'use-shader-canvas', 'shader'],

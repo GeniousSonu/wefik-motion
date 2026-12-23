@@ -6,6 +6,11 @@ export const neonPanes: ComponentMeta = {
   description: 'A long row of thick glass panes, one behind another, their edges lit in neon. A slow wave runs down the row, the far panes fall out of focus, and the row turns a little towards the pointer. Pure CSS 3D.',
   category: 'backgrounds',
   addedIn: '0.3.0',
+  tags: ['css 3d', 'glass panels', 'neon edges', 'synthwave', 'depth of field', 'no webgl background'],
+  about: {
+    use: 'Sets an architectural, night-club mood behind a music, fashion or hardware headline, especially where WebGL cannot be relied on. The row of panes occupies the middle of the frame and competes with centred copy, so place text to one side or raise its contrast. Ember Slats is the flatter, shader-drawn alternative.',
+    how: 'Each pane is a pair of DOM faces in CSS 3D, lifted by a staggered keyframe wave, with blur on distant ones and a slight turn of the row towards the pointer. No canvas is used. Many panes with blur and glow can strain weak GPUs. Animation pauses off screen; reduced motion stops the wave and the turn.',
+  },
   fill: true,
   dependencies: [],
   registryDependencies: ['utils', 'use-motion-safe', 'use-on-screen'],

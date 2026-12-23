@@ -6,6 +6,11 @@ export const glassDock: ComponentMeta = {
   description: 'A glass dock whose icons swell under the pointer or keyboard focus and make room for each other, with labels, badges and an open-app dot.',
   category: 'navigation',
   addedIn: '0.1.0',
+  tags: ['macos dock', 'magnify on hover', 'bottom navigation', 'app launcher', 'frosted toolbar', 'icon bar'],
+  about: {
+    use: 'For a handful of top-level destinations or tools shown as icons: a web desktop, a design app\'s tool shelf, the quick links floating at the bottom of a portfolio. It works up to perhaps eight or nine items before they crowd. Where labels matter more than icons, a text header such as Morph Menu is the better navigation.',
+    how: 'Each pointer move scales nearby icons along a cosine curve and shifts the others with transforms, written directly to the DOM so layout never changes. The plate is Glass Surface, installed alongside, showing blurred backdrop glass. Touch devices and reduced motion keep icons at rest size; keyboard focus magnifies for mouse users, and clicks hop unless motion is reduced.',
+  },
   dependencies: [],
   registryDependencies: ['utils', 'use-fine-pointer', 'use-motion-safe', 'glass-surface'],
   files: [{ path: 'registry/ui/glass-dock.tsx', type: 'registry:ui' }],

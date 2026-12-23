@@ -6,6 +6,11 @@ export const shapeGrid: ComponentMeta = {
   description: 'A grid of small shapes that swell and spin under the pointer and ripple outward when you click. Plain Canvas 2D.',
   category: 'backgrounds',
   addedIn: '0.3.0',
+  tags: ['interactive grid', 'dot grid', 'cursor ripple', 'confetti background', 'click wave', 'canvas 2d'],
+  about: {
+    use: 'A friendly, light-weight background for education, design tool and community pages, or a waiting screen people can fiddle with. Pick the shapes and palette to match a brand. The colourful defaults are lively behind text, so try the Dots or Sparse presets there. Iron Filings is the monochrome, physics-like relative.',
+    how: 'Plain Canvas 2D draws a lattice of shapes; each grows and turns as the pointer approaches, and a click sends a wave across them. The animation loop sleeps once every shape has settled, so an idle page costs almost nothing. Touch moves and taps work. Under reduced motion it does not animate.',
+  },
   fill: true,
   dependencies: [],
   registryDependencies: ['utils'],

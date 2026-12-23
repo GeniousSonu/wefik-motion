@@ -6,6 +6,11 @@ export type Category =
   | 'cards'
   | 'navigation'
   | 'galleries'
+  | 'media'
+  | 'three-d'
+  | 'transitions'
+  | 'micro'
+  | 'layout'
   | 'backgrounds'
   | 'scroll'
   | 'inputs'
@@ -59,6 +64,10 @@ export interface ComponentMeta extends SharedItem {
   /** A section inside the category, such as "Range" under Inputs. Components with the same group sit together in the sidebar. */
   group?: string
   addedIn: string
+  /** Other words people search for, such as "hover" or "marquee". */
+  tags?: string[]
+  /** Two short passages for the component's page: when to reach for it, and how it works. Written for this component alone. */
+  about?: { use: string; how: string }
   props: PropDoc[]
   controls: Control[]
   usage: string

@@ -6,6 +6,11 @@ export const meshGradient: ComponentMeta = {
   description: 'Soft blobs of colour drift and blend into a smooth, blurred wash, with a fine grain on top. Quiet enough to sit behind any text, and one blob gently follows the pointer.',
   category: 'backgrounds',
   addedIn: '0.3.0',
+  tags: ['gradient background', 'blurred blobs', 'grainy gradient', 'soft colours', 'aurora gradient', 'hero backdrop'],
+  about: {
+    use: 'The safe default behind text: sign-in pages, pricing tables, app headers, empty states. Muted presets work on pale themes with the screen blend off. Because it is so quiet, it will not carry a launch page alone; Eclipse, Light Fall or Fluted Glass make a stronger statement.',
+    how: 'A handful of radial blobs drift on a deliberately small Canvas 2D surface that is stretched to fit, with a tiled grain over it, which keeps the cost low without WebGL. One blob eases after the pointer, mouse or finger. It stops when off screen or hidden, and reduced motion paints it once.',
+  },
   fill: true,
   dependencies: [],
   registryDependencies: ['utils'],

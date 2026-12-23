@@ -6,6 +6,11 @@ export const chevronButton: ComponentMeta = {
   description: 'A dark button with a chip of waving dots that slides open to cover it on hover.',
   category: 'buttons',
   addedIn: '0.3.0',
+  tags: ['hover reveal', 'arrow button', 'sliding background', 'dot animation', 'next step', 'cta'],
+  about: {
+    use: 'Works well for moving forwards: Continue at the end of an onboarding step, or Read the docs beside a product headline. The chip sliding over the label is the whole effect, so it needs a pointer to pay off. Where most visitors are on phones, or the label must stay readable while hovered, choose Roll Button.',
+    how: 'Pure CSS and SVG: two columns of dots per chevron pulse on staggered keyframes injected once into the page, and the chip animates its width on hover or keyboard focus. Only clsx and tailwind-merge helpers come with it, no animation library. The dots keep looping while the button exists. Reduced motion stops them and makes the chip jump without a transition.',
+  },
   dependencies: [],
   registryDependencies: ['utils'],
   files: [{ path: 'registry/ui/chevron-button.tsx', type: 'registry:ui' }],

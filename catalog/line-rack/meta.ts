@@ -6,6 +6,11 @@ export const lineRack: ComponentMeta = {
   description: 'An isometric line drawing of a tray of component tiles. The tile under the pointer lifts out and its neighbours lean away in turn.',
   category: 'line-animation',
   addedIn: '0.3.0',
+  tags: ['isometric illustration', 'svg animation', 'feature graphic', 'line art', 'component library', 'hero illustration'],
+  about: {
+    use: 'Drawn for pages that talk about parts you pick from: a component library\'s home page, a plugin directory, an integrations section. It sits beside copy as a quiet, explorable picture and carries no data of its own. If the story is about layers of one screen and not separate pieces, Line Layers tells it better.',
+    how: 'Six tiles are SVG paths recalculated in a requestAnimationFrame loop, easing with a stagger outwards from the pointed one, so nothing runs once they arrive. Left alone, it steps through a short tour while on screen. Pointer, finger or arrow keys choose a tile. Reduced motion ends the tour and moves tiles instantly. No library or canvas.',
+  },
   playable: true,
   fill: true,
   dependencies: [],

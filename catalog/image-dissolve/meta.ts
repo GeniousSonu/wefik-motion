@@ -7,6 +7,11 @@ export const imageDissolve: ComponentMeta = {
   category: 'scroll',
   scrolls: true,
   addedIn: '0.1.0',
+  tags: ['scroll transition', 'before and after', 'dissolve effect', 'noise transition', 'image swap', 'scrollytelling'],
+  about: {
+    use: 'Tells a before-and-after story as the reader moves down: a renovation, a product redesign, day turning to night on a travel page. Both pictures should share framing. When readers need to compare at their own pace, a draggable comparison slider is better, and Morph Gallery handles more than two images.',
+    how: 'Two stacked img elements are the fallback, crossfading by progress; once both load with CORS permission, a WebGL shader draws a grainy dissolve between them, redrawing only when progress changes. Progress follows the page or nearest scrolling box, or your own prop. Touch scrolling drives it too. Reduced motion shows the second picture outright.',
+  },
   dependencies: [],
   registryDependencies: ['utils', 'use-motion-safe', 'use-on-screen', 'use-shader-canvas'],
   files: [{ path: 'registry/ui/image-dissolve.tsx', type: 'registry:ui' }],

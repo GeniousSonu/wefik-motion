@@ -6,6 +6,11 @@ export const shimmerLoader: ComponentMeta = {
   description: 'The word "Loading" with a band of light sweeping across it and three dots that bounce in a wave.',
   category: 'loaders',
   addedIn: '0.3.0',
+  tags: ['loading text', 'bouncing dots', 'shimmer text', 'thinking indicator', 'typing dots', 'chat ai'],
+  about: {
+    use: 'A tidy fit for conversational and generative interfaces, where a line saying Thinking or Writing with three dots reads better than a spinner. It sits on a text baseline, so it can replace the reply that is coming. If you only need the glint on a phrase, with no dots, use Shimmer Text.',
+    how: 'The word has a moving gradient clipped to its glyphs, and each dot is a span bouncing on a staggered transform keyframe. Everything is CSS, injected once, and paused by an intersection observer when off screen. It announces itself with the status role. Under reduced motion the gradient and the bouncing stop, leaving flat grey text.',
+  },
   dependencies: [],
   registryDependencies: ['utils', 'use-on-screen'],
   files: [{ path: 'registry/ui/shimmer-loader.tsx', type: 'registry:ui' }],

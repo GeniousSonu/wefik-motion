@@ -6,6 +6,11 @@ export const ditherField: ComponentMeta = {
   description: 'Billowing light printed in two colours with an ordered dither, so the soft parts turn into fine, regular patterns. A lamp follows the pointer. One WebGL shader.',
   category: 'backgrounds',
   addedIn: '0.3.0',
+  tags: ['bayer dithering', 'pixel art background', 'two colour', '1 bit', 'retro shader', 'halftone clouds'],
+  about: {
+    use: 'Chosen for a retro-computing or print-zine mood: indie game sites, synth and record shops, a developer\'s personal page. Two colours make it easy to match a brand. Large pixelSize values become loud. If you would sooner show characters than square cells, Gradient ASCII covers that look.',
+    how: 'The shader evaluates drifting cloud noise once per cell and thresholds it against an 8 by 8 ordered matrix, so every square is wholly ink or light. A lamp follows the mouse or finger. It suspends off screen and in hidden tabs. A static CSS dot screen replaces it without WebGL, and reduced motion draws a single frame.',
+  },
   fill: true,
   dependencies: [],
   registryDependencies: ['utils', 'use-motion-safe', 'use-on-screen', 'use-shader-canvas', 'shader'],

@@ -7,6 +7,11 @@ export const lineAbacus: ComponentMeta = {
   description: 'An abacus laid flat. The pointer picks a row and counts that many beads across.',
   category: 'line-animation',
   addedIn: '0.3.0',
+  tags: ['abacus', 'counting', 'beads', 'maths illustration', 'education', 'calculation graphic'],
+  about: {
+    use: 'Suits learning, accounting and analytics pages that want a warm nod to counting: a pricing calculator\'s introduction, a school maths product, a usage summary. Don\'t use it to display a real business figure, since the pointer sets the count; Animated Counter does that job properly.',
+    how: 'The pointer picks a row and a number of beads, which slide across one after another with a delay set by intensity, using timed tweens on SVG shapes. Frames are requested only while beads are in motion. A short demonstration repeats until you step in, keyboard and touch both work, and reduced motion places beads immediately.',
+  },
   playable: true,
   fill: true,
   dependencies: [],

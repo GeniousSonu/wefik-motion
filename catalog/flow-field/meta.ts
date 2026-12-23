@@ -6,6 +6,11 @@ export const flowField: ComponentMeta = {
   description: 'Thousands of glowing particles ride a slowly changing flow and leave luminous trails. The pointer swirls, repels or attracts them, and a click sends out a burst. Plain Canvas 2D.',
   category: 'backgrounds',
   addedIn: '0.3.0',
+  tags: ['particle trails', 'perlin noise', 'generative art', 'vector field', 'swirl cursor', 'canvas particles'],
+  about: {
+    use: 'For generative-art flavour on a data, AI or music site, where the trails can stand for movement of traffic or ideas. Ten presets cover silk, rivers, storms and magnetism. It is visually restless behind paragraphs, so frame it around a headline. Mesh Gradient is the calm choice for reading surfaces.',
+    how: 'Particles follow a noise-derived direction field on Canvas 2D, fading the last frame instead of clearing it to leave trails. The mouse or a moving finger swirls, pushes or pulls them; a click bursts. Cost grows with density and area. Off-screen frames are skipped. Reduced motion draws the trails once as a still picture.',
+  },
   fill: true,
   dependencies: [],
   registryDependencies: ['utils'],

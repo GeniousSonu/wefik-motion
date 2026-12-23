@@ -6,6 +6,11 @@ export const stringPlanet: ComponentMeta = {
   description: 'A planet woven from glowing strings, with a sun that follows the pointer. Drag to spin it, click to send light round it. WebGL2, with a Canvas 2D fallback.',
   category: 'backgrounds',
   addedIn: '0.3.0',
+  tags: ['globe', 'glowing planet', 'string art', 'space hero', 'draggable sphere', 'sunrise horizon'],
+  about: {
+    use: 'Built as the centrepiece of a hero for products with worldwide reach: networks, payments, satellite or AI platforms. The dome rises from the bottom edge, leaving the upper area for a headline. It is elaborate and large, so skip it for small cards. Eclipse gives a simpler single-orb look.',
+    how: 'One full-frame WebGL 2 pass computes great-circle strings, straight corona rays and a sun that follows the pointer; a quality ladder lowers resolution on slow GPUs, and Canvas 2D stands in without WebGL 2. Drag with mouse or finger to spin while vertical scrolling still works. Reduced motion holds a still and ignores taps.',
+  },
   fill: true,
   dependencies: [],
   registryDependencies: ['utils'],

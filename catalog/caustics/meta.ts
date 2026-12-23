@@ -6,6 +6,11 @@ export const caustics: ComponentMeta = {
   description: 'Light through moving water, falling on the floor of a pool in thin bright lines that split into colour where they are sharpest. The pointer stirs the water. One WebGL shader.',
   category: 'backgrounds',
   addedIn: '0.3.0',
+  tags: ['water effect', 'pool light', 'underwater background', 'ripple shader', 'summer', 'wave refraction'],
+  about: {
+    use: 'An easy fit for swimming pool, spa, travel, aquarium and drinks brands, and for any hero that should feel cool and bright. The thin moving lines are detailed, so put body text on a solid card above them. Mesh Gradient gives a softer colour field when the water theme is not wanted.',
+    how: 'One shader sums travelling waves and works out where they would focus light onto a floor, splitting the sharpest lines into colour, with a fainter second layer below. A mouse or finger pushes a ring outwards and a press makes a bigger one. Paused off screen; without WebGL, a plain radial gradient; reduced motion, a still.',
+  },
   fill: true,
   dependencies: [],
   registryDependencies: ['utils', 'use-motion-safe', 'use-on-screen', 'use-shader-canvas', 'shader'],

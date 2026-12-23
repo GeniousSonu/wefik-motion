@@ -6,6 +6,11 @@ export const moireRings: ComponentMeta = {
   description: 'Two to four fine ring or line patterns slide across each other, and where they overlap, big slow shapes appear that none of them contains. One follows your pointer.',
   category: 'backgrounds',
   addedIn: '0.3.0',
+  tags: ['moire pattern', 'interference', 'op art', 'concentric circles', 'optical illusion', 'line grating'],
+  about: {
+    use: 'Gallery, design studio, optics and acoustics pages can use its hypnotic quality as a section opener or an event poster backdrop. Fine repeating lines may shimmer on some screens and can trouble sensitive viewers, so avoid it behind reading matter. Light Lines offers a far gentler linear motion.',
+    how: 'Two to four ring or line patterns are stroked on Canvas 2D and blended; the large shifting figures come from their overlap alone. One centre leans towards the pointer. The patterns redraw every frame while visible, at up to 1.5 pixel ratio. A dragged finger moves it too, and reduced motion renders one motionless frame.',
+  },
   fill: true,
   dependencies: [],
   registryDependencies: ['utils'],

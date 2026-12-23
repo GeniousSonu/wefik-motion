@@ -7,6 +7,11 @@ export const lineFaders: ComponentMeta = {
   description: 'A mixing desk whose faders follow the pointer and pull their neighbours along.',
   category: 'line-animation',
   addedIn: '0.3.0',
+  tags: ['mixing desk', 'audio faders', 'equaliser', 'sound board', 'sliders illustration', 'studio'],
+  about: {
+    use: 'Sets the scene for audio, video and lighting tools, or any feature about fine-tuning many settings at once. Treat it strictly as page artwork: the faders store no values and fire no events. For controls people actually adjust, use Vertical Level or another range input.',
+    how: 'Point anywhere on the desk and the nearest fader travels to that height while neighbours follow part of the way, the spread depending on intensity. Springs animate SVG knobs and the loop stops at rest. It plays a small routine when ignored, takes finger drags and arrow keys, and moves without easing under reduced motion.',
+  },
   playable: true,
   fill: true,
   dependencies: [],

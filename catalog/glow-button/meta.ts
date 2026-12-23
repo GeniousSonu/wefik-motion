@@ -6,6 +6,11 @@ export const glowButton: ComponentMeta = {
   description: 'A glossy button whose letters pulse in a wave, with a glow that blooms on hover and while it works.',
   category: 'buttons',
   addedIn: '0.3.0',
+  tags: ['loading button', 'generate button', 'ai button', 'busy state', 'letter wave', 'neon glow'],
+  about: {
+    use: 'Built for actions that take a moment, like Generate in an AI writing tool or Export in a video editor, since it swaps to a working label and sets aria-busy by itself or from your own loading prop. For an instant action such as opening a menu the pulsing letters only distract; use a quieter button there.',
+    how: 'Each letter is its own span with a delayed opacity animation, and the glow is a gradient on a pseudo-element faded by hue. Everything that moves is opacity or transform, so it is cheap, though the letters loop even at rest. A tap starts the busy state for duration milliseconds. Reduced motion switches the wave and flicker off while keeping the label change.',
+  },
   dependencies: [],
   registryDependencies: ['utils'],
   files: [{ path: 'registry/ui/glow-button.tsx', type: 'registry:ui' }],

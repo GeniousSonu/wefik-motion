@@ -7,6 +7,11 @@ export const waveformSlider: ComponentMeta = {
   category: 'inputs',
   group: 'Range',
   addedIn: '0.3.0',
+  tags: ['audio scrubber', 'sound wave progress', 'podcast player', 'seek bar', 'voice message', 'playback timeline'],
+  about: {
+    use: 'Made for seeking through sound: a podcast episode, a voice note in a chat, a track preview in a beat shop. The bar heights are generated from a seed and are not analysed from your audio, so treat them as decoration. For a picture that moves with real sound, use Audio Waves.',
+    how: 'Bars are flex spans coloured up to the current value, and on pointer movement the nearby ones are scaled directly in the DOM. Keys, ARIA and dragging come from the shared range hook, with an optional hidden input. Very high bar counts add elements. Touch scrubs sideways; reduced motion switches off the lifting.',
+  },
   dependencies: [],
   registryDependencies: ['utils', 'use-motion-safe', 'use-range', 'range'],
   files: [{ path: 'registry/ui/waveform-slider.tsx', type: 'registry:ui' }],

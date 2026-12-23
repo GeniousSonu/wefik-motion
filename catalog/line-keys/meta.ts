@@ -7,6 +7,11 @@ export const lineKeys: ComponentMeta = {
   description: 'A board of square keys that sink around the pointer, less the farther away they are.',
   category: 'line-animation',
   addedIn: '0.3.0',
+  tags: ['keyboard illustration', 'ripple grid', 'isometric keys', 'hover wave', 'line art', 'developer graphic'],
+  about: {
+    use: 'A natural companion to text about shortcuts, command palettes, typing tools or developer experience. Place it in a feature row where a screenshot would be too literal. It is a picture that reacts, not an input, and cannot type anything; for a pressable key in your interface, use 3D Push Button.',
+    how: 'Each square key is an SVG prism on a spring, pushed down by an amount that falls off with distance from the pointer. It installs with the line-figure and iso helpers and no packages. A demo pointer wanders over it until you touch it, arrow keys work too, and with reduced motion the keys change height without animating.',
+  },
   playable: true,
   fill: true,
   dependencies: [],

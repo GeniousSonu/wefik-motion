@@ -6,6 +6,11 @@ export const gpuPodCard: ComponentMeta = {
   description: 'A product card whose GPU powers up on hover: it lifts, plugs in and its fans spin. Colours, finish, shape and button are all adjustable.',
   category: 'cards',
   addedIn: '0.3.0',
+  tags: ['pricing card', 'hover animation', 'cloud compute', 'product card', 'deploy', 'hardware illustration'],
+  about: {
+    use: 'Made for infrastructure and AI hosting sites, where it can head a pricing tier or a deploy panel and show the machine starting when someone takes interest. The illustration is specifically a two-fan graphics card, so for other products choose a picture-led card such as Halftone Card. Set deployed to keep a running instance lit.',
+    how: 'The card is inline SVG plus injected CSS: hover or focus flips one data attribute, and transitions lift the card, slide the cable in and start the fans. Pressing the button pins it on and calls onAction. No canvas or library; fans pause off screen. Touch users get the pinned state by pressing. Reduced motion removes transitions and spinning.',
+  },
   playable: true,
   dependencies: [],
   registryDependencies: ['utils', 'use-on-screen'],

@@ -8,7 +8,6 @@ export default function GlassCardDemo(props: GlassCardProps) {
     <GlassScene tone="rose">
       <GlassCard {...props} className="w-[min(100%,19rem)]">
         <div className="flex items-center gap-4">
-          {/* eslint-disable-next-line @next/next/no-img-element -- demo artwork */}
           <img src="/images/flowers/gerbera.webp" alt="" className="size-14 shrink-0 rounded-xl object-cover shadow-md" />
           <div className="min-w-0">
             <p className="text-xs opacity-70">Now playing</p>

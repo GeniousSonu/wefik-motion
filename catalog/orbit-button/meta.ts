@@ -6,6 +6,11 @@ export const orbitButton: ComponentMeta = {
   description: 'A button with a point of light that circles its border, in the colours of your theme.',
   category: 'buttons',
   addedIn: '0.3.0',
+  tags: ['border beam', 'animated border', 'conic gradient', 'rotating light', 'highlight cta', 'theme aware'],
+  about: {
+    use: 'Use it to mark one option as special without filling it with colour: the recommended plan\'s button on a pricing page, or a Join the waitlist action in a header. Because the light never stops, two or three together compete badly. Sheen Button suits a solid fill, and Spotlight Button stays dark until approached.',
+    how: 'An oversized square painted with a conic gradient spins behind the button, and only the strip left by the padding shows, which reads as a point of light running round the border. It is one CSS rotation, with no script per frame and no canvas. Colours follow light or dark theme unless you pass them. Reduced motion holds the beam still.',
+  },
   dependencies: [],
   registryDependencies: ['utils'],
   files: [{ path: 'registry/ui/orbit-button.tsx', type: 'registry:ui' }],

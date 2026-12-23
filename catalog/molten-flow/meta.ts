@@ -6,6 +6,11 @@ export const moltenFlow: ComponentMeta = {
   description: 'Slow folds of flame, smoke or silk in WebGL. The flow bends away from the pointer and warms where it passes.',
   category: 'backgrounds',
   addedIn: '0.3.0',
+  tags: ['fire background', 'smoke effect', 'lava', 'domain warping', 'flowing noise', 'silk animation'],
+  about: {
+    use: 'Gives heat and slow movement to a hero for a game, an energy drink, a music event or an AI launch; recolour hot and cool and it turns into smoke, water or silk. It is busy and strongly coloured, so keep text large and bold over it. Aurora Ribbon leaves far more dark space.',
+    how: 'Layered domain-warped noise runs in a WebGL 2 shader at a reduced resolution, and a Canvas 2D version at lower resolution and about thirty frames a second stands in without it. The flow bends away from a mouse or finger when interactive. It stops off screen and in hidden tabs, and reduced motion holds one frame.',
+  },
   fill: true,
   dependencies: [],
   registryDependencies: ['utils'],

@@ -6,6 +6,11 @@ export const auroraRibbon: ComponentMeta = {
   description: 'A curtain of aurora whose sharp, bright lower edge rolls like a slow wave, the light rising above it in fine vertical rays. It burns brightest where the edge runs steeply, and the pointer draws the edge towards it. One WebGL shader.',
   category: 'backgrounds',
   addedIn: '0.3.0',
+  tags: ['northern lights', 'aurora borealis', 'glowing wave', 'night sky', 'dark hero background', 'curtain of light'],
+  about: {
+    use: 'Calm but vivid, for dark landing pages in travel, outdoor, climate, sleep or analytics products, with the headline placed in the empty sky above or the dark below. On a light theme it looks like a heavy block. Molten Flow is the hotter, fuller choice; Mesh Gradient suits pale layouts.',
+    how: 'The shader traces a rolling lower edge from a few travelling waves and fades fine vertical rays upwards from it, brightest on steep stretches. The pointer draws the edge towards itself. It runs on WebGL at up to 1.5 pixel ratio and rests off screen. Otherwise a still radial band shows, and reduced motion freezes one frame.',
+  },
   fill: true,
   dependencies: [],
   registryDependencies: ['utils', 'use-motion-safe', 'use-on-screen', 'use-shader-canvas', 'shader'],

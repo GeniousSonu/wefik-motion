@@ -6,6 +6,11 @@ export const halftoneCard: ComponentMeta = {
   description: 'A picture drawn as a field of dots that gives way to the real photo, spreading out from wherever the pointer comes in.',
   category: 'cards',
   addedIn: '0.3.0',
+  tags: ['dot effect image', 'team member card', 'photo reveal', 'dithered portrait', 'hover image', 'profile card'],
+  about: {
+    use: 'Lovely for a team page, a speaker line-up or an artist roster, where a grid of dotted portraits looks consistent even when the photographs do not, and each resolves to colour on approach. Avoid it when the picture must be judged at a glance, as with shop products. Fan Cards presents people more compactly.',
+    how: 'The picture is sampled on a small canvas, a dot mask PNG is drawn with radius following darkness, and CSS clips the real photo open from the pointer. It redraws only when size or settings change. Cross-origin images without CORS get a simpler filtered look. A tap toggles the photo on touch; reduced motion swaps without transition.',
+  },
   playable: true,
   dependencies: [],
   registryDependencies: ['utils'],

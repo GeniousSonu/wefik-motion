@@ -6,6 +6,11 @@ export const imageTrail: ComponentMeta = {
   description: 'Pictures bloom along the path of the pointer. Touch screens get a still arrangement.',
   category: 'cursor',
   addedIn: '0.1.0',
+  tags: ['mouse trail', 'cursor images', 'photo trail', 'portfolio hover', 'pointer effect', 'gallery cursor'],
+  about: {
+    use: 'A favourite of creative portfolios and agency sites, where sweeping across an empty hero scatters recent work. It needs several good pictures of similar proportions and a roomy container. It is decoration: nothing in the trail can be clicked, so link to the work separately. Cursor Spotlight is the calmer pointer effect.',
+    how: 'Every time the pointer has travelled spacing pixels, an image is added to React state at that spot and removed by a timeout after lifetime milliseconds, capped at max. Pictures appear and vanish without a transition. Preload-worthy file sizes matter most. Touch screens and reduced motion get the first three images in a fixed, still arrangement.',
+  },
   playable: true,
   fill: true,
   dependencies: [],

@@ -6,6 +6,11 @@ export const pushButton: ComponentMeta = {
   description: 'A key with real depth that sinks while you hold it, by pointer or keyboard.',
   category: 'buttons',
   addedIn: '0.1.0',
+  tags: ['3d button', 'keycap', 'press effect', 'tactile', 'game button', 'retro'],
+  about: {
+    use: 'For interfaces where pressing should feel physical: quiz answers in a learning app, Play in a browser game, a calculator or keyboard trainer. Its hard edge sets a playful tone that looks out of place in banking or admin screens, where Chevron Button or an ordinary button reads better. It holds down for as long as you do.',
+    how: 'The edge is a solid box-shadow of depth pixels; while a pointer, Space or Enter is held, the face translates down and the shadow shrinks to match, over 75 milliseconds. A custom colour gets an edge mixed 55% with black and a readable label. No canvas, library or loop, identical behaviour on touch, and reduced motion removes the transition.',
+  },
   dependencies: [],
   registryDependencies: ['utils'],
   files: [{ path: 'registry/ui/push-button.tsx', type: 'registry:ui' }],

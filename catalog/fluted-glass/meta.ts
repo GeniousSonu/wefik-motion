@@ -6,6 +6,11 @@ export const flutedGlass: ComponentMeta = {
   description: 'A slow wash of blue light seen through reeded glass. Each reed bends the light behind it and splits its colours at the edges. A glow follows the pointer. One WebGL shader.',
   category: 'backgrounds',
   addedIn: '0.3.0',
+  tags: ['reeded glass', 'ribbed glass effect', 'refraction', 'blue gradient', 'webgl background', 'frosted stripes'],
+  about: {
+    use: 'Looks at home behind a SaaS or fintech hero and on pricing or sign-in screens, where you want depth and a premium, architectural texture without drawing attention to any one spot. Keep headlines high in contrast over the bright reeds. For glass as a panel around content, Glass Card is the component, not this backdrop.',
+    how: 'A fragment shader computes noise-based light, then bends and colour-splits it through a row of simulated cylindrical lenses of fluteWidth. A glow trails the mouse or finger. It renders at up to 1.5 pixel ratio and stops off screen or in hidden tabs. No WebGL means still CSS reeds; reduced motion means one frame.',
+  },
   fill: true,
   dependencies: [],
   registryDependencies: ['utils', 'use-motion-safe', 'use-on-screen', 'use-shader-canvas', 'shader'],

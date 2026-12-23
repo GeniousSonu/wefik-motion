@@ -6,6 +6,11 @@ export const clickRipple: ComponentMeta = {
   description: 'Rings spread out from every click like a stone dropped in water.',
   category: 'cursor',
   addedIn: '0.3.0',
+  tags: ['tap effect', 'water ripple', 'click feedback', 'material ripple', 'touch feedback', 'pointer down'],
+  about: {
+    use: 'Gives a surface a sense of having been touched: a signature pad area, a large tile on a kiosk screen, a map-like canvas in a demo. Wrap the region you want and put content inside. Opaque children hide the rings, so it suits transparent or light content. For celebration, choose Click Confetti.',
+    how: 'On each pointer press it appends a few bordered circles to a clipped layer behind the children and scales them with the Web Animations API, removing each when it finishes. Nothing runs between clicks and React does not re-render. Touch and pen trigger it like the left mouse button. Reduced motion disables the rings entirely.',
+  },
   playable: true,
   dependencies: [],
   registryDependencies: ['utils', 'use-motion-safe'],

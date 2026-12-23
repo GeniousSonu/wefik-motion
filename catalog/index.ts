@@ -1,3 +1,131 @@
+import { dragList } from './drag-list/meta'
+import { crumbTrail } from './crumb-trail/meta'
+import { pageDots } from './page-dots/meta'
+import { railSidebar } from './rail-sidebar/meta'
+import { mobileTabBar } from './mobile-tab-bar/meta'
+import { fullscreenMenu } from './fullscreen-menu/meta'
+import { hideHeader } from './hide-header/meta'
+import { commandMenu } from './command-menu/meta'
+import { slideTabs } from './slide-tabs/meta'
+import { pixelCursor } from './pixel-cursor/meta'
+import { crosshairCursor } from './crosshair-cursor/meta'
+import { labelCursor } from './label-cursor/meta'
+import { blendCursor } from './blend-cursor/meta'
+import { trailCursor } from './trail-cursor/meta'
+import { sharedCard } from './shared-card/meta'
+import { themeWipe } from './theme-wipe/meta'
+import { pageTransition } from './page-transition/meta'
+import { pixelTransition } from './pixel-transition/meta'
+import { slatTransition } from './slat-transition/meta'
+import { curtainTransition } from './curtain-transition/meta'
+import { viewSwitch } from './view-switch/meta'
+import { routeProgress } from './route-progress/meta'
+import { expandingTextarea } from './expanding-textarea/meta'
+import { segmentedControl } from './segmented-control/meta'
+import { numberStepper } from './number-stepper/meta'
+import { tagInput } from './tag-input/meta'
+import { passwordMeter } from './password-meter/meta'
+import { otpInput } from './otp-input/meta'
+import { floatLabelInput } from './float-label-input/meta'
+import { dotGlobe } from './dot-globe/meta'
+import { layeredText } from './layered-text/meta'
+import { carouselRing } from './carousel-ring/meta'
+import { coverflow } from './coverflow/meta'
+import { cubeGallery } from './cube-gallery/meta'
+import { gravityText } from './gravity-text/meta'
+import { outlineText } from './outline-text/meta'
+import { weightText } from './weight-text/meta'
+import { imageText } from './image-text/meta'
+import { markerText } from './marker-text/meta'
+import { lineReveal } from './line-reveal/meta'
+import { circularText } from './circular-text/meta'
+import { textTicker } from './text-ticker/meta'
+import { splitFlap } from './split-flap/meta'
+import { rollingNumber } from './rolling-number/meta'
+import { gradientText } from './gradient-text/meta'
+import { blurText } from './blur-text/meta'
+import { confettiTick } from './confetti-tick/meta'
+import { progressSteps } from './progress-steps/meta'
+import { skeletonSwap } from './skeleton-swap/meta'
+import { uploadZone } from './upload-zone/meta'
+import { swipeRow } from './swipe-row/meta'
+import { bubbleRise } from './bubble-rise/meta'
+import { snowDrift } from './snow-drift/meta'
+import { contourPattern } from './contour-pattern/meta'
+import { circuitTraces } from './circuit-traces/meta'
+import { timelineList } from './timeline-list/meta'
+import { logoMarquee } from './logo-marquee/meta'
+import { comparisonTable } from './comparison-table/meta'
+import { filterGrid } from './filter-grid/meta'
+import { resizableSplit } from './resizable-split/meta'
+import { masonryGrid } from './masonry-grid/meta'
+import { bentoGrid } from './bento-grid/meta'
+import { drawOnScroll } from './draw-on-scroll/meta'
+import { scrollZoom } from './scroll-zoom/meta'
+import { stackingCards } from './stacking-cards/meta'
+import { stickySteps } from './sticky-steps/meta'
+import { deviceMockup } from './device-mockup/meta'
+import { isometricStack } from './isometric-stack/meta'
+import { foldPanel } from './fold-panel/meta'
+import { blueprintGrid } from './blueprint-grid/meta'
+import { paperTexture } from './paper-texture/meta'
+import { rainGlass } from './rain-glass/meta'
+import { maskReveal } from './mask-reveal/meta'
+import { liquidImage } from './liquid-image/meta'
+import { hoverRevealList } from './hover-reveal-list/meta'
+import { shareButton } from './share-button/meta'
+import { splitMenuButton } from './split-menu-button/meta'
+import { velocityMarquee } from './velocity-marquee/meta'
+import { horizontalScroll } from './horizontal-scroll/meta'
+import { parallaxLayers } from './parallax-layers/meta'
+import { scrollFillText } from './scroll-fill-text/meta'
+import { quoteWall } from './quote-wall/meta'
+import { ticketCard } from './ticket-card/meta'
+import { profileCard } from './profile-card/meta'
+import { noticeStack } from './notice-stack/meta'
+import { conicBeam } from './conic-beam/meta'
+import { hexCells } from './hex-cells/meta'
+import { waveLayers } from './wave-layers/meta'
+import { likeButton } from './like-button/meta'
+import { copyAction } from './copy-action/meta'
+import { statusButton } from './status-button/meta'
+import { hamburgerIcon } from './hamburger-icon/meta'
+import { smoothAccordion } from './smooth-accordion/meta'
+import { lightboxGallery } from './lightbox-gallery/meta'
+import { duotoneImage } from './duotone-image/meta'
+import { pixelImage } from './pixel-image/meta'
+import { holdButton } from './hold-button/meta'
+import { arrowLink } from './arrow-link/meta'
+import { linkUnderline } from './link-underline/meta'
+import { springTooltip } from './spring-tooltip/meta'
+import { toastStack } from './toast-stack/meta'
+import { kenBurns } from './ken-burns/meta'
+import { zoomLens } from './zoom-lens/meta'
+import { imageAccordion } from './image-accordion/meta'
+import { retroFloor } from './retro-floor/meta'
+import { meteorLines } from './meteor-lines/meta'
+import { starField } from './star-field/meta'
+import { swipeDeck } from './swipe-deck/meta'
+import { statCard } from './stat-card/meta'
+import { priceCard } from './price-card/meta'
+import { expandCard } from './expand-card/meta'
+import { borderLightCard } from './border-light-card/meta'
+import { letterButton } from './letter-button/meta'
+import { drawButton } from './draw-button/meta'
+import { scrollSpy } from './scroll-spy/meta'
+import { smoothScroll } from './smooth-scroll/meta'
+import { scrollReveal } from './scroll-reveal/meta'
+import { scrollProgress } from './scroll-progress/meta'
+import { fillButton } from './fill-button/meta'
+import { compareSlider } from './compare-slider/meta'
+import { flipCard } from './flip-card/meta'
+import { tiltCard } from './tilt-card/meta'
+import { softGradient } from './soft-gradient/meta'
+import { gridBeams } from './grid-beams/meta'
+import { dotGrid } from './dot-grid/meta'
+import { starRating } from './star-rating/meta'
+import { dayNightSwitch } from './day-night-switch/meta'
+import { tickCheckbox } from './tick-checkbox/meta'
 import { lineBalance } from './line-balance/meta'
 import { lineStrings } from './line-strings/meta'
 import { lineGears } from './line-gears/meta'
@@ -99,10 +227,98 @@ import { liquidMetalButton } from './liquid-metal-button/meta'
 import { magneticButton } from './magnetic-button/meta'
 import type { ComponentMeta, SharedItem } from './types'
 
-export const catalog: ComponentMeta[] = [magneticButton, liquidMetalButton, chromeButton, chevronButton, glowButton, orbitButton, sheenButton, rollButton, spotlightButton, pushButton, textScramble, characterReveal, animatedCounter, typewriterText, shimmerText, wordRotate, waveText, glitchText, gooeyLoader, cubeLoader, helixLoader, ringLoader, radarLoader, liquidTextLoader, slotTextLoader, focusPullLoader, shimmerLoader, veilLoader, cursorSpotlight, clickRipple, clickBurst, clickConfetti, clickFloat, gpuPodCard, halftoneCard, floatingIconsCard, fanCards, lanyardBadge, vortexCard, glassDock, morphMenu, orbitMenu, lineIndex, morphGallery, particleRays, moltenFlow, gradientAscii, lightLines, emberSlats, flutedGlass, caustics, ditherField, eclipse, lightFall, neonPanes, auroraRibbon, topography, stringPlanet, shapeGrid, audioWaves, flowField, ironFilings, moireRings, slimeMold, meshGradient, imageTrail, imageDissolve, colorPicker, glassSlider, stepSlider, liquidSlider, elasticSlider, dialSlider, dualRange, waveformSlider, levelSlider, glassSearch, glassIcons, glassSwitch, glassButton, glassCard, lineRack, lineKeys, linePlatter, lineLayers, lineDominoes, lineConveyor, linePins, lineDrawers, lineFaders, lineDock, lineAbacus, lineLift, lineCradle, lineBlinds, lineBook, lineGears, lineStrings, lineBalance]
+export const catalog: ComponentMeta[] = [magneticButton, liquidMetalButton, chromeButton, chevronButton, glowButton, orbitButton, sheenButton, rollButton, spotlightButton, pushButton, textScramble, characterReveal, animatedCounter, typewriterText, shimmerText, wordRotate, waveText, glitchText, gooeyLoader, cubeLoader, helixLoader, ringLoader, radarLoader, liquidTextLoader, slotTextLoader, focusPullLoader, shimmerLoader, veilLoader, cursorSpotlight, clickRipple, clickBurst, clickConfetti, clickFloat, gpuPodCard, halftoneCard, floatingIconsCard, fanCards, lanyardBadge, vortexCard, glassDock, morphMenu, orbitMenu, lineIndex, morphGallery, particleRays, moltenFlow, gradientAscii, lightLines, emberSlats, flutedGlass, caustics, ditherField, eclipse, lightFall, neonPanes, auroraRibbon, topography, stringPlanet, shapeGrid, audioWaves, flowField, ironFilings, moireRings, slimeMold, meshGradient, imageTrail, imageDissolve, colorPicker, glassSlider, stepSlider, liquidSlider, elasticSlider, dialSlider, dualRange, waveformSlider, levelSlider, glassSearch, glassIcons, glassSwitch, glassButton, glassCard, lineRack, lineKeys, linePlatter, lineLayers, lineDominoes, lineConveyor, linePins, lineDrawers, lineFaders, lineDock, lineAbacus, lineLift, lineCradle, lineBlinds, lineBook, lineGears, lineStrings, lineBalance, tickCheckbox, dayNightSwitch, starRating, dotGrid, gridBeams, softGradient, tiltCard, flipCard, compareSlider, fillButton, scrollProgress, scrollReveal, smoothScroll, scrollSpy, drawButton, letterButton, borderLightCard, expandCard, priceCard, statCard, swipeDeck, starField, meteorLines, retroFloor, imageAccordion, zoomLens, kenBurns, toastStack, springTooltip, linkUnderline, arrowLink, holdButton, pixelImage, duotoneImage, lightboxGallery, smoothAccordion, hamburgerIcon, statusButton, copyAction, likeButton, waveLayers, hexCells, conicBeam, noticeStack, profileCard, ticketCard, quoteWall, scrollFillText, parallaxLayers, horizontalScroll, velocityMarquee, splitMenuButton, shareButton, hoverRevealList, liquidImage, maskReveal, rainGlass, paperTexture, blueprintGrid, foldPanel, isometricStack, deviceMockup, stickySteps, stackingCards, scrollZoom, drawOnScroll, bentoGrid, masonryGrid, resizableSplit, filterGrid, comparisonTable, logoMarquee, timelineList, circuitTraces, contourPattern, snowDrift, bubbleRise, swipeRow, uploadZone, skeletonSwap, progressSteps, confettiTick, blurText, gradientText, rollingNumber, splitFlap, textTicker, circularText, lineReveal, markerText, imageText, weightText, outlineText, gravityText, cubeGallery, coverflow, carouselRing, layeredText, dotGlobe, floatLabelInput, otpInput, passwordMeter, tagInput, numberStepper, segmentedControl, expandingTextarea, routeProgress, viewSwitch, curtainTransition, slatTransition, pixelTransition, pageTransition, themeWipe, sharedCard, trailCursor, blendCursor, labelCursor, crosshairCursor, pixelCursor, slideTabs, commandMenu, hideHeader, fullscreenMenu, mobileTabBar, railSidebar, pageDots, crumbTrail, dragList]
 
 /** Hooks and utilities that components install alongside themselves. */
 export const sharedItems: SharedItem[] = [
+  {
+    name: 'wasp',
+    title: 'WASP',
+    description: 'The WASP core: easing, tweens, timelines, staggering, presets, hover and scopes.',
+    dependencies: [],
+    registryDependencies: [],
+    files: [{ path: 'registry/lib/wasp.ts', type: 'registry:lib', target: '@lib/wefik/wasp.ts' }],
+  },
+  {
+    name: 'wasp-scroll',
+    title: 'WASP scroll',
+    description: 'Scroll triggers, scrubbing and smooth wheel scrolling.',
+    dependencies: [],
+    registryDependencies: ['wasp'],
+    files: [{ path: 'registry/lib/wasp-scroll.ts', type: 'registry:lib', target: '@lib/wefik/wasp-scroll.ts' }],
+  },
+  {
+    name: 'wasp-text',
+    title: 'WASP text',
+    description: 'Splits text into words, letters and lines that can be animated.',
+    dependencies: [],
+    registryDependencies: ['wasp'],
+    files: [{ path: 'registry/lib/wasp-text.ts', type: 'registry:lib', target: '@lib/wefik/wasp-text.ts' }],
+  },
+  {
+    name: 'wasp-page',
+    title: 'WASP page transitions',
+    description: 'Page transitions on top of the View Transitions API.',
+    dependencies: [],
+    registryDependencies: ['wasp'],
+    files: [{ path: 'registry/lib/wasp-page.ts', type: 'registry:lib', target: '@lib/wefik/wasp-page.ts' }],
+  },
+  {
+    name: 'wasp-motion',
+    title: 'WASP signature motion',
+    description: 'Ten ways of moving, each an ease and a length that belong together.',
+    dependencies: [],
+    registryDependencies: ['wasp'],
+    files: [{ path: 'registry/lib/wasp-motion.ts', type: 'registry:lib', target: '@lib/wefik/wasp-motion.ts' }],
+  },
+  {
+    name: 'wasp-physics',
+    title: 'WASP physics',
+    description: 'Springs that chase a moving goal and keep their speed.',
+    dependencies: [],
+    registryDependencies: ['wasp'],
+    files: [{ path: 'registry/lib/wasp-physics.ts', type: 'registry:lib', target: '@lib/wefik/wasp-physics.ts' }],
+  },
+  {
+    name: 'wasp-gesture',
+    title: 'WASP gestures',
+    description: 'Magnetic, tilt, press, drag, swipe and pointer following.',
+    dependencies: [],
+    registryDependencies: ['wasp', 'wasp-physics'],
+    files: [{ path: 'registry/lib/wasp-gesture.ts', type: 'registry:lib', target: '@lib/wefik/wasp-gesture.ts' }],
+  },
+  {
+    name: 'wasp-svg',
+    title: 'WASP for SVG',
+    description: 'Lines that draw themselves, path following and icon morphing.',
+    dependencies: [],
+    registryDependencies: ['wasp'],
+    files: [{ path: 'registry/lib/wasp-svg.ts', type: 'registry:lib', target: '@lib/wefik/wasp-svg.ts' }],
+  },
+  {
+    name: 'wasp-native',
+    title: 'WASP native',
+    description: 'Runs animations in the browser itself, off the main thread.',
+    dependencies: [],
+    registryDependencies: ['wasp', 'wasp-scroll'],
+    files: [{ path: 'registry/lib/wasp-native.ts', type: 'registry:lib', target: '@lib/wefik/wasp-native.ts' }],
+  },
+  {
+    name: 'wasp-presets',
+    title: 'WASP presets',
+    description: 'Thirty finished effects, by script or by attribute.',
+    dependencies: [],
+    registryDependencies: ['wasp', 'wasp-gesture', 'wasp-motion', 'wasp-scroll', 'wasp-svg', 'wasp-text'],
+    files: [{ path: 'registry/lib/wasp-presets.ts', type: 'registry:lib', target: '@lib/wefik/wasp-presets.ts' }],
+  },
+  {
+    name: 'use-wasp',
+    title: 'useWasp',
+    description: 'Runs WASP inside a React component and cleans up after it.',
+    dependencies: [],
+    registryDependencies: ['wasp', 'wasp-page'],
+    files: [{ path: 'registry/hooks/use-wasp.ts', type: 'registry:hook', target: '@hooks/wefik/use-wasp.ts' }],
+  },
   {
     name: 'iso',
     title: 'Isometric line engine',

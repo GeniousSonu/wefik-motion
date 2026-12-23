@@ -7,6 +7,11 @@ export const lineStrings: ComponentMeta = {
   description: 'Seven strings over two bridges. Cross one and it rings until it dies away.',
   category: 'line-animation',
   addedIn: '0.3.0',
+  tags: ['strings', 'pluck interaction', 'harp', 'guitar', 'vibration', 'music illustration'],
+  about: {
+    use: 'Invites people to strum, so it earns its place on music education sites, instrument shops or a playful section divider in a portfolio. It is silent, and adding sound means editing the installed source. For another audio-themed figure with a calmer motion, see Line Faders.',
+    how: 'Crossing one of seven strings sets an amplitude that decays exponentially, drawn as a vibrating SVG path over two bridges; several can ring together, and frames stop when they are quiet. Works with mouse, finger or arrow keys, and plucks by itself while idle. With reduced motion a string is highlighted but does not vibrate.',
+  },
   playable: true,
   fill: true,
   dependencies: [],

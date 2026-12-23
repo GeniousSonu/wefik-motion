@@ -6,6 +6,11 @@ export const spotlightButton: ComponentMeta = {
   description: 'A button that lights up under the pointer, on its border and a little inside it.',
   category: 'buttons',
   addedIn: '0.3.0',
+  tags: ['cursor glow', 'hover light', 'radial gradient', 'border highlight', 'mouse tracking', 'subtle'],
+  about: {
+    use: 'Ideal for secondary actions on dense, serious screens, such as a developer dashboard\'s Create key button or filters on a data page, where nothing should move until the pointer arrives. It gives touch visitors very little, so for a call to action on a mobile page prefer Sheen Button, which animates on its own.',
+    how: 'Pointer coordinates are written into two CSS variables, and two radial gradients, one on the one-pixel border and a fainter one inside, are centred on them. Moving never re-renders React, and there is no animation loop or library. Only the fade on entering is transitioned. Keyboard users get a focus outline, and touch screens see a plain bordered button.',
+  },
   dependencies: [],
   registryDependencies: ['utils'],
   files: [{ path: 'registry/ui/spotlight-button.tsx', type: 'registry:ui' }],

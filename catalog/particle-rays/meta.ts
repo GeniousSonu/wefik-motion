@@ -6,6 +6,11 @@ export const particleRays: ComponentMeta = {
   description: 'A beam of light with drifting dust, in WebGL. The dust sparkles around the pointer and a click sends a ripple through the rays.',
   category: 'backgrounds',
   addedIn: '0.3.0',
+  tags: ['light beam', 'god rays', 'dust particles', 'dark hero background', 'sparkle', 'raycast style'],
+  about: {
+    use: 'Places a shaft of light behind a headline on a dark launch page, sign-up screen or product reveal, with your content passed as children. A lightMode variant and a pale backdrop cover light themes. It dominates whatever it sits behind, so dense text or tables are better on Mesh Gradient or a flat colour.',
+    how: 'WebGL 2 shaders draw the slit beam and drifting specks, dimming resolution on large screens; mice and fingers make dust sparkle and clicks or taps ripple the rays. Where WebGL 2 is missing a simpler Canvas 2D version draws it. Rendering pauses off screen and in hidden tabs. Reduced motion renders one still frame.',
+  },
   fill: true,
   dependencies: [],
   registryDependencies: ['utils'],

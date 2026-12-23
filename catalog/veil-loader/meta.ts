@@ -6,6 +6,11 @@ export const veilLoader: ComponentMeta = {
   description: 'A card that waits for an image. Soft bands of light wash across it with film grain and a honeycomb of dots that split into colour; when the image arrives, a bright front sweeps over and leaves it behind. One WebGL shader.',
   category: 'loaders',
   addedIn: '0.3.0',
+  tags: ['image placeholder', 'ai image generation', 'reveal effect', 'webgl', 'film grain', 'skeleton card'],
+  about: {
+    use: 'Built for the gap between asking for a picture and receiving it: an AI image generator, a print preview rendering on a server, a high-resolution photo opening. Leave src empty while waiting and set it when the file is ready. For many small thumbnails use a plain skeleton, since every instance holds a WebGL context.',
+    how: 'One fragment shader draws drifting bands of light, grain and a honeycomb of split-colour dots; once the image decodes, it is uploaded as a texture and uncovered by a front shaped by its brightness. The image must allow CORS. Rendering stops off screen, in hidden tabs and when revealed. Without WebGL or with reduced motion the picture simply appears.',
+  },
   dependencies: [],
   registryDependencies: ['utils', 'use-motion-safe', 'use-on-screen', 'use-shader-canvas', 'shader'],
   files: [{ path: 'registry/ui/veil-loader.tsx', type: 'registry:ui' }],

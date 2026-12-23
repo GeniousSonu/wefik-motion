@@ -7,6 +7,11 @@ export const glassSwitch: ComponentMeta = {
   category: 'liquid-glass',
   fill: true,
   addedIn: '0.2.0',
+  tags: ['toggle', 'ios switch', 'liquid glass toggle', 'on off control', 'checkbox switch', 'settings toggle'],
+  about: {
+    use: 'A larger, expressive toggle for a headline setting such as turning on a focus mode, dark theme or smart-home scene, especially over imagery. At 128 by 68 pixels it is too big for a long settings list, where a compact switch from your form library is the better fit.',
+    how: 'Underneath is a native checkbox with the switch role, so labels, forms and the Space key behave normally. The knob is a Glass Surface that moves by CSS transform, swelling when pressed and stretching as it crosses with a spring-like linear() easing. Refraction needs Chromium. Reduced motion flips it without animation.',
+  },
   dependencies: [],
   registryDependencies: ['utils', 'glass-surface', 'use-motion-safe'],
   files: [{ path: 'registry/ui/glass-switch.tsx', type: 'registry:ui' }],

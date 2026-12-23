@@ -6,6 +6,11 @@ export const clickBurst: ComponentMeta = {
   description: 'Short sparks fly out from the click in a ring, then fade, as on a like button.',
   category: 'cursor',
   addedIn: '0.3.0',
+  tags: ['like button effect', 'spark burst', 'click particles', 'firework', 'micro interaction', 'favourite'],
+  about: {
+    use: 'The small reward for a small action: liking a post, saving a bookmark, ticking off a habit. Wrap just the button and its immediate surroundings so the sparks have room, because the wrapper clips them. Anything bigger, such as finishing a checkout or a course, deserves Click Confetti instead.',
+    how: 'Between three and 24 short lines are created at the press point, spread evenly from a random starting angle, and flung outward with the Web Animations API while shrinking. They are removed on finish, so idle cost is nil. They take the text colour unless you set one, sit behind the children, and do not appear under reduced motion.',
+  },
   playable: true,
   dependencies: [],
   registryDependencies: ['utils', 'use-motion-safe'],

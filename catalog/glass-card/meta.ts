@@ -7,6 +7,11 @@ export const glassCard: ComponentMeta = {
   category: 'liquid-glass',
   fill: true,
   addedIn: '0.2.0',
+  tags: ['glassmorphism', 'frosted glass panel', 'liquid glass', 'backdrop blur', 'refraction card', 'translucent container'],
+  about: {
+    use: 'Holds a small cluster of content over something worth seeing through it: a weather widget on a landscape, now-playing details over album art, a sign-in box on a gradient. For long reading or large dashboards use an opaque surface, since busy backdrops fight with text.',
+    how: 'It is Glass Surface with padding and an optional header, frosted by 12 pixels so text stays legible. Edge refraction appears only in Chromium, for cards up to 420 pixels on their longest side and within a page budget of 12 lenses; otherwise it is plain backdrop blur. The glint follows mice, not touch.',
+  },
   dependencies: [],
   registryDependencies: ['utils', 'glass-surface'],
   files: [{ path: 'registry/ui/glass-card.tsx', type: 'registry:ui' }],

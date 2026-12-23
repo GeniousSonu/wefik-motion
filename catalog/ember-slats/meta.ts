@@ -6,6 +6,11 @@ export const emberSlats: ComponentMeta = {
   description: 'Slanted slats with colour drifting along them, their ends curling into grain and a cool fringe. It follows the pointer. One WebGL shader.',
   category: 'backgrounds',
   addedIn: '0.3.0',
+  tags: ['slanted stripes', 'webgl background', 'grainy gradient', 'louvres', 'dark hero', 'colour drift'],
+  about: {
+    use: 'A moody, graphic backdrop for a brand studio, a watch or car launch, or a pricing hero on a dark site. The diagonal rhythm is strong, so it works best behind a short centred headline. Neon Panes offers a similar striped mood with diamond glows, and Eclipse a calmer single form.',
+    how: 'One fragment shader, capped at 1.5 device pixels per CSS pixel, draws angled slats whose colour drifts and breaks into grain at the ends. Slats lean towards a mouse or finger. Animation stops off screen and in hidden tabs. Without WebGL you get still CSS slats in your colours; reduced motion draws one frame and ignores the pointer.',
+  },
   fill: true,
   dependencies: [],
   registryDependencies: ['utils', 'use-motion-safe', 'use-on-screen', 'use-shader-canvas', 'shader'],

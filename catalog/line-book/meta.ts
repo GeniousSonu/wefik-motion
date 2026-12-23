@@ -7,6 +7,11 @@ export const lineBook: ComponentMeta = {
   description: 'An open book. Move across it and the pages leaf over one after another.',
   category: 'line-animation',
   addedIn: '0.3.0',
+  tags: ['page turn', 'flipping book', 'reading', 'documentation illustration', 'leafing', 'isometric book'],
+  about: {
+    use: 'Belongs beside reading matter: a documentation landing page, a publisher\'s site, a course catalogue, the empty state of a bookmarks list. The pages are blank line art, so it frames content without holding any. For choosing among named sections, Line Index gives each one a link.',
+    how: 'Horizontal position decides how many leaves lie on each side; the pages bow as they turn and follow one another with a staggered delay. Redrawn as SVG paths only while turning. When nobody is near it flips back and forth, a swipe or arrow keys leaf through, and with reduced motion pages change sides at once.',
+  },
   playable: true,
   fill: true,
   dependencies: [],

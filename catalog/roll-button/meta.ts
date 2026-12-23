@@ -6,6 +6,11 @@ export const rollButton: ComponentMeta = {
   description: 'A pill whose label rolls up to a twin and whose arrow slides through its chip on hover.',
   category: 'buttons',
   addedIn: '0.3.0',
+  tags: ['text roll', 'hover text swap', 'arrow slide', 'pill link', 'marketing button', 'label flip'],
+  about: {
+    use: 'Nicely understated for navigation-like actions on marketing pages, for instance Book a demo in the top bar or View case study under a project card. The label must be a plain string, because it is printed twice. If the button shows an icon beside rich content, or a loading state, pick another one such as Glow Button.',
+    how: 'Two copies of the label are stacked in a box one line tall and slide up by one line on hover or keyboard focus, while a second arrow chases the first through the round chip. All of it is CSS transforms driven by Tailwind classes, so there is no script and no library. Touch gets no roll, and reduced motion swaps instantly.',
+  },
   dependencies: [],
   registryDependencies: ['utils'],
   files: [{ path: 'registry/ui/roll-button.tsx', type: 'registry:ui' }],
