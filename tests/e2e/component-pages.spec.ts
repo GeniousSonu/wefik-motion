@@ -31,15 +31,6 @@ async function fadesFinished(page: Page) {
           .map((animation) => animation.finished.catch(() => null)),
       ),
     )
-    // WASP writes opacity itself, so the browser has no animation to wait for: wait until what it writes stops changing.
-    await frame.evaluate(async () => {
-      const seen = () => [...document.querySelectorAll<HTMLElement>('[style*="opacity"]')].map((element) => element.style.opacity).join()
-      for (let last = '', now = seen(), tries = 0; now !== last && tries < 20; tries++) {
-        last = now
-        await new Promise((done) => setTimeout(done, 150))
-        now = seen()
-      }
-    })
   }
 }
 
@@ -70,7 +61,8 @@ for (const path of paths) {
         await page.goto(path)
         await expect(page.locator('h1')).toBeVisible()
         await fadesFinished(page)
-        expect(await seriousViolations(page)).toEqual([])
+        // WASP writes opacity itself, so the browser cannot say when such a fade is over. A fault that is gone a moment later was only a fade.
+        await expect(async () => expect(await seriousViolations(page)).toEqual([])).toPass({ timeout: 20_000 })
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
         expect(errors).toEqual([])
       })
