@@ -9,16 +9,18 @@
     "node": ">=22.16"
   },
   "scripts": {
-    "dev": "next dev",
+    "wasp": "node packages/wasp/build.mjs --site",
+    "dev": "pnpm wasp && next dev",
     "registry": "tsx scripts/build-registry.ts && shadcn build && tsx scripts/publish-releases.ts",
-    "build": "pnpm registry && next build",
+    "build": "pnpm wasp && pnpm registry && next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run",
     "e2e": "playwright test",
     "test:install": "node scripts/install-test.mjs",
-    "release:snapshot": "tsx scripts/snapshot-release.ts"
+    "release:snapshot": "tsx scripts/snapshot-release.ts",
+    "check:docs": "node scripts/check-docs.mjs"
   },
   "pnpm": {
     "onlyBuiltDependencies": [

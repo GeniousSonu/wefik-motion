@@ -1,0 +1,6 @@
+export { inside, optimize, parts, validate, type Finding } from './check'
+export { frameworks, generate, type Framework, type GenerateInput } from './generate'
+export { migrate, type Migration } from './migrate'
+export { addCommand, analyze, detect, sourceFiles, type Analysis, type Project } from './project'
+export { api, compatibility, eases, guides, type ApiEntry } from './reference'
+export { presetList, search, type Hit } from './search'
