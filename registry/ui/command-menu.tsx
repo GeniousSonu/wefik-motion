@@ -93,11 +93,7 @@ export function CommandMenu({ items, triggerLabel = 'Open command menu', placeho
     setCursor(0)
     setOpen(true)
   }
-  const closeMenu = () => {
-    // Closed before it is taken away: that is what sends focus back to where it was.
-    dialog.current?.close?.()
-    setOpen(false)
-  }
+  const closeMenu = () => setOpen(false)
   const selectItem = (item: CommandItem) => {
     closeMenu()
     item.onSelect?.()
@@ -106,7 +102,9 @@ export function CommandMenu({ items, triggerLabel = 'Open command menu', placeho
   // A modal dialog keeps the keyboard inside, makes the page behind it inert and gives focus back when it closes.
   useEffect(() => {
     const element = dialog.current
-    if (open && element && !element.open) element.showModal?.()
+    if (!element || element.open === open) return
+    if (open) element.showModal()
+    else element.close()
   }, [open])
 
   const onKeyDown = (e: React.KeyboardEvent) => {
@@ -164,8 +162,7 @@ export function CommandMenu({ items, triggerLabel = 'Open command menu', placeho
         {triggerLabel}
         <span className="wefik-cmd-esc">⌘K</span>
       </button>
-      {open && (
-        <dialog
+      <dialog
           ref={dialog}
           aria-label="Command menu"
           className="wefik-cmd-dialog"
@@ -174,6 +171,8 @@ export function CommandMenu({ items, triggerLabel = 'Open command menu', placeho
           // The backdrop belongs to the dialog itself; everything else is a child of it.
           onClick={(e) => { if (e.target === e.currentTarget) closeMenu() }}
         >
+        {open && (
+          <>
             <div className="wefik-cmd-input-row">
               <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" aria-hidden="true">
                 <circle cx="6.5" cy="6.5" r="4.5" /><path d="M13 13l-3-3" />
@@ -206,8 +205,9 @@ export function CommandMenu({ items, triggerLabel = 'Open command menu', placeho
                 </div>
               ))}
             </div>
-        </dialog>
-      )}
+          </>
+        )}
+      </dialog>
     </>
   )
 }

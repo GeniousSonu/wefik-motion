@@ -402,6 +402,16 @@ describe('SlideTabs', () => {
 })
 
 describe('CommandMenu', () => {
+  // jsdom has no modal dialogs.
+  beforeEach(() => {
+    HTMLDialogElement.prototype.showModal = function () {
+      this.open = true
+    }
+    HTMLDialogElement.prototype.close = function () {
+      this.open = false
+    }
+  })
+
   const items = [
     { id: 'home', label: 'Go home', group: 'Nav', onSelect: vi.fn() },
     { id: 'settings', label: 'Open settings', group: 'App' },
