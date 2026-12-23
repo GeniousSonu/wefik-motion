@@ -13,6 +13,7 @@
 
 ### Homepage
 
+- Unfold this page: a button takes the page apart into three live layers, surfaces, words and motion, which you can turn, throw and fold into our mark. It runs on WASP, on a copy in a dialog, so the page itself is never changed.
 - The four cards are now one stage with four tabs. Nothing in it is cut off, tabs work with the arrow keys, and changing one no longer lays the page out on every frame.
 - The header keeps to the same edges as the page and has a solid background once it floats.
 - A footer with four short groups, and larger links on phones.

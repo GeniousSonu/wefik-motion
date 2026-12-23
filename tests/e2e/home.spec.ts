@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 
 const names = ['Install', 'Own', 'Move', 'Browse'] as const
@@ -103,4 +104,99 @@ test('a line shows only when the next page takes its time', async ({ page }) => 
   await expect(page).toHaveURL('/docs/performance')
   await expect(line).toHaveCount(0)
   wait = 0
+})
+
+test.describe('the page unfolds', () => {
+  const button = 'Unfold this page'
+  const scene = '.unfold[open] [data-scene]'
+
+  test('it opens from exactly the page, folds into the mark, and leaves nothing behind', async ({ page }) => {
+    const errors: string[] = []
+    page.on('pageerror', (error) => errors.push(error.message))
+    await page.goto('/')
+    await expect(page.locator('html[data-intro]')).not.toBeAttached()
+    const before = await page.evaluate(() => ({ html: document.querySelector('main')!.outerHTML.length, y: scrollY, wide: document.documentElement.scrollWidth }))
+    await page.getByRole('button', { name: button }).first().click()
+    const dialog = page.getByRole('dialog', { name: 'This page, unfolded' })
+    await expect(dialog).toBeVisible()
+    const slider = dialog.getByRole('slider', { name: 'Unfold' })
+    await expect(slider).toHaveAttribute('aria-valuetext', 'Taken apart')
+    // Every line of the headline lies in the copy, once, where it lies on the page.
+    await slider.fill('0')
+    const gap = () => page.evaluate(() => {
+      const [real, copy] = [document.querySelector('main h1')!, document.querySelector('.unfold[open] [data-plate]:nth-child(2) h1')!].map((element) => element.getBoundingClientRect())
+      return Math.max(Math.abs(real.left - copy.left), Math.abs(real.top - copy.top), Math.abs(real.width - copy.width), Math.abs(real.height - copy.height))
+    })
+    await expect.poll(gap).toBeLessThan(1.5)
+    await dialog.getByRole('button', { name: 'Fold into our mark' }).click()
+    await expect(slider).toHaveAttribute('aria-valuetext', 'The mark')
+    await page.keyboard.press('Escape')
+    await expect(dialog).toBeHidden()
+    await expect(page.locator('.unfold [data-sheet] *, .unfold [data-row]')).toHaveCount(0)
+    await expect(page.getByRole('button', { name: button }).first()).toBeFocused()
+    const after = await page.evaluate(() => ({ y: scrollY, wide: document.documentElement.scrollWidth }))
+    expect(after).toEqual({ y: before.y, wide: before.wide })
+    expect(errors).toEqual([])
+  })
+
+  test('it turns by hand and by keyboard, and the page beneath stays where it is', async ({ page }) => {
+    await page.goto('/')
+    await page.getByRole('button', { name: button }).first().click()
+    await expect(page.getByRole('slider', { name: 'Unfold' })).toHaveAttribute('aria-valuetext', 'Taken apart')
+    const pose = () => page.locator(scene).evaluate((element) => Number(/rotateZ\((-?[\d.]+)/.exec((element as HTMLElement).style.transform)![1]))
+    const stage = page.getByRole('group', { name: /three layers/ })
+    await stage.focus()
+    for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowRight')
+    await expect.poll(pose).toBeGreaterThan(5)
+    const { width, height } = page.viewportSize()!
+    await page.mouse.move(width * 0.3, height * 0.4)
+    await page.mouse.down()
+    await page.mouse.move(width * 0.9, height * 0.4, { steps: 8 })
+    await page.mouse.up()
+    await expect.poll(pose).toBeLessThan(0)
+    await page.mouse.wheel(0, 600)
+    await page.waitForTimeout(300)
+    expect(await page.evaluate(() => scrollY)).toBe(0)
+  })
+
+  test('it opens on any part of the page, more than once, and Escape works at any moment', async ({ page }) => {
+    const errors: string[] = []
+    page.on('pageerror', (error) => errors.push(error.message))
+    await page.goto('/')
+    for (const name of ['What you get', 'Playground', 'Signature movements', 'Try it', 'Featured', 'Get started']) {
+      await page.locator(`section[aria-label="${name}"]`).evaluate((section) => section.scrollIntoView({ behavior: 'instant', block: 'center' }))
+      const at = await page.evaluate(() => scrollY)
+      // Pressed from script, so that reaching for the button does not move the page.
+      await page.getByRole('button', { name: button }).first().evaluate((element: HTMLElement) => element.click())
+      await expect(page.locator('.unfold[open] [data-sheet] *').first()).toBeAttached()
+      await page.keyboard.press('Escape')
+      await expect(page.locator('.unfold[open]')).toHaveCount(0)
+      expect(Math.abs((await page.evaluate(() => scrollY)) - at), name).toBeLessThan(2)
+    }
+    expect(errors).toEqual([])
+  })
+
+  test('with reduced motion it is a still view, with the same controls', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/')
+    await page.getByRole('button', { name: button }).first().click()
+    await expect(page.getByRole('slider', { name: 'Unfold' })).toHaveValue('0.5')
+    const pose = () => page.locator(scene).evaluate((element) => (element as HTMLElement).style.transform)
+    const first = await pose()
+    await page.waitForTimeout(500)
+    expect(await pose()).toBe(first)
+    await page.getByRole('button', { name: 'Back to the page' }).click()
+    await expect(page.getByRole('dialog', { name: 'This page, unfolded' })).toBeHidden()
+  })
+
+  test('open, it is accessible', async ({ page }) => {
+    await page.goto('/')
+    await page.getByRole('button', { name: button }).first().click()
+    await expect(page.getByRole('slider', { name: 'Unfold' })).toHaveAttribute('aria-valuetext', 'Taken apart')
+    // The labels fade in, so what is judged is what they settle on.
+    await expect(async () => {
+      const { violations } = await new AxeBuilder({ page }).include('.unfold[open]').analyze()
+      expect(violations.map(({ id, nodes }) => `${id}: ${nodes.map((node) => node.target).join()}`)).toEqual([])
+    }).toPass({ timeout: 15_000 })
+  })
 })

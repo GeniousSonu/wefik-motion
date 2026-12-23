@@ -37,6 +37,11 @@ Last updated: 2026-12-23
 - Our repository is not named on the site; `tests/e2e/built-site.spec.ts` looks through the built files.
 - `tests/e2e/overflow.spec.ts` also fails on text cut off inside its own box, at eight widths.
 
+**The signature piece: Unfold this page** (made after the release above, on its own)
+- `src/components/home/Unfold.tsx` (button and dialog) and `unfold.ts` (loaded on use, about 8 kB before compression). It copies what is on screen into three sheets and mirrors changes from the page beneath; the page is only read. Elements marked `data-stand` stand up in the scene.
+- Do not set CSS variables on a sheet or the stage while it moves: every copied element inherits them, and frames took three times as long.
+- 60 frames a second at 1440 px on a built-in Intel graphics chip. Not tried on a real phone or in Safari.
+
 **Phase 6, AI and tools**
 - `packages/wasp-mcp`: eight read-only tools over stdio and HTTP, with a test that drives it as a client would.
 

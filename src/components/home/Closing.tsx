@@ -3,6 +3,7 @@ import { guides } from '@/catalog/navigation'
 import { catalog } from '@/catalog/index'
 import { categories } from './categories'
 import { Heading } from './Heading'
+import { Unfold } from './Unfold'
 
 const facts = [
   [String(catalog.length), 'Components', 'Each installs on its own, with only the packages it needs.'],
@@ -64,6 +65,7 @@ export function Closing() {
           <Link href="/docs/changelog" className="rounded-3xl bg-raised px-4 py-2 text-sm font-medium transition-opacity hover:opacity-80">
             See what is new
           </Link>
+          <Unfold className="min-h-9 rounded-3xl bg-raised px-4 text-sm font-medium transition-opacity hover:opacity-80" />
         </div>
       </section>
     </>
