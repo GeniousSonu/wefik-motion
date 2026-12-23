@@ -1,0 +1,37 @@
+import { addedOn } from '@/catalog/added-on'
+import { categoryLabels } from '@/catalog/categories'
+import { categoryHref, componentHref } from '@/catalog/href'
+import { catalog } from '@/catalog/index'
+import { guides } from '@/catalog/navigation'
+import type { Category } from '@/catalog/types'
+import { tools } from '@/components/tools/list'
+import { blockHref, blocks } from '../../catalog-blocks/index'
+import type { SearchItem } from './search'
+import { categoryCopy } from './seo'
+
+/** Categories in the order they are shown. */
+export const categories = (Object.keys(categoryLabels) as Category[]).filter((category) => catalog.some((item) => item.category === category))
+
+/** Everything that can be copied from the site: parts, whole sections, pages and tools. */
+export const resourceCount = catalog.length + blocks.length + tools.length
+
+type Page = SearchItem & { href: string; added?: string }
+
+/** Every page worth finding, for the search box, the sitemap and llms.txt alike. */
+export const pages: Page[] = [
+  ...guides.map(([slug, title, description]) => ({ name: slug, title, description, category: 'start' as const, href: `/docs/${slug}` })),
+  { name: 'wasp', title: 'WEFIK WASP animation engine', description: 'Tweens, timelines, scroll triggers, gestures, springs, text and page transitions, with no dependencies.', category: 'wasp', tags: ['gsap alternative', 'lenis', 'smooth scroll', 'timeline', 'scrolltrigger', 'easing'], href: '/wasp' },
+  { name: 'wasp-studio', title: 'WEFIK WASP Studio', description: 'Adjust thirty animation presets, line up a timeline and copy the code.', category: 'wasp', tags: ['playground', 'animation editor', 'easing', 'spring', 'code generator'], href: '/wasp/studio' },
+  ...tools.map(({ name, title, description, tags }) => ({ name, title, description, tags, category: 'tools' as const, href: `/tools/${name}` })),
+  ...blocks.map((block) => ({ name: block.name, title: block.title, description: block.description, tags: block.tags, category: block.kind === 'landing' ? ('landing-pages' as const) : ('blocks' as const), href: blockHref(block), added: addedOn[block.name] })),
+  ...catalog.map((item) => ({ name: item.name, title: item.title, description: item.description, tags: item.tags, category: item.category, href: componentHref(item), added: addedOn[item.name] })),
+]
+
+/** The pages that list others. */
+export const indexPages = [
+  { title: 'Components', description: `${catalog.length} animated React components.`, href: '/components' },
+  { title: 'Blocks', description: 'Whole page sections.', href: '/blocks' },
+  { title: 'Landing pages', description: 'Finished pages made from the library.', href: '/landing-pages' },
+  { title: 'Tools', description: 'Small browser tools for easing, colour, type and shape.', href: '/tools' },
+  ...categories.map((category) => ({ title: categoryLabels[category], description: categoryCopy[category].text, href: categoryHref(category) })),
+]
