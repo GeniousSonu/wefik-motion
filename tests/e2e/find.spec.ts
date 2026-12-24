@@ -30,6 +30,19 @@ test.describe('search', () => {
     expect(errors).toEqual([])
   })
 
+  test('on a phone nothing is run or fetched for a preview that has no room', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'Wide screens have the preview.')
+    const asked: string[] = []
+    page.on('request', (request) => asked.push(request.url()))
+    await page.goto('/')
+    await page.getByRole('button', { name: 'Search', exact: true }).tap()
+    await page.getByRole('combobox').fill('helix')
+    await expect(page.getByRole('option', { name: /Helix Loader/ })).toBeVisible()
+    await page.waitForTimeout(700)
+    await expect(page.locator('dialog[open] [data-preview]')).toHaveCount(0)
+    expect(asked.filter((url) => url.endsWith('/previews.json'))).toEqual([])
+  })
+
   test('the install command is copied from the keyboard and from the button', async ({ page }) => {
     await keepCopies(page)
     await page.goto('/')

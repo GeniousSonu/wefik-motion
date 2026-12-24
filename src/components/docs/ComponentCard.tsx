@@ -10,7 +10,7 @@ import { installCommand, packageManagers } from '@/lib/install-command'
 import { animate } from '@/lib/wefik/wasp'
 import { CopyButton } from './CopyButton'
 import { PreviewBoundary } from './PreviewBoundary'
-import { useChoice } from './use-choice'
+import { readChoice } from './use-choice'
 
 /** Cards in rows: one on a phone, up to six on the widest screens. */
 export const cardGrid = 'grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 min-[137.5rem]:grid-cols-6'
@@ -62,7 +62,6 @@ export function ComponentCard({ name, href, title, description, defaults, playab
   // Browsers keep only about 16 WebGL contexts a page and drop the oldest, so a shader is let go again once it is far away.
   const near = useOnScreen(stage, { margin: '800px 0px' })
   const visible = tech.includes('WebGL') ? near : reached
-  const [manager] = useChoice('wefik-package-manager', packageManagers)
   const Demo = demos[name]
   const open = playable || scrolls
 
@@ -90,7 +89,7 @@ export function ComponentCard({ name, href, title, description, defaults, playab
           {tech[0] && <span className="shrink-0 font-mono text-xs text-muted">{tech[0]}</span>}
           {/* Above the link that covers the card, so it can be pressed by itself. */}
           <span className="relative z-10 -mr-1">
-            <CopyButton text={() => installCommand(name, manager, location.origin)} label={`Copy the install command for ${title}`} hint="Copy install command" className="size-9" />
+            <CopyButton text={() => installCommand(name, readChoice('wefik-package-manager', packageManagers), location.origin)} label={`Copy the install command for ${title}`} hint="Copy install command" className="size-9" />
           </span>
         </div>
         <p className="mt-1 text-sm text-pretty text-muted">{description}</p>

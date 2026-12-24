@@ -2,8 +2,9 @@
 
 import dynamic from 'next/dynamic'
 import { useRouter } from 'next/navigation'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { componentHref } from '@/catalog/href'
+import { useMediaQuery } from '@/hooks/wefik/use-media-query'
 import { installCommand, packageManagers } from '@/lib/install-command'
 import { labelOf, searchCatalog, type SearchItem } from '@/lib/search'
 import { Icon } from './icons'
@@ -14,6 +15,7 @@ const SearchPreview = dynamic(() => import('./SearchPreview'), { ssr: false, loa
 
 /** With nothing typed: the start of every kind, so the list is a menu and not the whole library. */
 const START = 4
+const never = () => () => {}
 const canInstall = (item?: SearchItem) => Boolean(item && (item.live || item.category === 'blocks' || item.category === 'landing-pages'))
 
 /** The results under their headings; `flat` is the order on screen, which the arrow keys follow. */
@@ -30,6 +32,9 @@ function grouped(query: string, items: SearchItem[]) {
   return { groups, flat: groups.flatMap((group) => group.items) }
 }
 
+/** Hiding the preview would not stop it from running, so on a narrow screen it is not there at all. */
+const Beside = ({ item }: { item: SearchItem }) => (useMediaQuery('(min-width: 48rem)') ? <SearchPreview item={item} /> : null)
+
 /** `source` is a file with the full list, fetched when the box is first opened and used in place of `items`. */
 export function SearchDialog({ items: given, source, base = '' }: { items: SearchItem[]; source?: string; /** The address components are installed from. */ base?: string }) {
   const router = useRouter()
@@ -41,6 +46,7 @@ export function SearchDialog({ items: given, source, base = '' }: { items: Searc
   const items = loaded ?? given
   const [active, setActive] = useState(0)
   const [opened, setOpened] = useState(false)
+  const apple = useSyncExternalStore(never, () => /Mac|iP/.test(navigator.platform), () => false)
   const [copied, setCopied] = useState('')
   const [manager] = useChoice('wefik-package-manager', packageManagers)
   const { groups, flat: results } = grouped(query, items)
@@ -207,7 +213,7 @@ export function SearchDialog({ items: given, source, base = '' }: { items: Searc
             {!results.length && <p className="px-3 py-4 text-sm text-muted">{source && !loaded ? 'Loading the library…' : 'Nothing matches that.'}</p>}
           </div>
           {/* Wide enough for both: the chosen one runs beside the list. */}
-          <div className="hidden min-w-0 pt-3 pr-1.5 pb-1 md:block md:h-[min(32rem,66vh)]">{opened && chosen && <SearchPreview item={chosen} />}</div>
+          <div className="hidden min-w-0 pt-3 pr-1.5 pb-1 md:block md:h-[min(32rem,66vh)]">{opened && chosen && <Beside item={chosen} />}</div>
         </div>
         <div className="mt-1.5 flex min-h-11 items-center justify-between gap-3 border-t border-border px-2 pt-1.5 text-xs text-muted">
           <span aria-hidden="true" className="hidden items-center gap-4 sm:flex">
@@ -234,7 +240,7 @@ export function SearchDialog({ items: given, source, base = '' }: { items: Searc
                 )}
               </span>
               <kbd aria-hidden="true" className="hidden items-center font-sans text-xs opacity-70 md:inline-flex">
-                <Icon name="command" className="size-3" />C
+                {apple ? '⌘' : 'Ctrl'} C
               </kbd>
             </button>
           )}

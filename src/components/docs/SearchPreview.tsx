@@ -10,6 +10,17 @@ import { PreviewBoundary } from './PreviewBoundary'
 /** How long a row has to be the chosen one before it is started, in ms. Holding an arrow key starts nothing. */
 const REST = 110
 
+type Start = { defaults: Record<string, unknown>; fill?: boolean }
+let starts: Promise<Record<string, Start>> | undefined
+/** Asked for once. After a failure the next preview asks again. */
+const loadStarts = () =>
+  (starts ??= fetch('/previews.json')
+    .then((response) => response.json())
+    .catch(() => {
+      starts = undefined
+      return {}
+    }))
+
 /** A whole section or page, at the size of a desktop and scaled down to the pane. */
 function Page({ name }: { name: string }) {
   const box = useRef<HTMLDivElement>(null)
@@ -36,16 +47,28 @@ export default function SearchPreview({ item }: { item: SearchItem }) {
     return () => clearTimeout(timer)
   }, [item])
 
+  const [all, setAll] = useState<Record<string, Start> | null>(null)
+  useEffect(() => {
+    let here = true
+    void loadStarts().then((found) => here && setAll(found))
+    return () => {
+      here = false
+    }
+  }, [])
+
   const Demo = shown.live ? demos[shown.name] : undefined
+  const start = all?.[shown.name]
   const page = shown.category === 'blocks' || shown.category === 'landing-pages'
   return (
     // A picture, not a control: the keyboard stays in the search box.
     <div inert aria-hidden="true" className="flex h-full min-w-0 flex-col">
       <div data-preview key={shown.name} className="search-stage @container stage-glow grid min-h-0 flex-1 basis-0 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] place-items-center overflow-hidden rounded-xl border border-border bg-code">
-        {Demo ? (
-          <div className={`grid size-full grid-cols-[minmax(0,1fr)] place-items-center overflow-hidden ${shown.live!.fill ? 'grid-rows-[minmax(0,1fr)]' : 'p-6'}`}>
+        {Demo && !all ? (
+          <span className="preview-wait" />
+        ) : Demo ? (
+          <div className={`grid size-full grid-cols-[minmax(0,1fr)] place-items-center overflow-hidden ${start?.fill ? 'grid-rows-[minmax(0,1fr)]' : 'p-6'}`}>
             <PreviewBoundary>
-              <Demo {...shown.live!.defaults} />
+              <Demo {...start?.defaults} />
             </PreviewBoundary>
           </div>
         ) : page ? (

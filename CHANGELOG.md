@@ -11,6 +11,13 @@
 - Troubleshooting quotes error messages word for word.
 - The WASP MCP server can be downloaded as one file, and needs nothing from npm.
 
+### Finding things
+
+- Search runs what it finds. The chosen component, section or page plays beside the list, and Ctrl C or ⌘ C copies its install command.
+- With nothing typed, search opens as a menu with a few of each kind.
+- Every component card has a button that copies its install command.
+- Pressing a card lets its preview grow into the stage of its page.
+
 ### Homepage
 
 - Unfold this page: a button takes the page apart into three live layers, surfaces, words and motion, which you can turn, throw and fold into our mark. It runs on WASP, on a copy in a dialog, so the page itself is never changed.
@@ -22,6 +29,8 @@
 
 ### Fixed in this round
 
+- Pages of blocks could be wider than a tablet screen in Safari while the window was being narrowed.
+- Unfold this page closed itself when it was opened again right after closing.
 - Draw Button and Grid Beams were drawn wrongly in Safari, which refuses sums in SVG attributes.
 - With some fonts the header was a few pixels wider than a tablet screen.
 - The editor on the homepage did not say what was wrong in Safari.

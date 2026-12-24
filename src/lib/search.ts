@@ -10,8 +10,8 @@ export type SearchItem = Pick<ComponentMeta, 'name' | 'title' | 'description'> &
   tags?: readonly string[]
   /** Where it opens, when it is not a component page. */
   href?: string
-  /** For what can be installed: what its preview starts with. */
-  live?: { defaults: Record<string, unknown>; fill?: boolean }
+  /** A component, which can be run and installed. */
+  live?: boolean
 }
 
 export const labelOf = (category: SearchItem['category']): string => (category in pageKinds ? pageKinds[category as keyof typeof pageKinds] : categoryLabels[category as ComponentMeta['category']])

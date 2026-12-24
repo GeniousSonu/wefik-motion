@@ -24,7 +24,7 @@ test('search and filters work together, and live in the address', async () => {
   show()
   await userEvent.type(screen.getByRole('searchbox'), 'marquee')
   expect(shown()).toEqual(['ticker'])
-  expect(screen.getByRole('status')).toHaveTextContent('1 component of 9')
+  expect(screen.getByText('1 component of 9')).toHaveAttribute('role', 'status')
   await userEvent.click(screen.getByRole('button', { name: 'CSS' }))
   expect(location.search).toBe('?q=marquee&tech=CSS')
   expect(screen.getByText('Nothing matches that.')).toBeInTheDocument()

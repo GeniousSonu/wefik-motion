@@ -20,8 +20,6 @@ type Props = {
 /** Every copy in the docs goes through here, so they all answer the same way: a tick and a "Copied" bubble. */
 export function CopyButton({ text, label, hint = 'Copy', icon = 'copy', side = 'left', className = 'size-7', onCopy, onFail }: Props) {
   const [status, setStatus] = useState('')
-  // A page can have hundreds of these. The part that is read aloud is only there once someone reaches for one.
-  const [near, setNear] = useState(false)
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
 
   const copy = async () => {
@@ -40,12 +38,11 @@ export function CopyButton({ text, label, hint = 'Copy', icon = 'copy', side = '
   }
 
   return (
-    <span className="inline-flex shrink-0" onPointerEnter={() => setNear(true)} onFocus={() => setNear(true)}>
-      {near && (
-        <span role="status" className="sr-only">
-          {status}
-        </span>
-      )}
+    <span className="inline-flex shrink-0">
+      {/* Always there: screen readers only read out a change in a region they already know. */}
+      <span role="status" className="sr-only">
+        {status}
+      </span>
       <Tooltip label={status || hint} side={side} open={status !== ''}>
         <button type="button" onClick={copy} aria-label={label} className={`grid cursor-pointer place-items-center rounded-md text-muted transition-colors hover:bg-raised hover:text-fg ${className}`}>
           <Icon name={status === 'Copied' ? 'check' : icon} className={icon === 'copy' ? 'size-3.5' : 'size-4'} />
