@@ -66,7 +66,7 @@ export function ComponentCard({ name, href, title, description, defaults, playab
   const open = playable || scrolls
 
   return (
-    <article className="relative flex min-w-0 flex-col rounded-xl border border-border bg-surface p-2 transition-colors focus-within:border-muted hover:border-muted">
+    <article className="@container relative flex min-w-0 flex-col rounded-xl border border-border bg-surface p-2 transition-colors focus-within:border-muted hover:border-muted">
       {/* A picture of the component, not a control: the link below is the only target. A playable one is lifted above that link so the pointer reaches it. */}
       {/* On the way to its page the picture grows into the stage there: both carry the same name. */}
       <ViewTransition name={grows ? `stage-${name}` : undefined} share="grow" default="none">
@@ -81,12 +81,13 @@ export function ComponentCard({ name, href, title, description, defaults, playab
       </ViewTransition>
       <div className="px-2 pt-3 pb-2">
         <div className="flex min-h-9 items-center justify-between gap-2">
-          <Heading className="min-w-0 grow font-semibold">
+          <Heading className="min-w-0 grow font-semibold [overflow-wrap:anywhere]">
             <Link href={href} className="after:absolute after:inset-0">
               {title}
             </Link>
           </Heading>
-          {tech[0] && <span className="shrink-0 font-mono text-xs text-muted">{tech[0]}</span>}
+          {/* On a narrow card the name needs the room more. */}
+          {tech[0] && <span className="hidden shrink-0 font-mono text-xs text-muted @[16rem]:block">{tech[0]}</span>}
           {/* Above the link that covers the card, so it can be pressed by itself. */}
           <span className="relative z-10 -mr-1">
             <CopyButton text={() => installCommand(name, readChoice('wefik-package-manager', packageManagers), location.origin)} label={`Copy the install command for ${title}`} hint="Copy install command" className="size-9" />
