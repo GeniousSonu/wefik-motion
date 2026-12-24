@@ -1,13 +1,16 @@
 'use client'
 
 import Link from 'next/link'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, ViewTransition } from 'react'
 import { demos } from '@/catalog/demos'
 import type { Category } from '@/catalog/types'
 import { useNearOnce, useOnScreen } from '@/hooks/wefik/use-on-screen'
 import type { Tech } from '@/lib/tech-names'
+import { installCommand, packageManagers } from '@/lib/install-command'
 import { animate } from '@/lib/wefik/wasp'
+import { CopyButton } from './CopyButton'
 import { PreviewBoundary } from './PreviewBoundary'
+import { useChoice } from './use-choice'
 
 /** Cards in rows: one on a phone, up to six on the widest screens. */
 export const cardGrid = 'grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 min-[137.5rem]:grid-cols-6'
@@ -26,7 +29,7 @@ export interface CardItem {
   scrolls?: boolean
 }
 
-type Props = Pick<CardItem, 'name' | 'href' | 'title' | 'description' | 'defaults' | 'playable' | 'scrolls'> & { tech?: Tech[]; heading?: 'h2' | 'h3' }
+type Props = Pick<CardItem, 'name' | 'href' | 'title' | 'description' | 'defaults' | 'playable' | 'scrolls'> & { tech?: Tech[]; heading?: 'h2' | 'h3'; /** Grows into the stage of its page when it is opened. Not for cards on such a page: two of them would be on the move at once. */ grows?: boolean }
 
 /** A small page that scrolls itself up and down, so an effect that needs scrolling can be seen in a picture. */
 function ScrollingStage({ children }: { children: React.ReactNode }) {
@@ -52,19 +55,22 @@ function ScrollingStage({ children }: { children: React.ReactNode }) {
   )
 }
 
-export function ComponentCard({ name, href, title, description, defaults, playable = false, scrolls = false, tech = [], heading: Heading = 'h3' }: Props) {
+export function ComponentCard({ name, href, title, description, defaults, playable = false, scrolls = false, tech = [], heading: Heading = 'h3', grows = true }: Props) {
   const stage = useRef<HTMLDivElement>(null)
   // A card mounts just before it scrolls in and then stays: each part pauses its own loop off screen, which is cheaper than rebuilding it.
   const reached = useNearOnce(stage)
   // Browsers keep only about 16 WebGL contexts a page and drop the oldest, so a shader is let go again once it is far away.
   const near = useOnScreen(stage, { margin: '800px 0px' })
   const visible = tech.includes('WebGL') ? near : reached
+  const [manager] = useChoice('wefik-package-manager', packageManagers)
   const Demo = demos[name]
   const open = playable || scrolls
 
   return (
     <article className="relative flex min-w-0 flex-col rounded-xl border border-border bg-surface p-2 transition-colors focus-within:border-muted hover:border-muted">
       {/* A picture of the component, not a control: the link below is the only target. A playable one is lifted above that link so the pointer reaches it. */}
+      {/* On the way to its page the picture grows into the stage there: both carry the same name. */}
+      <ViewTransition name={grows ? `stage-${name}` : undefined} share="grow" default="none">
       <div
         ref={stage}
         data-preview
@@ -73,14 +79,19 @@ export function ComponentCard({ name, href, title, description, defaults, playab
       >
         {visible && <PreviewBoundary>{scrolls ? <ScrollingStage><Demo {...defaults} /></ScrollingStage> : <Demo {...defaults} />}</PreviewBoundary>}
       </div>
+      </ViewTransition>
       <div className="px-2 pt-3 pb-2">
-        <div className="flex items-baseline justify-between gap-3">
-          <Heading className="min-w-0 font-semibold">
+        <div className="flex min-h-9 items-center justify-between gap-2">
+          <Heading className="min-w-0 grow font-semibold">
             <Link href={href} className="after:absolute after:inset-0">
               {title}
             </Link>
           </Heading>
           {tech[0] && <span className="shrink-0 font-mono text-xs text-muted">{tech[0]}</span>}
+          {/* Above the link that covers the card, so it can be pressed by itself. */}
+          <span className="relative z-10 -mr-1">
+            <CopyButton text={() => installCommand(name, manager, location.origin)} label={`Copy the install command for ${title}`} hint="Copy install command" className="size-9" />
+          </span>
         </div>
         <p className="mt-1 text-sm text-pretty text-muted">{description}</p>
       </div>

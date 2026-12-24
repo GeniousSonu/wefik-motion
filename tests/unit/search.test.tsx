@@ -128,3 +128,13 @@ test('Enter pressed before the list has arrived goes there once it has', async (
   arrive(Response.json([{ name: 'late', title: 'Late Arrival', description: '', category: 'text', href: '/components/late' }]))
   await vi.waitFor(() => expect(push).toHaveBeenCalledExactlyOnceWith('/components/late'))
 })
+
+test('with nothing typed it is a menu: what runs comes first, a few of each kind, and no sections of guides', async () => {
+  const many = Array.from({ length: 9 }, (_, index) => ({ name: `b${index}`, title: `Button ${index}`, description: '', category: 'buttons' as const, live: { defaults: {} } }))
+  const guide = { name: 'docs-faq', title: 'Questions', description: '', category: 'start' as const, href: '/docs/faq' }
+  render(<SearchDialog items={[guide, { ...guide, name: 'docs-faq#free', title: 'Is it free?', href: '/docs/faq#free' }, ...many]} />)
+  await userEvent.click(screen.getByRole('button', { name: /search/i }))
+  expect(screen.getAllByRole('option').map((option) => option.textContent?.replace('↵', ''))).toEqual(['Button 0', 'Button 1', 'Button 2', 'Button 3', 'Questions'])
+  await userEvent.type(screen.getByRole('combobox'), 'free')
+  expect(screen.getByText('Is it free?')).toBeInTheDocument()
+})

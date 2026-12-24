@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { guides } from '@/catalog/navigation'
+import { siteUrl } from '@/lib/seo'
 import { Logo } from './Logo'
 import { MobileMenu } from './MobileMenu'
 import { NavLinks } from './NavLinks'
@@ -21,7 +22,7 @@ export function Header() {
         <div data-tools className="ml-auto flex items-center rounded-xl border border-border bg-surface p-1">
           <ThemeToggle />
           <span data-divider aria-hidden="true" className="mx-1.5 h-5 w-px bg-fg/15" />
-          <SearchDialog items={items} source="/search.json" />
+          <SearchDialog items={items} source="/search.json" base={siteUrl()} />
         </div>
         <MobileMenu />
       </nav>
