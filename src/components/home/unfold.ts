@@ -47,6 +47,8 @@ function copyPage(sheets: HTMLElement[], scene: HTMLElement) {
   const moulds = seen.map(({ root }) => {
     const mould = root.cloneNode(true) as HTMLElement
     mould.querySelectorAll('dialog').forEach((dialog) => dialog.remove())
+    // A copied frame would load its page and run its script again, once for each sheet. It stays as an empty pane.
+    mould.querySelectorAll('iframe').forEach((frame) => ['src', 'srcdoc'].forEach((name) => frame.removeAttribute(name)))
     return mould
   })
   const notes = listed.map((elements) =>
@@ -112,7 +114,6 @@ function copyPage(sheets: HTMLElement[], scene: HTMLElement) {
           Object.assign(twin, { width: original.width, height: original.height })
           pictures.push([original, twin])
         }
-        if (original.matches('iframe')) element.removeAttribute('src')
         pairs.set(original, [...(pairs.get(original) ?? []), element])
         if (original.matches('svg')) original.querySelectorAll('*').forEach((part, n) => pairs.set(part, [element.querySelectorAll('*')[n]]))
       })

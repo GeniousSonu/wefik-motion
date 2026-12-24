@@ -27,7 +27,9 @@ export function Unfold({ className }: { className: string }) {
   }
   const open = async () => {
     const { unfold, APART } = await load()
-    if (scene.current || !dialog.current || !stage.current) return
+    if (!dialog.current || !stage.current || dialog.current.open) return
+    // Shut by the browser, and pressed again before it said so.
+    if (scene.current) closed()
     dialog.current.showModal()
     stage.current.focus({ preventScroll: true })
     scene.current = unfold(stage.current, {
@@ -66,7 +68,8 @@ export function Unfold({ className }: { className: string }) {
           event.preventDefault()
           scene.current.close()
         }}
-        onClose={() => scene.current && closed()}
+        // This comes a moment after closing. By then it may be open again, and that one must not be shut.
+        onClose={(event) => !event.currentTarget.open && scene.current && closed()}
       >
         <div ref={stage} role="group" tabIndex={0} aria-label="The page in three layers: surfaces, words and motion. Drag or use the arrow keys to turn it." className="unfold-stage">
           <div data-scene aria-hidden="true">
