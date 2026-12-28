@@ -271,3 +271,33 @@ describe('presets', () => {
     }
   })
 })
+
+describe('letting go of something dragged', () => {
+  /** Moves 100 px in 80 ms, waits, and lets go. Gives the speed it is let go with. */
+  const speedAfter = (wait: number) => {
+    const element = document.body.appendChild(document.createElement('div'))
+    element.setPointerCapture = () => {}
+    let speed = NaN
+    const stop = drag(element, { step: 0, onEnd: ({ velocityX }) => (speed = velocityX) })
+    const send = (type: string, clientX: number, at: number) => {
+      const event = new MouseEvent(type, { clientX, clientY: 0, button: 0 })
+      Object.defineProperty(event, 'timeStamp', { value: at })
+      element.dispatchEvent(event)
+    }
+    send('pointerdown', 0, 1000)
+    for (let step = 1; step <= 10; step++) send('pointermove', step * 10, 1000 + step * 8)
+    send('pointerup', 100, 1080 + wait)
+    stop()
+    element.remove()
+    return speed
+  }
+
+  test('on the move, it is thrown at about the speed of the hand', () => {
+    expect(speedAfter(4)).toBeGreaterThan(900)
+    expect(speedAfter(4)).toBeLessThan(1300)
+  })
+
+  test('after a rest, it stays where it was put', () => {
+    expect(Math.abs(speedAfter(250))).toBeLessThan(20)
+  })
+})
