@@ -163,15 +163,18 @@ test.describe('the page unfolds', () => {
     const errors: string[] = []
     page.on('pageerror', (error) => errors.push(error.message))
     await page.goto('/')
+    // If the page has moved, the message says which part of it changed its height meanwhile.
+    const heights = () => page.evaluate(() => [...document.querySelectorAll('main section[aria-label]')].map((section) => `${section.getAttribute('aria-label')} ${Math.round(section.getBoundingClientRect().height)}`))
     for (const name of ['What you get', 'Playground', 'Signature movements', 'Try it', 'Featured', 'Get started']) {
       await page.locator(`section[aria-label="${name}"]`).evaluate((section) => section.scrollIntoView({ behavior: 'instant', block: 'center' }))
       const at = await page.evaluate(() => scrollY)
+      const before = await heights()
       // Pressed from script, so that reaching for the button does not move the page.
       await page.getByRole('button', { name: button }).first().evaluate((element: HTMLElement) => element.click())
       await expect(page.locator('.unfold[open] [data-sheet] *').first()).toBeAttached()
       await page.keyboard.press('Escape')
       await expect(page.locator('.unfold[open]')).toHaveCount(0)
-      expect(Math.abs((await page.evaluate(() => scrollY)) - at), name).toBeLessThan(2)
+      expect(Math.abs((await page.evaluate(() => scrollY)) - at), `${name}. Changed: ${(await heights()).filter((each) => !before.includes(each)).join(', ') || 'no section'}`).toBeLessThan(2)
     }
     expect(errors).toEqual([])
   })
