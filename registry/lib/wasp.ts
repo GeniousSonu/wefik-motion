@@ -752,7 +752,14 @@ export function timeline(options: TimelineOptions = {}): Timeline {
   // The length is only known once every step is written, so the player is made on first use.
   const live = () => {
     touched = true
-    return (made ??= player(length, draw, undo, { ...options, autoplay: false }))
+    if (!made) {
+      // It belongs to the scope the timeline was written in, not to the one that happens to use it first.
+      const using = current
+      current = null
+      made = player(length, draw, undo, { ...options, autoplay: false })
+      current = using
+    }
+    return made
   }
 
   const add = (step: Pick<Tween, 'draw' | 'undo' | 'length'>, at?: At) => {

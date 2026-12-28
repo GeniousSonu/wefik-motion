@@ -226,6 +226,17 @@ describe('scopes', () => {
     expect((inside.firstChild as HTMLElement).getAttribute('style') || '').toBe('')
   })
 
+  test('a timeline first used inside responsive outlives the query that used it', () => {
+    const element = box()
+    const media = mockMedia({ '(min-width: 768px)': true })
+    const line = timeline({ autoplay: false, defaults: { ease: 'linear' } }).to(element, { opacity: [0, 1] }, { duration: 1 })
+    responsive({ '(min-width: 768px)': () => void line.progress(0.25) })
+    expect(element.style.opacity).toBe('0.25')
+    media.set('(min-width: 768px)', false)
+    line.progress(0.5)
+    expect(element.style.opacity).toBe('0.5')
+  })
+
   test('responsive sets up and reverts as the query changes', () => {
     const media = mockMedia({ '(min-width: 768px)': false })
     const element = box()
