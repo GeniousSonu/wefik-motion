@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, test } from 'vitest'
 import { analyze, api, detect, frameworks, generate, migrate, optimize, presetList, search, validate } from '../../packages/wasp/src/tools/index'
+import { fromCopied, toCopied } from '../../packages/wasp/src/tools/files'
 import { diff } from '../../packages/wasp-mcp/src/diff'
 
 const errors = (code: string) => validate(code).filter(({ level }) => level === 'error').map(({ text }) => text)
@@ -18,7 +19,7 @@ describe('reference', () => {
       const read = (path: string): string => {
         const own = `packages/wasp/src/${path.replace('.js', '.ts')}`
         const lib = `registry/lib/${path.replace('.js', '.ts')}`
-        try { return readFileSync(own, 'utf8') } catch { return path === 'react.js' ? readFileSync('registry/hooks/use-wasp.ts', 'utf8') : readFileSync(lib, 'utf8') }
+        try { return readFileSync(own, 'utf8') } catch { return path === 'react.js' ? ['use-wasp', 'use-flow'].map((hook) => readFileSync(`registry/hooks/${hook}.ts`, 'utf8')).join('\n') : readFileSync(lib, 'utf8') }
       }
       let code = read(file)
       for (const [, path] of code.matchAll(/export \* from '@\/lib\/wefik\/([\w-]+)'/g)) code += read(`${path}.js`)
@@ -29,6 +30,13 @@ describe('reference', () => {
   test('its own examples pass its own checks', () => {
     for (const { example, name } of api) if (example) expect(errors(example), name).toEqual([])
   })
+})
+
+test('imports are split over the copied files, and come back together', () => {
+  const packaged = "import { useWasp, useFlow } from '@wefik/wasp/react'\nimport { flow } from '@wefik/wasp/flow'"
+  const copied = toCopied(packaged)
+  expect(copied).toBe("import { useWasp } from '@/hooks/wefik/use-wasp'\nimport { useFlow } from '@/hooks/wefik/use-flow'\nimport { flow } from '@/lib/wefik/wasp-flow'")
+  expect(errors(fromCopied(copied))).toEqual([])
 })
 
 describe('generate', () => {

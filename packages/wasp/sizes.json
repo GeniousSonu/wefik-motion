@@ -9,6 +9,7 @@
   "+ text": 1.2,
   "+ svg": 0.82,
   "+ page": 0.76,
+  "+ flow": 4,
   "+ presets": 10.22,
-  "wasp.min.js, everything": 18.22
+  "wasp.min.js, everything": 22.1
 }

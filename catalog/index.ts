@@ -264,6 +264,22 @@ export const sharedItems: SharedItem[] = [
     files: [{ path: 'registry/lib/wasp-page.ts', type: 'registry:lib', target: '@lib/wefik/wasp-page.ts' }],
   },
   {
+    name: 'wasp-flow',
+    title: 'WASP Flow',
+    description: 'Lets everything glide to its new place and size when the page changes.',
+    dependencies: [],
+    registryDependencies: ['wasp'],
+    files: [{ path: 'registry/lib/wasp-flow.ts', type: 'registry:lib', target: '@lib/wefik/wasp-flow.ts' }],
+  },
+  {
+    name: 'use-flow',
+    title: 'useFlow',
+    description: 'WASP Flow for React: set state, and the layout glides.',
+    dependencies: [],
+    registryDependencies: ['wasp-flow'],
+    files: [{ path: 'registry/hooks/use-flow.ts', type: 'registry:hook', target: '@hooks/wefik/use-flow.ts' }],
+  },
+  {
     name: 'wasp-motion',
     title: 'WASP signature motion',
     description: 'Ten ways of moving, each an ease and a length that belong together.',
