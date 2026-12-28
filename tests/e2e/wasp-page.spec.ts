@@ -304,6 +304,8 @@ test('X-ray names what is moving, leaves the page alone, and goes away again', a
 
 test('the settings of a preset are in its address, and an address brings them back', async ({ page }) => {
   await page.goto('/wasp/presets/rise-up')
+  // The preview is made in the browser, so once it is there the sliders are listening too.
+  await expect(page.locator('iframe[title="Preview"]')).toBeAttached()
   await page.getByRole('slider', { name: 'Duration' }).fill('1.5')
   await expect(page).toHaveURL('/wasp/presets/rise-up?preset=rise-up&duration=1.5')
   await page.reload()

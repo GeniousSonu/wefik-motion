@@ -435,6 +435,8 @@ for (const name of ['carousel-ring', 'cube-gallery']) {
     await page.goto(`/preview/${name}`)
     const solid = page.locator('.transform-3d').first()
     const angle = () => solid.evaluate((element) => Number(/rotateY\((-?[\d.]+)deg\)/.exec((element as HTMLElement).style.transform)![1]))
+    // It has an angle once its script is running.
+    await expect(solid).toHaveAttribute('style', /rotateY/)
     const box = (await solid.boundingBox())!
     const [x, y] = [box.x + box.width / 2, box.y + box.height / 2]
     await page.mouse.move(x, y)
