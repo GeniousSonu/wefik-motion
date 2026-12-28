@@ -3,9 +3,10 @@ import { CardGrid } from '@/components/docs/CardGrid'
 import { CodeBlock } from '@/components/docs/CodeBlock'
 import { InstallCommand } from '@/components/docs/InstallCommand'
 import { Footer } from '@/components/home/Footer'
-import { EaseDemo, PageDemo, PresetDemo, ScrollDemo, StaggerDemo, TextDemo } from '@/components/wasp/demos'
+import { PageDemo, PresetDemo, TextDemo } from '@/components/wasp/demos'
 import { ControlBar } from '@/components/wasp/scenes/ControlBar'
 import { Hero } from '@/components/wasp/scenes/Hero'
+import { CardStack, OneClock, ScrollStory, TenFeels } from '@/components/wasp/scenes/Scenes'
 import { TimelineScene } from '@/components/wasp/scenes/TimelineScene'
 import { jsonLd, pageMetadata, siteUrl } from '@/lib/seo'
 import { factsOf } from '@/lib/tech'
@@ -18,43 +19,6 @@ const description = 'WASP is a small animation engine with no dependencies: twee
 export const metadata = pageMetadata({ title: 'WEFIK WASP: a small animation engine for the web', description, path: '/wasp', picture: 'wasp' })
 
 const parts: { id: string; title: string; text: string; demo: React.ReactNode; code: string }[] = [
-  {
-    id: 'scroll',
-    title: 'Scroll',
-    text: 'Tie any animation to the scrollbar, on the page or inside a box. Smooth scrolling is a separate line, and it moves the real scroll position, so sticky elements and find-in-page keep working.',
-    demo: <ScrollDemo />,
-    code: `smoothScroll()
-
-onScroll({
-  trigger: '.track',
-  start: 'top top',
-  end: 'bottom bottom',
-  scrub: 0.4,
-  animation: timeline({ autoplay: false })
-    .to('.sheet', { rotate: (i) => [0, (i - 1) * 11] })
-    .to('.sheet', { rotate: 0, scale: 0.86 }),
-})`,
-  },
-  {
-    id: 'stagger',
-    title: 'Stagger',
-    text: 'One animation, many elements, each a moment after its neighbour. The delay can spread from any point of a line or a grid.',
-    demo: <StaggerDemo />,
-    code: `animate('.cell', { scale: [0.35, 1], rotate: [45, 0] }, {
-  repeat: Infinity,
-  yoyo: true,
-  stagger: stagger(0.07, { from: 'center', columns: 10 }),
-})`,
-  },
-  {
-    id: 'easing',
-    title: 'Easing',
-    text: 'Seventeen named curves, any cubic-bezier, and real springs that work out their own length. The default is sting: a sharp start and a long, soft landing.',
-    demo: <EaseDemo />,
-    code: `animate('.box', { x: 200 }, { ease: 'strike' })
-animate('.box', { x: 200 }, { ease: [0.16, 1, 0.3, 1] })
-animate('.box', { x: 200 }, { ease: spring({ stiffness: 180, damping: 12 }) })`,
-  },
   {
     id: 'presets',
     title: 'Entrances',
@@ -163,7 +127,11 @@ export default function WaspPage() {
           See presets
         </Link>
       </Hero>
+      <OneClock />
+      <TenFeels />
       <TimelineScene />
+      <ScrollStory />
+      <CardStack />
 
       <div className="mx-auto max-w-6xl space-y-24 px-4 pt-24 pb-8 md:px-8 min-[137.5rem]:max-w-[96rem]">
         <section aria-labelledby="start" className="grid gap-8 lg:grid-cols-2">
@@ -176,7 +144,7 @@ export default function WaspPage() {
             <p className="text-sm text-muted">Add wasp-scroll, wasp-text or wasp-page the same way when you need them. Components that use WASP bring the right files along.</p>
             <p className="text-sm text-muted">{onNpm ? 'Prefer a package, or not using React? npm install @wefik/wasp.' : 'WASP is also built as a package, @wefik/wasp, with bindings for Vue and Svelte. It is not on npm yet, so copy the files for now.'}</p>
             <nav aria-label="On this page" className="flex flex-wrap gap-2 pt-2">
-              {[{ id: 'timelines', title: 'Timelines' }, ...parts, ...['Measured', 'Browsers', 'Frameworks', 'Agents', 'Reference'].map((title) => ({ id: title.toLowerCase(), title }))].map((part) => (
+              {[...parts, ...['Measured', 'Browsers', 'Frameworks', 'Agents', 'Reference'].map((title) => ({ id: title.toLowerCase(), title }))].map((part) => (
                 <a key={part.id} href={`#${part.id}`} className="rounded-full border border-border px-3 py-1.5 text-sm text-muted transition-colors hover:bg-raised hover:text-fg">
                   {part.title}
                 </a>

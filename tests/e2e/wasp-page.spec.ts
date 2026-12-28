@@ -122,3 +122,118 @@ test.describe('without JavaScript', () => {
     await expect(page.locator('.wasp-code')).toContainText(".to('.card'")
   })
 })
+
+/** Scenes fetch their script when they come near. */
+const reach = async (page: Page, id: string) => {
+  const scene = page.locator(`#${id}`)
+  await scene.scrollIntoViewIfNeeded()
+  await expect(scene).toHaveAttribute('data-ready')
+  return scene
+}
+
+test('a scene brings its script only when it comes near', async ({ page }) => {
+  await page.goto('/wasp')
+  await settled(page)
+  await expect(page.locator('#touch')).not.toHaveAttribute('data-ready')
+  await reach(page, 'touch')
+})
+
+test('the dots run while they are seen, and the count falls to nothing once they are not', async ({ page }) => {
+  await page.goto('/wasp')
+  const scene = await reach(page, 'clock')
+  const running = scene.locator('[data-out="running"]')
+  await scene.locator('canvas').scrollIntoViewIfNeeded()
+  const dots = Number(await scene.locator('[data-count]').textContent())
+  await expect.poll(async () => Number(await running.textContent())).toBeGreaterThanOrEqual(dots)
+  await running.evaluate((element) => scrollTo({ top: element.getBoundingClientRect().top + scrollY - 80, behavior: 'instant' }))
+  await expect(running).toHaveText('0')
+  await expect(scene.locator('[data-out="loops"]')).toHaveText('0')
+})
+
+test('pressing a lane runs that lane alone', async ({ page }) => {
+  await page.goto('/wasp')
+  const scene = await reach(page, 'feels')
+  await scene.locator('ol').scrollIntoViewIfNeeded()
+  const moving = scene.locator('[data-runner][data-moving]')
+  await scene.getByRole('button', { name: 'Race them all' }).click()
+  await expect(moving.first()).toBeVisible()
+  await expect(moving).toHaveCount(0)
+  await scene.getByRole('button', { name: 'Run cinematic' }).click()
+  await expect(moving).toHaveCount(1)
+  await expect(scene.locator('[data-lane="cinematic"] [data-moving]')).toHaveCount(1)
+  await expect(moving).toHaveCount(0)
+})
+
+test('scrolling down carries the story sideways to its last panel', async ({ page }) => {
+  await page.goto('/wasp')
+  const scene = await reach(page, 'scroll')
+  const go = (part: number) => scene.evaluate((element, at) => scrollTo({ top: element.getBoundingClientRect().top + scrollY + ((element as HTMLElement).offsetHeight - innerHeight) * at, behavior: 'instant' }), part)
+  const edge = (name: string) => scene.locator('article', { has: page.getByRole('heading', { name }) }).evaluate((panel) => Math.round(panel.getBoundingClientRect().left))
+  await go(0)
+  await expect.poll(() => edge('Trigger')).toBe(0)
+  await go(1)
+  await expect.poll(() => edge('Depth')).toBe(0)
+  await go(0)
+  await expect.poll(() => edge('Trigger')).toBe(0)
+})
+
+test('smooth scrolling still scrolls while everything else is paused', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'Only a wheel can be smoothed.')
+  await page.goto('/wasp')
+  const scene = await reach(page, 'scroll')
+  await scene.getByRole('button', { name: 'Smooth' }).click()
+  await page.getByRole('button', { name: 'Pause all' }).click()
+  const from = await page.evaluate(() => scrollY)
+  await page.mouse.move(700, 400)
+  await page.mouse.wheel(0, 300)
+  await expect.poll(() => page.evaluate(() => Math.round(scrollY))).toBe(Math.round(from + 300))
+})
+
+test('a thrown card goes to the bottom of the pile, and the sliders set the spring', async ({ page }) => {
+  await page.goto('/wasp')
+  const scene = await reach(page, 'touch')
+  const order = () => scene.locator('[data-card]').evaluateAll((cards) => cards.map((card) => [Number((card as HTMLElement).style.zIndex), card.textContent!.trim()] as const).sort((a, b) => b[0] - a[0]).map(([, name]) => name))
+  expect(await order()).toEqual(['Misty chapel', 'Farm hills', 'Green ridges', 'Dry valley', 'Stormy fields'])
+  const box = (await scene.locator('[data-card]').first().boundingBox())!
+  const [x, y] = [box.x + box.width / 2, box.y + box.height / 2]
+  // A small nudge comes back.
+  await page.mouse.move(x, y)
+  await page.mouse.down()
+  await page.mouse.move(x + 20, y, { steps: 2 })
+  await page.waitForTimeout(150)
+  await page.mouse.move(x + 21, y)
+  await page.mouse.up()
+  await expect(scene.locator('[data-card][data-moving]')).toHaveCount(0)
+  expect((await order())[0]).toBe('Misty chapel')
+  // Throws work with the slackest and the stiffest spring.
+  for (const [stiffness, damping, next] of [['40', '4', 'Farm hills'], ['500', '40', 'Green ridges']]) {
+    await scene.getByRole('slider', { name: 'stiffness' }).fill(stiffness)
+    await scene.getByRole('slider', { name: 'damping' }).fill(damping)
+    await expect(scene.locator('[data-code]')).toHaveText(`{ stiffness: ${stiffness}, damping: ${damping} }`)
+    await scene.getByRole('button', { name: 'Throw left' }).click()
+    await expect.poll(async () => (await order())[0]).toBe(next)
+  }
+  expect((await order()).slice(-2)).toEqual(['Misty chapel', 'Farm hills'])
+})
+
+test('every panel of the story shows all its words when its turn comes', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'The sizes are set here, so one project is enough.')
+  await page.goto('/wasp')
+  await reach(page, 'scroll')
+  for (const [width, height] of [[320, 568], [390, 664], [768, 1024], [1440, 900], [2560, 1300]]) {
+    await page.setViewportSize({ width, height })
+    for (let panel = 0; panel < 4; panel++) {
+      await page.locator('#scroll').evaluate((element, at) => scrollTo({ top: element.getBoundingClientRect().top + scrollY + (((element as HTMLElement).offsetHeight - innerHeight) * at) / 3, behavior: 'instant' }), panel)
+      const shown = page.locator('#scroll article').nth(panel)
+      await expect.poll(() => shown.evaluate((element) => Math.round(element.getBoundingClientRect().left)), { message: `${width}x${height}` }).toBe(0)
+      const outside = await shown.evaluate((article) => {
+        const frame = article.getBoundingClientRect()
+        return [...article.querySelectorAll('h3, p, code')].filter((each) => {
+          const { left, right, top, bottom } = each.getBoundingClientRect()
+          return left < 0 || right > innerWidth || top < frame.top - 1 || bottom > frame.bottom + 1
+        }).map((each) => each.textContent)
+      })
+      expect(outside, `${width}x${height}, panel ${panel + 1}`).toEqual([])
+    }
+  }
+})
