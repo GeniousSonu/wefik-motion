@@ -691,6 +691,8 @@ input[type="checkbox"] {
       animation: reveal linear both;
       animation-timeline: view();
       animation-range: entry 0% entry 30%;
+      /* Safari takes the slide for the page moving under the reader, and scrolls to make up for it. */
+      overflow-anchor: none;
     }
   }
 }
