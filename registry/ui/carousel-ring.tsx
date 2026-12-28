@@ -69,7 +69,9 @@ export function CarouselRing({ items, labels, itemWidth = 170, itemHeight = 230,
     const from = Math.round((now.goal ?? now.angle) / step)
     Object.assign(now, { goal: (from - by) * step, velocity: 0 })
   }
-  const release = () => {
+  const release = (event: React.PointerEvent) => {
+    // Held still before letting go: it was put there, not thrown.
+    if (event.timeStamp - turn.current.at > 80) turn.current.velocity = 0
     turn.current.held = false
   }
 

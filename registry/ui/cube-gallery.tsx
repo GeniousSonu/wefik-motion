@@ -78,6 +78,12 @@ export function CubeGallery({ faces, size = 260, drift = 12, radius = 6, label =
 
   const all = Array.from({ length: 6 }, (_, index) => faces[index % faces.length])
 
+  const release = (event: React.PointerEvent) => {
+    // Held still before letting go: it was put there, not thrown.
+    if (event.timeStamp - last.current.at > 80) Object.assign(state.current, { vx: 0, vy: 0 })
+    state.current.held = false
+  }
+
   return (
     <div
       {...props}
@@ -115,8 +121,8 @@ export function CubeGallery({ faces, size = 260, drift = 12, radius = 6, label =
           now.vx = now.vx * 0.6 - (dy / seconds) * 0.4
           last.current = { x: event.clientX, y: event.clientY, at: event.timeStamp }
         }}
-        onPointerUp={() => (state.current.held = false)}
-        onPointerCancel={() => (state.current.held = false)}
+        onPointerUp={release}
+        onPointerCancel={release}
       >
         <div ref={cube} className="relative size-full transform-3d" style={{ transform: `translateZ(calc(var(--edge) / -2)) rotateX(${views[0].x}deg) rotateY(${views[0].y}deg)` }}>
           {all.map((face, index) => (

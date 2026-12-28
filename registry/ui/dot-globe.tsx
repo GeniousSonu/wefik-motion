@@ -153,6 +153,12 @@ export function DotGlobe({ places = [], routes = [], dots = 1100, dotSize = 1.5,
     }
   }, [onScreen, motionSafe, dots, dotSize, speed, tilt, color, accent])
 
+  const release = (event: React.PointerEvent) => {
+    // Held still before letting go: it was put there, not thrown.
+    if (event.timeStamp - spin.current.at > 80) spin.current.velocity = 0
+    spin.current.held = false
+  }
+
   return (
     <div
       {...props}
@@ -177,11 +183,11 @@ export function DotGlobe({ places = [], routes = [], dots = 1100, dotSize = 1.5,
       }}
       onPointerUp={(event) => {
         props.onPointerUp?.(event)
-        spin.current.held = false
+        release(event)
       }}
       onPointerCancel={(event) => {
         props.onPointerCancel?.(event)
-        spin.current.held = false
+        release(event)
       }}
     >
       <canvas ref={canvas} role="img" aria-label={label} className="size-full" />
