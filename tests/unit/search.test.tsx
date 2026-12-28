@@ -26,6 +26,12 @@ beforeEach(() => {
   }
 })
 
+test('a component comes before a page that fits as well', () => {
+  const page = { name: 'wasp-preset-magnetic', title: 'Magnetic Button preset', description: 'Leans towards the mouse', category: 'wasp' as const }
+  const component = { name: 'magnetic-button', title: 'Magnetic Button', description: 'Leans towards the mouse', category: 'buttons' as const, live: true }
+  expect(searchCatalog('magnetic button', [page, component]).map(({ name }) => name)).toEqual(['magnetic-button', 'wasp-preset-magnetic'])
+})
+
 test('an empty query returns everything', () => {
   expect(searchCatalog('  ', catalog)).toHaveLength(catalog.length)
 })

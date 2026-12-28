@@ -45,7 +45,7 @@ function fit(word: string, item: SearchItem): number {
   return 0
 }
 
-/** Every word has to fit somewhere. The best fits come first, and equal ones keep their order. */
+/** Every word has to fit somewhere. The best fits come first. Of equal ones, what can be run and installed comes before pages about it. */
 export function searchCatalog<Item extends SearchItem>(query: string, items: readonly Item[]): Item[] {
   const words = split(query)
   if (!words.length) return query.trim() ? [] : [...items]
@@ -57,6 +57,6 @@ export function searchCatalog<Item extends SearchItem>(query: string, items: rea
       return { item, score: fits.includes(0) ? 0 : fits.reduce((sum, each) => sum + each, 0) / fits.length + bonus }
     })
     .filter(({ score }) => score > 0)
-    .sort((a, b) => b.score - a.score)
+    .sort((a, b) => b.score - a.score || Number(Boolean(b.item.live)) - Number(Boolean(a.item.live)))
     .map(({ item }) => item)
 }
