@@ -245,6 +245,64 @@ test('an element taken away while it was still coming in is whole again when it 
   expect(seen).toEqual({ partly: true, style: '', opacity: '1' })
 })
 
+for (const [rule, css, kept] of [
+  ['first-child', '#a>li{border-top:4px solid red}#a>li:first-child{border-top:0}', 1],
+  ['last-child', '#a>li:not(:last-child){margin-bottom:9px}', 1],
+  ['only-child', '#a>li:only-child{width:200px}', 0],
+  ['nth-child', '#a>li:nth-child(even){height:90px}', 1],
+] as const)
+  test(`a fading copy never changes how the ones that stay are styled: ${rule}`, async ({ page }) => {
+    await blank(page, '<ul id="a"><li id="1"></li><li id="2"></li></ul>', css + 'li{transition:all 1s}')
+    const seen = await page.evaluate(async () => {
+      const look = () => {
+        const { borderTopWidth, marginBottom, width, height } = getComputedStyle($('2'))
+        return [borderTopWidth, marginBottom, width, height].join()
+      }
+      wasp.configure({ speed: 0 })
+      const move = wasp.flow(() => $('1').remove(), { duration: 0.2 })
+      const copies = ghosts()
+      const during = look()
+      wasp.configure({ speed: 1 })
+      await move.finished
+      return { copies, same: during === look(), left: $('2').style.cssText }
+    })
+    expect(seen).toEqual({ copies: kept, same: true, left: '' })
+  })
+
+test('a fading copy is cut off by the box it was in, and that box is left as it was', async ({ page }) => {
+  await blank(page, '<div style="position:relative"><div id="pill" style="overflow:hidden;border-radius:40px;width:200px;height:120px"><p id="x" style="margin:0;height:60px;background:blue"></p><p style="margin:0;height:60px"></p></div></div>')
+  const seen = await page.evaluate(async () => {
+    const before = $('pill').style.cssText
+    const move = wasp.flow(() => $('x').remove())
+    const inside = document.querySelector<HTMLElement>('[data-flow-ghost]')!.offsetParent === $('pill')
+    await move.finished
+    return { inside, same: $('pill').style.cssText === before }
+  })
+  expect(seen).toEqual({ inside: true, same: true })
+})
+
+test('a change that goes wrong is reported, and what was fading goes on fading', async ({ page }) => {
+  await blank(page)
+  const seen = await page.evaluate(async () => {
+    const first = wasp.flow(() => $('1').remove(), { duration: 0.6 })
+    await frames()
+    const told: string[] = []
+    try {
+      wasp.flow(() => {
+        throw new Error('at once')
+      })
+    } catch (error) {
+      told.push((error as Error).message)
+    }
+    const afterThrow = ghosts()
+    await wasp.flow(() => Promise.reject(new Error('later'))).finished.catch((error: Error) => told.push(error.message))
+    const afterReject = ghosts()
+    await first.finished
+    return { told, afterThrow, afterReject, left: ghosts(), running: wasp.activity() }
+  })
+  expect(seen).toEqual({ told: ['at once', 'later'], afterThrow: 1, afterReject: 1, left: 0, running: 0 })
+})
+
 test('hiding and showing count as leaving and arriving', async ({ page }) => {
   await blank(page)
   const seen = await page.evaluate(async () => {

@@ -72,7 +72,7 @@ interface Item {
 interface Leaving {
   source: Element
   ghost: HTMLElement
-  parent: Element
+  parent: HTMLElement
   size: [number, number]
   motion: Playable
 }
@@ -216,8 +216,59 @@ function ghostOf(source: Element): HTMLElement {
   return ghost
 }
 
+/** Everything the stylesheet makes of an element, to see whether something changed it. */
+const looksOf = (element: Element) => {
+  const style = getComputedStyle(element)
+  return Array.from(style, (name) => style.getPropertyValue(name)).join()
+}
+
+/**
+ * Copies count as children, so rules such as :last-child or stripes could let go of the real ones. Only the last child
+ * can notice copies that stand before it. If it does they go to the end, and if that shows too, the page goes first
+ * and they are left out.
+ */
+function putIn(parent: HTMLElement, ghosts: HTMLElement[]): boolean {
+  const last = parent.lastElementChild as HTMLElement | null
+  const witness = last ?? parent
+  const { transition } = witness.style
+  // A style on its way to another value would look unchanged.
+  witness.style.transition = 'none'
+  const before = looksOf(witness)
+  if (last) last.before(...ghosts)
+  else parent.append(...ghosts)
+  let fine = looksOf(witness) === before
+  if (!fine && last) {
+    parent.append(...ghosts)
+    fine = looksOf(witness) === before
+  }
+  if (!fine) ghosts.forEach((ghost) => ghost.remove())
+  witness.style.transition = transition
+  return fine
+}
+
+const lent = new Map<HTMLElement, string>()
+
+/** Lets a box that cuts off what is in it do the same to a copy, which is placed absolutely and would escape it. */
+function lendPlace(parent: HTMLElement) {
+  if (lent.has(parent)) return
+  const { overflow, position } = getComputedStyle(parent)
+  if (overflow === 'visible' || position !== 'static' || !seen(boxOf(parent))) return
+  // Something in it may be placed by a box further out, and has to stay there.
+  if ([...parent.querySelectorAll<HTMLElement>('*')].some((element) => !element.closest('[data-flow-ghost]') && getComputedStyle(element).position === 'absolute' && !parent.contains(element.offsetParent))) return
+  lent.set(parent, parent.style.position)
+  parent.style.position = 'relative'
+}
+
+function takeAway({ ghost, parent }: Leaving) {
+  ghost.remove()
+  for (const other of leaving) if (other.ghost === ghost) leaving.delete(other)
+  if (!lent.has(parent) || [...leaving].some((other) => other.parent === parent)) return
+  parent.style.position = lent.get(parent)!
+  lent.delete(parent)
+}
+
 /** Measures now, and returns the function that starts the movement once the page has changed. */
-function look({ root: within, duration, ease = 'sting', stagger, essential, enter = usual, exit = usual, onComplete }: FlowOptions): () => Flow {
+function look({ root: within, duration, ease = 'sting', stagger, essential, enter = usual, exit = usual, onComplete }: FlowOptions): { start: () => Flow; undo: () => void } {
   let root: Element = (within ? (toTargets(within)[0] as Element) : null) ?? document.body
   // A part of something that is already moving is measured together with the whole of it.
   for (const run of runs) if (run.root.contains(root)) root = run.root
@@ -233,9 +284,13 @@ function look({ root: within, duration, ease = 'sting', stagger, essential, ente
     before.set(each.source, { box: boxOf(each.ghost), size: each.size, parent: each.parent, drawn: false, leaving: each, opacity: Number(getComputedStyle(each.ghost).opacity) })
   }
   // Out of the page while it is changed, so nobody counts or moves a copy by mistake.
-  for (const { leaving: each } of before.values()) each?.ghost.remove()
+  const fading = [...before.values()].flatMap(({ leaving: each }) => each ?? [])
+  for (const { ghost } of fading) ghost.remove()
+  const undo = () => {
+    for (const each of fading) if (leaving.has(each) && each.parent.isConnected) putIn(each.parent, [each.ghost])
+  }
 
-  return () => {
+  const start = () => {
     const loose = new Set<HTMLElement>()
     for (const run of [...runs]) if (root.contains(run.root)) run.stop()
     for (const [element, { users }] of held) if (!users.size) loose.add(element)
@@ -320,6 +375,7 @@ function look({ root: within, duration, ease = 'sting', stagger, essential, ente
     }
 
     const goodbyes: Leaving[] = []
+    const copies = new Map<HTMLElement, { source: Element; ghost: HTMLElement; was: Was }[]>()
     for (const [source, was] of gone) {
       const { parent, box, size } = was
       if (was.leaving && (followed.has(source) || !parent?.isConnected)) {
@@ -332,13 +388,24 @@ function look({ root: within, duration, ease = 'sting', stagger, essential, ente
       const ghost = unwanted ? null : (was.leaving?.ghost ?? ghostOf(source))
       arriving.get(source)?.revert()
       if (!ghost || !parent) continue
+      const home = parent as HTMLElement
       ghost.style.cssText += `;position:absolute;inset:0 auto auto 0;margin:0;box-sizing:border-box;width:${size[0]}px;height:${size[1]}px;min-width:0;min-height:0;max-width:none;max-height:none;pointer-events:none;transition:none;translate:none;scale:none`
-      // Before the last child: at the end it would make rules such as :last-child let go of the real one.
-      parent.insertBefore(ghost, parent.lastElementChild)
-      const carrier = carriers.get(parent)
-      const to = carrier ? { ...box, x: box.x + carrier.to.x - carrier.from.x, y: box.y + carrier.to.y - carrier.from.y } : box
-      goodbyes.push({ source, ghost, parent, size, motion: was.leaving?.motion as Playable })
-      items.push(itemFor(ghost, getComputedStyle(ghost), boxOf(ghost), box, to, carrier, shownAs(parent as HTMLElement, after.get(parent))))
+      copies.set(home, [...(copies.get(home) ?? []), { source, ghost, was }])
+    }
+    for (const [parent, all] of copies) {
+      const fine = putIn(parent, all.map(({ ghost }) => ghost))
+      if (fine) lendPlace(parent)
+      for (const { source, ghost, was } of all) {
+        if (!fine) {
+          was.leaving?.motion.stop()
+          continue
+        }
+        const { box, size } = was
+        const carrier = carriers.get(parent)
+        const to = carrier ? { ...box, x: box.x + carrier.to.x - carrier.from.x, y: box.y + carrier.to.y - carrier.from.y } : box
+        goodbyes.push({ source, ghost, parent, size, motion: was.leaving?.motion as Playable })
+        items.push(itemFor(ghost, getComputedStyle(ghost), boxOf(ghost), box, to, carrier, shownAs(parent, after.get(parent))))
+      }
     }
 
     // Everything has been measured; from here on it is only written.
@@ -384,12 +451,8 @@ function look({ root: within, duration, ease = 'sting', stagger, essential, ente
     for (const bye of goodbyes) {
       if (!bye.motion) {
         bye.motion = animate(bye.ghost, away(typeof exit === 'string' ? entrances[exit] : (exit as Vars)), { ...timing, duration: each / 2 })
-        const { motion, ghost } = bye
         leaving.add(bye)
-        void motion.finished.then(() => {
-          ghost.remove()
-          for (const other of leaving) if (other.ghost === ghost) leaving.delete(other)
-        })
+        void bye.motion.finished.then(() => takeAway(bye))
       }
       motions.push(bye.motion)
     }
@@ -435,13 +498,14 @@ function look({ root: within, duration, ease = 'sting', stagger, essential, ente
         motion.revert()
         release(element, 'enter')
       }
-      for (const { ghost, motion } of goodbyes) {
-        motion.stop()
-        ghost.remove()
+      for (const bye of goodbyes) {
+        bye.motion.stop()
+        takeAway(bye)
       }
     }
     return { finish, finished }
   }
+  return { start, undo }
 }
 
 /**
@@ -458,8 +522,14 @@ export function flow(change: (() => void) | (() => Promise<void>), options: Flow
     const finished = Promise.resolve(change()).then(() => options.onComplete?.())
     return { finish: () => {}, finished }
   }
-  const start = look(options)
-  const waiting: void | Promise<void> = change()
+  const { start, undo } = look(options)
+  let waiting: void | Promise<void>
+  try {
+    waiting = change()
+  } catch (error) {
+    undo()
+    throw error
+  }
   let made: Flow | undefined
   let skipped = false
   const go = () => {
@@ -468,7 +538,12 @@ export function flow(change: (() => void) | (() => Promise<void>), options: Flow
     return made.finished
   }
   const later = waiting as Promise<void> | undefined
-  const finished = typeof later?.then === 'function' ? later.then(go) : go()
+  const finished = typeof later?.then === 'function'
+      ? later.then(go, (error) => {
+          undo()
+          throw error
+        })
+      : go()
   const finish = () => {
     skipped = true
     made?.finish()
