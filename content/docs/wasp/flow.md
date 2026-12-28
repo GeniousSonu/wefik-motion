@@ -58,6 +58,7 @@ Give both the same name in a `data-flow` attribute, and the new one grows out of
 - **Text** is never stretched. An element that holds text itself takes its new size at once and only glides. Put the text in an element of its own, and the box around it can grow.
 - **Photos** with `object-fit: cover` stay in proportion inside a frame with `overflow: hidden` that they fill.
 - **Round corners** given in pixels stay round.
+- **Rules such as `:only-child`** come first: where a copy would change how the others look, the removed element goes at once.
 - **Table rows** glide when they are sorted, but a removed row goes at once.
 - **Elements with something fixed to the window inside them** do not move themselves; what is in them does.
 
