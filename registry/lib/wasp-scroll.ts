@@ -361,7 +361,10 @@ export interface ViewOptions {
   once?: boolean
 }
 
-/** Runs `enter` when an element comes into view; if that returns a function, it is run when the element leaves. For things that need no exact position. */
+/**
+ * Runs `enter` when an element comes into view; if that returns a function, it is run when the element leaves. For things
+ * that need no exact position. An element that its own clip-path hides completely is never seen: use onScroll for those.
+ */
 export function inView(target: Target, enter: (element: Element) => void | (() => void), { amount = 0.2, margin = '0px', once = true }: ViewOptions = {}): () => void {
   const leaves = new Map<Element, () => void>()
   const observer = new IntersectionObserver(

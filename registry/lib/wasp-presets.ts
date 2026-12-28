@@ -64,9 +64,16 @@ const shut = ({ direction }: Settings) => ({ up: 'inset(100% 0% 0% 0%)', down: '
 const open = 'inset(0% 0% 0% 0%)'
 const childrenOf = (element: Element) => [...element.children].filter((child) => !(child instanceof HTMLScriptElement || child instanceof HTMLStyleElement))
 
+/** Where the preset being started puts the animations it makes. */
+let making: Playable[] = []
+
 /** Holds an animation at its first frame until the element is seen. */
 function whenSeen(element: HTMLElement, { replay }: Settings, motion: Playable) {
-  inView(element, () => (motion.play(), replay ? () => void motion.pause().seek(0) : undefined), { once: !replay, amount: 0.15 })
+  making.push(motion)
+  const reset = replay ? () => void motion.pause().seek(0) : undefined
+  // A browser does not call something seen while its own clip hides all of it, so those are judged by where they stand.
+  if (element.style.clipPath) return void onScroll({ trigger: element, start: 'top 90%', once: !replay, onEnter: () => motion.play(), onEnterBack: () => motion.play(), onLeave: reset, onLeaveBack: reset })
+  inView(element, () => (motion.play(), reset), { once: !replay, amount: 0.15 })
 }
 const entrance =
   (values: (settings: Settings) => Vars) =>
@@ -79,13 +86,14 @@ const textEntrance =
   (element: HTMLElement, settings: Settings) => {
     const waiting = animate(element, { opacity: [0, 0] }, { duration: 0, autoplay: false })
     let mine: Scope | null = null
+    const made = making
     inView(
       element,
       () => {
         mine = scope(() => {
           const split = splitText(element, { lines: part === 'lines', chars: part === 'chars', mask: part === 'lines' })
           waiting.revert()
-          animate(split[part], values(settings), { ...settings, onComplete: () => !settings.replay && split.revert() })
+          made.push(animate(split[part], values(settings), { ...settings, onComplete: () => !settings.replay && split.revert() }))
         }, element)
         return () => mine?.revert()
       },
@@ -218,17 +226,25 @@ export const presetNamed = (name: string): Preset | undefined => presets[(aliase
 
 const base: Settings = { duration: motion.fluid.duration, ease: motion.fluid.ease, delay: 0, stagger: 0.08, direction: 'up', intensity: 1, replay: false }
 
+export interface Played extends Scope {
+  /** What it is playing, to pause or hold by the playhead. Text joins in once it has been seen; effects that follow the mouse or the scrollbar have none. */
+  readonly motions: Playable[]
+}
+
 /** Starts a preset on one or many elements. With several, each waits a little for the one before. */
-export function play(target: Target, name: PresetName | (string & {}), options: PresetOptions = {}): Scope {
+export function play(target: Target, name: PresetName | (string & {}), options: PresetOptions = {}): Played {
   const preset = presetNamed(name)
   if (!preset) throw new Error(`WASP: there is no preset called "${name}"`)
   const elements = toTargets(target).filter((item): item is HTMLElement => item instanceof Element)
   const own = { ...base, ...preset.defaults, ...Object.fromEntries(Object.entries(options).filter(([, value]) => value !== undefined)) }
   const each = stagger(elements.length > 1 ? own.stagger : 0)
-  return scope(() => {
+  const motions: Playable[] = []
+  const live = scope(() => {
+    making = motions
     const stops = elements.map((element, index) => scope(() => preset.run(element, { ...own, delay: own.delay + each(index, elements.length) }), element))
     return () => stops.forEach((stop) => stop.revert())
   })
+  return { ...live, motions }
 }
 
 /** Reads data-wasp-duration, -delay, -stagger, -intensity, -ease, -direction and -replay. Anything unreadable is left at its default. */
