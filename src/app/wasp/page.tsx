@@ -3,10 +3,9 @@ import { CardGrid } from '@/components/docs/CardGrid'
 import { CodeBlock } from '@/components/docs/CodeBlock'
 import { InstallCommand } from '@/components/docs/InstallCommand'
 import { Footer } from '@/components/home/Footer'
-import { PageDemo, PresetDemo, TextDemo } from '@/components/wasp/demos'
 import { ControlBar } from '@/components/wasp/scenes/ControlBar'
 import { Hero } from '@/components/wasp/scenes/Hero'
-import { CardStack, OneClock, ScrollStory, TenFeels } from '@/components/wasp/scenes/Scenes'
+import { CardStack, Ending, OneClock, PresetWall, ScrollStory, TenFeels, Weight } from '@/components/wasp/scenes/Scenes'
 import { TimelineScene } from '@/components/wasp/scenes/TimelineScene'
 import { jsonLd, pageMetadata, siteUrl } from '@/lib/seo'
 import { factsOf } from '@/lib/tech'
@@ -17,34 +16,6 @@ import { catalog } from '@/catalog/index'
 const description = 'WASP is a small animation engine with no dependencies: tweens, timelines, scroll triggers, gestures, springs, text, SVG and page transitions. For React, Next.js, Vue, Svelte, Astro or no framework.'
 
 export const metadata = pageMetadata({ title: 'WEFIK WASP: a small animation engine for the web', description, path: '/wasp', picture: 'wasp' })
-
-const parts: { id: string; title: string; text: string; demo: React.ReactNode; code: string }[] = [
-  {
-    id: 'presets',
-    title: 'Entrances',
-    text: 'Fourteen ways in and out for the days when you only want it to look right. Each is plain values, so you can spread one and change a number. Thirty complete presets, with scrolling, text and pointer effects among them, are in the Studio.',
-    demo: <PresetDemo />,
-    code: `enter('.card', 'rise', { stagger: 0.09 })
-enter('.card', { ...entrances.rise, y: [120, 0] })
-exit('.card', 'zoom')`,
-  },
-  {
-    id: 'text',
-    title: 'Text',
-    text: 'Split a heading into lines, words or letters, and mask them so they rise out of nowhere. The text is put back as it was afterwards.',
-    demo: <TextDemo />,
-    code: `const { chars } = splitText('h1', { chars: true, mask: true })
-
-animate(chars, { y: ['105%', '0%'], rotate: [6, 0] }, { stagger: 0.02 })`,
-  },
-  {
-    id: 'pages',
-    title: 'Page transitions',
-    text: 'Eight ways from one view to the next, on the browser’s own View Transitions. Wrap the line that changes the page.',
-    demo: <PageDemo />,
-    code: `pageTransition(() => router.push('/work'), { look: 'iris', from: { x, y } })`,
-  },
-]
 
 const usage = `'use client'
 
@@ -123,7 +94,7 @@ export default function WaspPage() {
         <div className="min-w-0 grow">
           <InstallCommand name="use-wasp" base={siteUrl()} />
         </div>
-        <Link href="/wasp/studio" className="inline-flex h-11 shrink-0 items-center self-start rounded-lg bg-fg px-4 text-sm font-medium text-bg transition-opacity hover:opacity-85 xl:self-auto">
+        <Link href="#presets" className="inline-flex h-11 shrink-0 items-center self-start rounded-lg bg-fg px-4 text-sm font-medium text-bg transition-opacity hover:opacity-85 xl:self-auto">
           See presets
         </Link>
       </Hero>
@@ -132,6 +103,8 @@ export default function WaspPage() {
       <TimelineScene />
       <ScrollStory />
       <CardStack />
+      <PresetWall />
+      <Weight />
 
       <div className="mx-auto max-w-6xl space-y-24 px-4 pt-24 pb-8 md:px-8 min-[137.5rem]:max-w-[96rem]">
         <section aria-labelledby="start" className="grid gap-8 lg:grid-cols-2">
@@ -144,7 +117,7 @@ export default function WaspPage() {
             <p className="text-sm text-muted">Add wasp-scroll, wasp-text or wasp-page the same way when you need them. Components that use WASP bring the right files along.</p>
             <p className="text-sm text-muted">{onNpm ? 'Prefer a package, or not using React? npm install @wefik/wasp.' : 'WASP is also built as a package, @wefik/wasp, with bindings for Vue and Svelte. It is not on npm yet, so copy the files for now.'}</p>
             <nav aria-label="On this page" className="flex flex-wrap gap-2 pt-2">
-              {[...parts, ...['Measured', 'Browsers', 'Frameworks', 'Agents', 'Reference'].map((title) => ({ id: title.toLowerCase(), title }))].map((part) => (
+              {[...['Measured', 'Browsers', 'Frameworks', 'Agents', 'Reference'].map((title) => ({ id: title.toLowerCase(), title }))].map((part) => (
                 <a key={part.id} href={`#${part.id}`} className="rounded-full border border-border px-3 py-1.5 text-sm text-muted transition-colors hover:bg-raised hover:text-fg">
                   {part.title}
                 </a>
@@ -155,21 +128,6 @@ export default function WaspPage() {
             <CodeBlock title="Features.tsx" code={usage} />
           </div>
         </section>
-
-        {parts.map((part) => (
-          <section key={part.id} id={part.id} data-scene={part.title} aria-labelledby={`${part.id}-title`} className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-10">
-            <div className="space-y-4">
-              <h2 id={`${part.id}-title`} className="font-display text-3xl font-bold uppercase">
-                {part.title}
-              </h2>
-              <p className="leading-7 text-pretty text-muted">{part.text}</p>
-            </div>
-            <div className="min-w-0 space-y-4">
-              {part.demo}
-              <CodeBlock title={`${part.id}.ts`} code={part.code} />
-            </div>
-          </section>
-        ))}
 
         <section aria-labelledby="manners" className="space-y-8">
           <h2 id="manners" className="font-display text-3xl font-bold uppercase">
@@ -291,6 +249,9 @@ export default function WaspPage() {
             <CardGrid items={picked} />
           </section>
         )}
+        </div>
+      <Ending />
+      <div className="mx-auto max-w-6xl px-4 pb-24 md:px-8 min-[137.5rem]:max-w-[96rem]">
         <Footer />
       </div>
       <ControlBar />

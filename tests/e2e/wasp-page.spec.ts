@@ -237,3 +237,106 @@ test('every panel of the story shows all its words when its turn comes', async (
     }
   }
 })
+
+test('the preset wall moves a few tiles at a time, filters, and stops when it is left', async ({ page, isMobile }) => {
+  await page.goto('/wasp')
+  const scene = await reach(page, 'presets')
+  const tiles = scene.locator('[data-tile]')
+  await expect(tiles).toHaveCount(30)
+  await tiles.first().scrollIntoViewIfNeeded()
+  // Sampled over two rounds, there are never more at once than there should be.
+  const most = await scene.evaluate(async (root) => {
+    const stages = [...root.querySelectorAll('[data-tile]')].filter((tile) => !['Interactive', 'SVG'].includes((tile as HTMLElement).dataset.tile!)).map((tile) => tile.querySelector('[data-stage]')!)
+    const moved = new Map<Element, number>()
+    const watcher = new MutationObserver((changes) => changes.forEach(({ target }) => { const stage = stages.find((each) => each.contains(target)); if (stage) moved.set(stage, performance.now()) }))
+    stages.forEach((stage) => watcher.observe(stage, { attributes: true, attributeFilter: ['style'], subtree: true, childList: true }))
+    let peak = 0
+    let any = 0
+    for (let i = 0; i < 60; i++) {
+      await new Promise((done) => setTimeout(done, 100))
+      const now = [...moved.values()].filter((at) => performance.now() - at < 50).length
+      peak = Math.max(peak, now)
+      any += now
+    }
+    watcher.disconnect()
+    return { peak, any }
+  })
+  expect(most.any).toBeGreaterThan(0)
+  expect(most.peak).toBeLessThanOrEqual(isMobile ? 3 : 6)
+  await scene.getByRole('button', { name: 'SVG', exact: true }).click()
+  await expect(tiles.filter({ visible: true })).toHaveCount(3)
+  await scene.getByRole('link', { name: 'Path Travel' }).click()
+  await expect(page).toHaveURL('/wasp/presets/path-travel')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Path Travel')
+})
+
+test('Rewind plays the page back to its start, and any key ends it', async ({ page }) => {
+  await page.goto('/wasp')
+  const scene = await reach(page, 'ending')
+  const top = () => page.evaluate(() => Math.round(scrollY))
+  const from = await top()
+  await scene.getByRole('button', { name: 'Rewind the page' }).click()
+  await expect.poll(top).toBeLessThan(from - 200)
+  await page.keyboard.press('Shift')
+  await page.waitForTimeout(100)
+  const held = await top()
+  expect(held).toBeGreaterThan(0)
+  await page.waitForTimeout(300)
+  expect(await top()).toBe(held)
+  await scene.getByRole('button', { name: 'Rewind the page' }).click()
+  await expect.poll(top, { timeout: 8000 }).toBe(0)
+})
+
+test('X-ray names what is moving, leaves the page alone, and goes away again', async ({ page, isMobile }) => {
+  await page.goto('/wasp')
+  await expect(letter(page)).toHaveCSS('cursor', 'grab')
+  await settled(page)
+  await expect(page.locator('.wasp-xray')).toHaveCount(0)
+  await openBar(page, isMobile)
+  await page.getByRole('button', { name: 'X-ray' }).click()
+  await expect(page.locator('.wasp-xray')).toHaveCSS('pointer-events', 'none')
+  await page.getByRole('button', { name: /throw them all/ }).click()
+  await expect(page.locator('.wasp-xray-box:not([hidden])').first()).toBeVisible()
+  await page.getByRole('button', { name: 'X-ray' }).click()
+  await expect(page.locator('.wasp-xray')).toHaveCount(0)
+})
+
+test('the settings of a preset are in its address, and an address brings them back', async ({ page }) => {
+  await page.goto('/wasp/presets/rise-up')
+  await page.getByRole('slider', { name: 'Duration' }).fill('1.5')
+  await expect(page).toHaveURL('/wasp/presets/rise-up?preset=rise-up&duration=1.5')
+  await page.reload()
+  await expect(page.getByRole('slider', { name: 'Duration' })).toHaveValue('1.5')
+  await page.goto('/wasp/studio?preset=card-tilt&intensity=2')
+  await expect(page.getByRole('heading', { name: 'Card Tilt' })).toBeVisible()
+  await expect(page.getByRole('slider', { name: 'Strength' })).toHaveValue('2')
+})
+
+test('a preset can be held by its playhead', async ({ page }) => {
+  await page.goto('/wasp/presets/image-mask')
+  const picture = page.frameLocator('iframe[title="Preview"]').locator('[data-wasp]')
+  const playhead = page.getByRole('slider', { name: 'Playhead' })
+  await expect(picture).toHaveCSS('clip-path', /circle\(75%/)
+  await expect.poll(async () => Number(await playhead.inputValue())).toBeGreaterThan(0.95)
+  await playhead.fill('0')
+  await expect(picture).toHaveCSS('clip-path', /circle\(0%/)
+})
+
+test('a track of the Studio timeline can be dragged, and moved with the arrow keys', async ({ page }) => {
+  await page.goto('/wasp/studio')
+  await page.getByRole('button', { name: 'Timeline', exact: true }).click()
+  const heading = page.getByRole('button', { name: /^Heading: starts at/ })
+  await expect(heading).toHaveAccessibleName('Heading: starts at 0.35 seconds, lasts 0.8')
+  await heading.scrollIntoViewIfNeeded()
+  const box = (await heading.boundingBox())!
+  await page.mouse.move(box.x + 10, box.y + 10)
+  await page.mouse.down()
+  // The bar is 0.8 seconds long, so half its width is 0.4.
+  await page.mouse.move(box.x + 10 + box.width / 2, box.y + 10, { steps: 4 })
+  await page.mouse.up()
+  await expect(heading).toHaveAccessibleName('Heading: starts at 0.75 seconds, lasts 0.8')
+  await heading.press('ArrowLeft')
+  await expect(heading).toHaveAccessibleName('Heading: starts at 0.7 seconds, lasts 0.8')
+  await expect(page.getByLabel('hero.ts', { exact: true })).toContainText('at: 0.7')
+  await expect(page).toHaveURL(/timeline=.*h1%7Erise%7E0\.7%7E0\.8/)
+})

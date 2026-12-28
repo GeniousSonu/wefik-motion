@@ -21,11 +21,24 @@ export function ControlBar() {
   const [speed, setSpeed] = useState(1)
   const [paused, setPaused] = useState(false)
   const [open, setOpen] = useState(false)
+  const [seeThrough, setSeeThrough] = useState(false)
   const range = useRef<HTMLInputElement>(null)
 
   // Scrolling has a clock of its own, so it stays normal whatever this says.
   useEffect(() => configure({ speed: paused ? 0 : speed }), [paused, speed])
   useEffect(() => () => configure({ speed: 1 }), [])
+  useEffect(() => {
+    if (!seeThrough) return
+    let stop: (() => void) | null = null
+    let off = false
+    void import('./xray').then(({ xray }) => {
+      if (!off) stop = xray()
+    })
+    return () => {
+      off = true
+      stop?.()
+    }
+  }, [seeThrough])
 
   const root = useWasp<HTMLDivElement>((bar) => {
     const head = bar.querySelector<HTMLElement>('[data-head]')!
@@ -70,6 +83,9 @@ export function ControlBar() {
             </button>
           ))}
         </div>
+        <button type="button" aria-pressed={seeThrough} onClick={() => setSeeThrough(!seeThrough)} className="h-9 shrink-0 rounded-lg border border-border px-3 text-sm font-medium transition-colors hover:border-muted aria-pressed:border-fg aria-pressed:bg-raised">
+          X-ray
+        </button>
         <div className="relative mx-2 h-9 min-w-0 grow basis-full sm:basis-0">
           <span aria-hidden="true" className="absolute inset-x-0 top-1/2 h-px bg-border" />
           {marks.map(({ name, at }) => (

@@ -1,6 +1,14 @@
+import Link from 'next/link'
 import { CopyButton } from '@/components/docs/CopyButton'
+import { InstallCommand } from '@/components/docs/InstallCommand'
 import { segmentedItem, segmentedList } from '@/components/docs/segmented-styles'
+import { tileCss, tileHtml } from '@/components/wasp/samples'
+import { presetPages } from '@/lib/preset-pages'
+import { siteUrl } from '@/lib/seo'
+import { forCopiedFiles, waspResults } from '@/lib/wasp-package'
 import { motion, type MotionName } from '@/lib/wefik/wasp-motion'
+import { presets } from '@/lib/wefik/wasp-presets'
+import { generate } from '@/wasp-tools/generate'
 import { Later } from './Later'
 
 const title = 'font-display text-4xl leading-none font-extrabold uppercase md:text-6xl'
@@ -194,6 +202,119 @@ export function CardStack() {
               </div>
             </div>
           ))}
+        </div>
+      </div>
+    </Later>
+  )
+}
+
+const groups = [...new Set(Object.values(presets).map(({ group }) => group))]
+
+export function PresetWall() {
+  return (
+    <Later scene="wall" id="presets" data-scene="Presets" aria-labelledby="presets-title" className="mx-auto max-w-[90rem] px-4 py-24 md:px-8 md:py-32">
+      <style dangerouslySetInnerHTML={{ __html: tileCss }} />
+      <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
+        <h2 id="presets-title" className={title}>
+          Thirty presets
+        </h2>
+        <div role="group" aria-label="Show" className={`${segmentedList} flex! flex-wrap`}>
+          {['All', ...groups].map((group) => (
+            <button key={group} type="button" data-group={group} aria-pressed={group === 'All'} className={segmentedItem}>
+              {group}
+            </button>
+          ))}
+        </div>
+      </div>
+      <ul className="mt-8 grid grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))] gap-4">
+        {presetPages.map(({ name, title: label, href }) => (
+          <li key={name} data-tile={name} className="min-w-0 overflow-hidden rounded-2xl border border-border">
+            {/* The samples are ours and fixed at build time. */}
+            <div data-stage data-preview data-wasp-native role="group" aria-label={`${label}, live`} tabIndex={presets[name].on === 'scroll' ? 0 : undefined} className={`wasp-tile no-scrollbar relative h-60 bg-surface ${presets[name].on === 'scroll' ? 'overflow-y-auto' : 'overflow-hidden'}`} dangerouslySetInnerHTML={{ __html: presets[name].on === 'scroll' ? `<div data-wasp-page>${tileHtml(name)}</div>` : tileHtml(name) }} />
+            <div className="flex items-center gap-1 border-t border-border py-1 pr-1 pl-4">
+              <Link href={href} className="flex min-h-9 min-w-0 grow items-center text-sm font-medium underline-offset-4 hover:underline">
+                {label}
+              </Link>
+              <button type="button" data-replay aria-label={`Replay ${label}`} className="h-9 rounded-md px-2 text-sm text-muted transition-colors hover:bg-raised hover:text-fg">
+                Replay
+              </button>
+              <CopyButton text={forCopiedFiles(generate({ preset: name, framework: 'js', selector: '.card' }).code)} label={`Copy the code for ${label}`} className="size-9" />
+            </div>
+          </li>
+        ))}
+      </ul>
+    </Later>
+  )
+}
+
+const names = ['WASP', 'Motion mini', 'Lenis', 'GSAP', 'Motion']
+const heaviest = Math.max(...Object.values(waspResults.gzipKb).flatMap((job) => Object.values(job)))
+const missing = [
+  ['GSAP', 'Morphs between shapes of any kind, a visual developer tool with a timeline, and well over a decade of answers to every question. It also spends less time in script than WASP does.'],
+  ['Motion', 'Layout animation, exit animation tied to React, and shared elements that move between components.'],
+  ['Lenis', 'Endless scrolling, sideways wheels, and years of use on sites of every kind.'],
+]
+
+export function Weight() {
+  return (
+    <section id="weight" data-scene="Weight" aria-labelledby="weight-title" className="mx-auto max-w-6xl space-y-10 px-4 py-24 md:px-8 md:py-32">
+      <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-3">
+        <h2 id="weight-title" className={title}>
+          What it weighs
+        </h2>
+        <p className="max-w-sm text-sm text-pretty text-muted">Kilobytes a visitor downloads for the same job, minified and compressed. Built and weighed on {waspResults.measured}.</p>
+      </div>
+      <div className="space-y-8">
+        {Object.entries(waspResults.gzipKb).map(([job, sizes]) => (
+          <div key={job} className="space-y-2">
+            <h3 className="font-medium">{job}</h3>
+            <dl className="space-y-2">
+            {names.flatMap((name) => {
+              const size = (sizes as Record<string, number>)[name]
+              return size === undefined ? [] : [
+                <div key={name} className="grid grid-cols-[6rem_minmax(0,1fr)_3.5rem] items-center gap-3 text-sm">
+                  <dt className={name === 'WASP' ? 'font-medium' : 'text-muted'}>{name}</dt>
+                  <dd aria-hidden="true" className="h-5">
+                    <span className={`block h-full rounded-sm ${name === 'WASP' ? 'bg-fg' : 'bg-border'}`} style={{ width: `${(size / heaviest) * 100}%` }} />
+                  </dd>
+                  <dd className="text-right font-mono tabular-nums">{size.toFixed(1)}</dd>
+                </div>,
+              ]
+            })}
+            </dl>
+          </div>
+        ))}
+      </div>
+      <p className="max-w-3xl text-sm leading-6 text-pretty text-muted">
+        Versions: {Object.entries(waspResults.versions).map((each) => each.join(' ')).join(', ')}. The imports are named under <a href="#measured" className="text-fg underline underline-offset-4">Measured</a>, with frame times. Motion’s mini animate is smaller than WASP: it hands CSS properties straight to the browser.
+      </p>
+      <div>
+        <h3 className="text-lg font-medium">What they do and WASP does not</h3>
+        <dl className="mt-4 grid gap-6 md:grid-cols-3">
+          {missing.map(([name, text]) => (
+            <div key={name} className="border-t border-border pt-3">
+              <dt className="font-medium">{name}</dt>
+              <dd className="mt-1 text-sm leading-6 text-pretty text-muted">{text}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </section>
+  )
+}
+
+export function Ending() {
+  return (
+    <Later scene="ending" id="ending" data-scene="Ending" aria-labelledby="ending-title" className="px-4 py-32 md:px-8 md:py-48">
+      <div className="mx-auto max-w-3xl space-y-8 text-center">
+        <h2 id="ending-title" className="font-display text-6xl leading-none font-extrabold uppercase md:text-8xl">
+          Now play it back
+        </h2>
+        <button type="button" data-rewind className="min-h-12 rounded-lg bg-fg px-6 font-medium text-bg transition-opacity hover:opacity-85">
+          Rewind the page
+        </button>
+        <div className="text-left">
+          <InstallCommand name="use-wasp" base={siteUrl()} />
         </div>
       </div>
     </Later>
