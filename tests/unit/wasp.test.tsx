@@ -151,6 +151,16 @@ test('a random stagger uses every place once', () => {
   expect([0, 1, 2, 3].map((index) => pick(index, 4)).sort()).toEqual([0, 1, 2, 3])
 })
 
+test('an element that starts out scaled can be brought to its full size', () => {
+  const element = box()
+  element.style.transform = 'matrix(0.8, 0, 0, 0.8, 0, 0)'
+  const grow = animate(element, { scale: 1 }, { duration: 1, ease: 'linear', autoplay: false })
+  grow.progress(0.5)
+  expect(element.style.transform).toBe('scale(0.9)')
+  grow.progress(1)
+  expect(element.style.transform).toBe('scale(1)')
+})
+
 describe('timeline', () => {
   test('places steps after, with and around each other', () => {
     const [a, b, c, d] = [box(), box(), box(), box()]

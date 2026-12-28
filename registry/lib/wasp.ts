@@ -254,8 +254,10 @@ function partsOf(element: HTMLElement): Parts {
     if (x) found.x = `${x}px`
     if (y) found.y = `${y}px`
     if (b) found.rotate = `${(Math.atan2(b, a) * 180) / Math.PI}deg`
-    if (Math.abs(scaleX - 1) > 1e-4) found.scaleX = String(scaleX)
-    if (Math.abs(scaleY - 1) > 1e-4) found.scaleY = String(scaleY)
+    // An even scale is read as `scale`, or animating that would come on top of it.
+    if (Math.abs(scaleX - scaleY) < 1e-4) {
+      if (Math.abs(scaleX - 1) > 1e-4) found.scale = String(round(scaleX))
+    } else Object.assign(found, { scaleX: String(scaleX), scaleY: String(scaleY) })
   }
   parts.set(element, found)
   return found
