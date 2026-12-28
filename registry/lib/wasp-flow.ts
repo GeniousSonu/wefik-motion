@@ -164,6 +164,7 @@ function itemFor(element: HTMLElement, style: CSSStyleDeclaration, rest: Box, fr
   return { element, rest, from, to, carrier, origin, shown, translate: [translate[0] ?? '0px', translate[1] ?? '0px'], scale, radius: plain ? radius.map(parseFloat) : null, resizes: Boolean(carrier?.resizes) || !near(from.w, rest.w) || !near(from.h, rest.h), covers: style.objectFit === 'cover' && carrier?.element === element.parentElement && near(carrier.rest.w, rest.w) && near(carrier.rest.h, rest.h), delay: 0, now: from }
 }
 
+const axes = ['x', 'y'] as const
 const round = (value: number) => Math.round(value * 1e4) / 1e4
 
 /** Works out where an element should be on the screen, and what to write so that it is, whatever its carrier is doing. */
@@ -177,7 +178,7 @@ function draw(item: Item, progress: number) {
   }
   const around = carrier ? [carrier.now.w / carrier.rest.w, carrier.now.h / carrier.rest.h] : [1, 1]
   const own = [now.w / rest.w / around[0], now.h / rest.h / around[1]]
-  const move = (['x', 'y'] as const).map((axis, index) => {
+  const move = axes.map((axis, index) => {
     const place = carrier ? carrier.rest[axis] + (now[axis] - carrier.now[axis]) / around[index] : now[axis]
     return round((place - rest[axis] - origin[index] * (1 - own[index])) / shown[index])
   })
@@ -452,13 +453,13 @@ function look({ root: within, duration, ease = 'sting', stagger, essential, ente
  * When the change is only drawn a moment later, return a promise for it: `flow(() => { items.value.reverse(); return nextTick() })`
  * in Vue. In React, use the hook from use-flow, which has the new state drawn at once.
  */
-export function flow(change: () => unknown, options: FlowOptions = {}): Flow {
+export function flow(change: (() => void) | (() => Promise<void>), options: FlowOptions = {}): Flow {
   if (!options.essential && prefersReducedMotion()) {
     const finished = Promise.resolve(change()).then(() => options.onComplete?.())
     return { finish: () => {}, finished }
   }
   const start = look(options)
-  const waiting = change()
+  const waiting: void | Promise<void> = change()
   let made: Flow | undefined
   let skipped = false
   const go = () => {
@@ -466,8 +467,8 @@ export function flow(change: () => unknown, options: FlowOptions = {}): Flow {
     if (skipped) made.finish()
     return made.finished
   }
-  const later = typeof (waiting as Promise<unknown> | undefined)?.then === 'function'
-  const finished = later ? (waiting as Promise<unknown>).then(go) : go()
+  const later = waiting as Promise<void> | undefined
+  const finished = typeof later?.then === 'function' ? later.then(go) : go()
   const finish = () => {
     skipped = true
     made?.finish()
