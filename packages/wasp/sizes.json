@@ -5,10 +5,10 @@
   "+ motion": 0.4,
   "+ native": 2.91,
   "+ physics": 0.61,
-  "+ gesture": 2.41,
+  "+ gesture": 2.45,
   "+ text": 1.2,
   "+ svg": 0.82,
   "+ page": 0.76,
   "+ presets": 10.22,
-  "wasp.min.js, everything": 18.18
+  "wasp.min.js, everything": 18.22
 }
