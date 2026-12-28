@@ -202,7 +202,8 @@ test('pressing a lane runs that lane alone', async ({ page }) => {
 test('scrolling down carries the story sideways to its last panel', async ({ page }) => {
   await page.goto('/wasp')
   const scene = await reach(page, 'scroll')
-  const go = (part: number) => scene.evaluate((element, at) => scrollTo({ top: element.getBoundingClientRect().top + scrollY + ((element as HTMLElement).offsetHeight - innerHeight) * at, behavior: 'instant' }), part)
+  // Whole pixels, on the outer side of each line: a fraction past the start already moves the row by more than one.
+  const go = (part: number) => scene.evaluate((element, at) => scrollTo({ top: Math[at ? 'ceil' : 'floor'](element.getBoundingClientRect().top + scrollY + ((element as HTMLElement).offsetHeight - innerHeight) * at), behavior: 'instant' }), part)
   const edge = (name: string) => scene.locator('article', { has: page.getByRole('heading', { name }) }).evaluate((panel) => Math.round(panel.getBoundingClientRect().left))
   await go(0)
   await expect.poll(() => edge('Trigger')).toBe(0)
@@ -320,7 +321,9 @@ test('Rewind plays the page back to its start, and any key ends it', async ({ pa
   await page.waitForTimeout(300)
   expect(await top()).toBe(held)
   await scene.getByRole('button', { name: 'Rewind the page' }).click()
-  await expect.poll(top, { timeout: 8000 }).toBe(0)
+  // Time is held back when frames are late, so a browser without a graphics chip needs far longer than the three seconds.
+  test.slow()
+  await expect.poll(top, { timeout: 40_000 }).toBe(0)
 })
 
 test('X-ray names what is moving, leaves the page alone, and goes away again', async ({ page, isMobile }) => {

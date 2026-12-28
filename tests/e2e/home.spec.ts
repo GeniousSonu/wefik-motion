@@ -145,6 +145,8 @@ test.describe('the page unfolds', () => {
     await expect(page.getByRole('slider', { name: 'Unfold' })).toHaveAttribute('aria-valuetext', 'Taken apart')
     const pose = () => page.locator(scene).evaluate((element) => Number(/rotateZ\((-?[\d.]+)/.exec((element as HTMLElement).style.transform)![1]))
     const stage = page.getByRole('group', { name: /three layers/ })
+    // Reaching for the button may have scrolled the page a little. From here on it has to hold still.
+    const at = await page.evaluate(() => scrollY)
     await stage.focus()
     for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowRight')
     await expect.poll(pose).toBeGreaterThan(5)
@@ -156,7 +158,7 @@ test.describe('the page unfolds', () => {
     await expect.poll(pose).toBeLessThan(0)
     await page.mouse.wheel(0, 600)
     await page.waitForTimeout(300)
-    expect(await page.evaluate(() => scrollY)).toBe(0)
+    expect(await page.evaluate(() => scrollY)).toBe(at)
   })
 
   test('it opens on any part of the page, more than once, and Escape works at any moment', async ({ page }) => {
