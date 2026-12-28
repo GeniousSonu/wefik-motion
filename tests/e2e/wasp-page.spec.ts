@@ -112,6 +112,41 @@ test('the finished card fits its stage on every screen', async ({ page, isMobile
   }
 })
 
+test('the pictures of the Flow scene fit their board in every layout, and the keyboard keeps its place', async ({ page }) => {
+  await page.goto('/wasp')
+  const scene = page.locator('#flow')
+  await scene.scrollIntoViewIfNeeded()
+  await expect(scene).toHaveAttribute('data-ready')
+  const pictures = scene.locator('[data-tile]')
+  const still = () => expect(scene.locator('[data-moving], [data-flow-ghost]')).toHaveCount(0)
+  const fits = async (what: string) => {
+    await still()
+    const spare = await scene.locator('[data-board]').evaluate((board) => {
+      const outer = board.getBoundingClientRect()
+      return Math.min(...[...board.querySelectorAll('li')].map((each) => outer.bottom - each.getBoundingClientRect().bottom))
+    })
+    expect(spare, what).toBeGreaterThanOrEqual(-1)
+  }
+  const farm = scene.getByRole('button', { name: 'Farm hills' })
+  await farm.click()
+  await expect(farm).toHaveAttribute('aria-pressed', 'true')
+  for (const layout of ['Grid', 'List', 'Groups']) {
+    await scene.getByRole('button', { name: layout, exact: true }).click()
+    await fits(layout)
+  }
+  await farm.press('Enter')
+  await expect(farm).toBeFocused()
+  // All at once: whatever is asked halfway, the board ends up tidy.
+  await scene.getByRole('button', { name: 'Shuffle' }).click()
+  await scene.getByRole('button', { name: 'Take one away' }).click()
+  await scene.getByRole('button', { name: 'Grid', exact: true }).click()
+  await expect(pictures).toHaveCount(7)
+  await scene.getByRole('button', { name: 'Put one back' }).click()
+  await expect(pictures).toHaveCount(8)
+  await fits('Grid again')
+  expect(await pictures.evaluateAll((all) => all.map((each) => (each as HTMLElement).style.cssText).join(''))).toBe('')
+})
+
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false })
   test('the name, the finished card and the code are all there to read', async ({ page }) => {

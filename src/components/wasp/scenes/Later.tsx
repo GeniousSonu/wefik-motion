@@ -11,6 +11,7 @@ const scenes = {
   feels: () => import('./feels'),
   story: () => import('./story'),
   stack: () => import('./stack'),
+  flow: () => import('./flow'),
   wall: () => import('./wall'),
   ending: () => import('./ending'),
 } satisfies Record<string, () => Promise<{ setup: Setup }>>

@@ -5,7 +5,7 @@ import { segmentedItem, segmentedList } from '@/components/docs/segmented-styles
 import { tileCss, tileHtml } from '@/components/wasp/samples'
 import { presetPages } from '@/lib/preset-pages'
 import { siteUrl } from '@/lib/seo'
-import { forCopiedFiles, waspResults } from '@/lib/wasp-package'
+import { forCopiedFiles, waspResults, waspSizes } from '@/lib/wasp-package'
 import { motion, type MotionName } from '@/lib/wefik/wasp-motion'
 import { presets } from '@/lib/wefik/wasp-presets'
 import { generate } from '@/wasp-tools/generate'
@@ -208,6 +208,67 @@ export function CardStack() {
   )
 }
 
+const tiles = [...cards, ['Dune road', 'dune-road'], ['Heather mist', 'heather-mist'], ['Storm valley', 'storm-valley']]
+
+export function FlowScene() {
+  return (
+    <Later scene="flow" id="flow" data-scene="Flow" aria-labelledby="flow-title" className="mx-auto max-w-6xl overflow-x-clip px-4 py-24 md:px-8 md:py-32">
+      <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-3">
+        <h2 id="flow-title" className={title}>
+          Move anything
+        </h2>
+        <p className="max-w-sm text-sm text-pretty text-muted">WASP Flow is one call around any change to the layout. Press a picture. Then press everything else, as fast as you like: whatever is moving goes on from where it is.</p>
+      </div>
+      <div className="mt-8 flex flex-wrap items-center gap-2">
+        <div role="group" aria-label="Layout" className={segmentedList}>
+          {['Grid', 'List', 'Groups'].map((name) => (
+            <button key={name} type="button" data-layout-to={name.toLowerCase()} aria-pressed={name === 'Grid'} className={segmentedItem}>
+              {name}
+            </button>
+          ))}
+        </div>
+        <button type="button" data-do="shuffle" className={button}>
+          Shuffle
+        </button>
+        <button type="button" data-do="remove" className={button}>
+          Take one away
+        </button>
+        <button type="button" data-do="add" disabled className={`${button} disabled:opacity-50`}>
+          Put one back
+        </button>
+      </div>
+      <div data-board data-layout="grid" className="wasp-board mt-6">
+        <ul>
+          {tiles.map(([name, picture]) => (
+            <li key={name} data-tile>
+              <button type="button" aria-pressed="false">
+                <span className="sr-only">Enlarge </span>
+                <span className="wasp-board-frame">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- the scene changes its size, and it is already small */}
+                  <img src={`/images/landscapes/${picture}.webp`} alt="" loading="lazy" />
+                </span>
+                <span className="wasp-board-name">{name}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+        <ul hidden />
+      </div>
+      <div className="mt-6 flex flex-wrap items-baseline justify-between gap-x-10 gap-y-3 border-t border-border pt-4">
+        <code data-code className="block font-mono text-sm break-words">
+          {'flow(() => list.append(first))'}
+        </code>
+        <p className="text-sm text-muted">
+          {waspSizes['+ flow']} kB more than the core.{' '}
+          <Link href="/docs/wasp/flow" className="text-fg underline underline-offset-4">
+            How to use it
+          </Link>
+        </p>
+      </div>
+    </Later>
+  )
+}
+
 const groups = [...new Set(Object.values(presets).map(({ group }) => group))]
 
 export function PresetWall() {
@@ -251,7 +312,7 @@ const names = ['WASP', 'Motion mini', 'Lenis', 'GSAP', 'Motion']
 const heaviest = Math.max(...Object.values(waspResults.gzipKb).flatMap((job) => Object.values(job)))
 const missing = [
   ['GSAP', 'Morphs between shapes of any kind, a visual developer tool with a timeline, and well over a decade of answers to every question. It also spends less time in script than WASP does.'],
-  ['Motion', 'Layout animation, exit animation tied to React, and shared elements that move between components.'],
+  ['Motion', 'Layout animation that notices a change by itself, where WASP Flow needs a call around it, and exit animation tied to React.'],
   ['Lenis', 'Endless scrolling, sideways wheels, and years of use on sites of every kind.'],
 ]
 
