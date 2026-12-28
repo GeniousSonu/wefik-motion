@@ -2,7 +2,7 @@
 
 Read this first in every session, and update it before stopping. Work happens on `main` of the fork; the owner opens the pull request to the original.
 
-Last updated: 2026-12-23
+Last updated: 2026-12-28
 
 ## Done and verified
 
@@ -51,11 +51,19 @@ Last updated: 2026-12-23
 **Phase 6, AI and tools**
 - `packages/wasp-mcp`: eight read-only tools over stdio and HTTP, with a test that drives it as a client would.
 
+**Step 1, the /wasp experience**
+- Scenes are in `src/components/wasp/scenes`. The HTML comes whole from the server; `Later.tsx` fetches a scene's behaviour one screen before it is reached. A behaviour is a function that gets the section and returns a cleanup.
+- Yellow means "moving right now" and nothing else. `moving.ts` looks at the elements themselves, so it cannot disagree with what is seen.
+- `tests/e2e/wasp-page.spec.ts` covers every scene, the bar, X-ray, no JavaScript and reduced motion.
+- On screens lower than 40 rem the timeline scene is not pinned: it plays when seen, and its playhead moves the card and not the page.
+- Script only for this page on first load: 28 kB compressed, against a limit of 60. Measured on this computer in Chrome, not on a phone: largest paint 0.14 s, no layout shift.
+- The Studio is the playground. Its address holds a preset or a timeline (`packages/wasp/src/tools/link.ts`), but not what is typed in the editor, because an address from a stranger should not bring code with it.
+- Text presets split only when they are seen, so their playhead can be held only after they have started.
+
 ## Missing
 
 - Phase 3: timelines inside timelines; `from` and `fromTo` as names of their own (a list of values does the same today); pausing in hidden tabs relies on the browser's own frame pause.
 - Phase 4: `useRafLoop` and the components that call `requestAnimationFrame` themselves are not on the shared scheduler yet, and the `motion` components have not been moved.
-- Phase 4: the scroll-played `/wasp` page (control bar, nine scenes), a page for each preset and settings in the address of the playground. The WASP docs are at `/docs/wasp`.
 - Phase 2: LCP, CLS and INP were measured on a slowed-down Chrome that stands in for a phone, not on a real one.
 - Firefox and Safari only run in CI. The CI run after the first merge failed on a header 5 px too wide at 768 px, and on SVG sums in Safari. Both are fixed here; Safari has not been run again since.
 - Section 3: "Mixer" and "Find by feeling" have not been started.
@@ -69,7 +77,7 @@ Last updated: 2026-12-23
 
 One release at a time: finish a step, give the owner "Ready for PR", and wait for "merged".
 
-1. **The /wasp experience.** Nine scenes on one timeline that scrolling plays, with a control bar (playhead, speed, X-ray, pause). Hero, control bar and the draggable timeline scene come first; show phone and desktop pictures before the rest. Then preset pages and the playground.
+1. **The /wasp experience.** Done, see above.
 2. **WASP Flow, Budget and Time Machine**, as modules of their own; the core stays within 6 kB. Connect them to the MCP server.
 3. **The well-known effects, our way.** Compare the owner's list with the catalog in a table here: have it, weak, or missing. Improve the weak ones first.
 4. **Raise the whole library.** Look at and score every item from 1 to 5; below 4 is improved, merged or removed with a redirect. Then search filters, the Mixer, and measured speed on a phone.

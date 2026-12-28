@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+### The WASP page
+
+- The page is one timeline that scrolling plays. A bar at the foot moves through it, slows its clock to a half or a tenth, holds everything still, and has an X-ray that draws what the engine is doing.
+- Letters to grab and throw, 500 dots on one frame loop, ten signature movements to race, a product card you put together with its playhead, a story that goes sideways, a pile of cards to flick, all thirty presets, honest weights, and a button that plays the page backwards.
+- Each scene fetches its script shortly before it is reached. Everything can be read without JavaScript, and with reduced motion the scenes are still pictures with buttons.
+- Every preset has a page of its own, with controls, a playhead and code.
+- The settings of the Studio are in its address, so a creation can be shared. Tracks of its timeline can be dragged.
+
+### Fixed in WASP
+
+- Clip Reveal, Image Mask and Image Clip Reveal never opened in current versions of Chrome, which do not call an element seen while its own clip hides it.
+- A timeline first used inside responsive() stopped working when that media query ended.
+- An element that was already scaled could not be animated to its full size.
+- Smooth and scrubbed scrolling keep their normal speed when configure({ speed }) slows everything else.
+- play() also returns the animations it runs, as motions.
+
 ### Documentation
 
 - New documentation in five parts: Start, Use, WASP, AI and Help. Guides open with what you will build and show it running.
