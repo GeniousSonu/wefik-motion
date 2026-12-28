@@ -45,7 +45,8 @@ Last updated: 2026-12-28
 **Finding things** (after pull request 15)
 - `SearchPreview.tsx` runs the chosen result. It, the demos and `/previews.json` are only fetched when search is opened on a wide screen.
 - Cards and stages share a React `ViewTransition` named `stage-<name>`. A name may be on a page once: cards on a component's own page pass `grows={false}`.
-- CI on the merged pull request failed on 12 Safari checks. Eleven were block previews at 768 px, fixed. One was a 32 px shift during "Unfold this page" that could not be repeated here; watch for it in the next run.
+- CI on the merged pull request failed on 12 Safari checks. Eleven were block previews at 768 px, fixed. One was a 32 px shift during "Unfold this page": Safari's scroll anchoring made up for headings that slide in (`.reveal`). Fixed with `overflow-anchor: none`.
+- Playwright's WebKit is installed on this machine: `PW_ALL=1 npx playwright test e2e/home.spec --project=webkit`. Write `e2e/home.spec`, not `home`, which also matches the path of the folder and runs everything.
 - WebKitGTK on this machine can check Safari's layout and script, but draws no 3D.
 
 **Phase 6, AI and tools**
@@ -65,7 +66,7 @@ Last updated: 2026-12-28
 - Phase 3: timelines inside timelines; `from` and `fromTo` as names of their own (a list of values does the same today); pausing in hidden tabs relies on the browser's own frame pause.
 - Phase 4: `useRafLoop` and the components that call `requestAnimationFrame` themselves are not on the shared scheduler yet, and the `motion` components have not been moved.
 - Phase 2: LCP, CLS and INP were measured on a slowed-down Chrome that stands in for a phone, not on a real one.
-- Firefox and Safari only run in CI. The CI run after the first merge failed on a header 5 px too wide at 768 px, and on SVG sums in Safari. Both are fixed here; Safari has not been run again since.
+- Firefox only runs in CI. Real Safari and a real phone have not been tried.
 - Section 3: "Mixer" and "Find by feeling" have not been started.
 
 ## Waiting for the owner

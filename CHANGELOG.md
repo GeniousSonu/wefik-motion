@@ -17,6 +17,7 @@
 - An element that was already scaled could not be animated to its full size.
 - Smooth and scrubbed scrolling keep their normal speed when configure({ speed }) slows everything else.
 - play() also returns the animations it runs, as motions.
+- Something dragged, held still and then let go stays where it was put. Before, it was thrown at the speed it had earlier. The same is fixed in Carousel Ring, Cube Gallery, Dot Globe, Gravity Text and String Planet.
 
 ### Documentation
 
@@ -45,6 +46,7 @@
 
 ### Fixed in this round
 
+- Safari no longer moves the homepage by 32 px after a jump to one of its sections.
 - Pages of blocks could be wider than a tablet screen in Safari while the window was being narrowed.
 - Unfold this page closed itself when it was opened again right after closing.
 - Draw Button and Grid Beams were drawn wrongly in Safari, which refuses sums in SVG attributes.
