@@ -263,7 +263,8 @@ export function onScroll(options: ScrollOptions): ScrollTrigger {
     // Reduced motion still gets the finished picture, just not the ride.
     if (reduced) return show(1)
     if (!lag) return show(state.progress)
-    trail ??= onFrame((delta) => {
+    // Real time: what is tied to the scrollbar keeps up with it, even while everything else is slowed down or held.
+    trail ??= onFrame((_, delta) => {
       const next = shown + (state.progress - shown) * (1 - Math.exp((-delta * 4) / lag))
       if (Math.abs(state.progress - next) < 0.0005) {
         show(state.progress)
@@ -455,7 +456,7 @@ export function smoothScroll(options: SmoothOptions = {}): SmoothScroll {
     velocity = 0
   }
 
-  const step = (delta: number) => {
+  const step = (_: number, delta: number) => {
     const { max } = scrollOf(scroller)
     target = clamp(target, 0, max)
     const from = position

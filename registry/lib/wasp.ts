@@ -106,7 +106,7 @@ export function toLinear(ease: Ease, points = 32): string {
   return `linear(${Array.from({ length: points + 1 }, (_, i) => Number(curve(i / points).toFixed(4))).join(', ')})`
 }
 
-type Tick = (delta: number) => void
+type Tick = (delta: number, real: number) => void
 const ticks = new Set<Tick>()
 let frame = 0
 let last = 0
@@ -116,12 +116,12 @@ function loop(now: number) {
   const delta = last ? Math.min(Math.max(now - last, 0) / 1000, 0.1) : 1 / 60
   last = now
   frame = 0
-  for (const tick of [...ticks]) if (ticks.has(tick)) tick(delta * pace)
+  for (const tick of [...ticks]) if (ticks.has(tick)) tick(delta * pace, delta)
   if (!ticks.size) last = 0
   else if (!frame) frame = requestAnimationFrame(loop)
 }
 
-/** Runs a function every frame with the seconds since the last one. All of WASP shares this one frame loop. Returns a stop function. */
+/** Runs a function every frame with the seconds since the last one, and the seconds as they were before configure({ speed }) changed them. All of WASP shares this one frame loop. Returns a stop function. */
 export function onFrame(tick: Tick): () => void {
   ticks.add(tick)
   if (!frame) frame = requestAnimationFrame(loop)
