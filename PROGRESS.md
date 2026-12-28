@@ -61,6 +61,13 @@ Last updated: 2026-12-28
 - The Studio is the playground. Its address holds a preset or a timeline (`packages/wasp/src/tools/link.ts`), but not what is typed in the editor, because an address from a stranger should not bring code with it.
 - Text presets split only when they are seen, so their playhead can be held only after they have started.
 
+**Step 2, WASP Flow** (Budget and Time Machine come next)
+- `registry/lib/wasp-flow.ts`, `registry/hooks/use-flow.ts`, guide `wasp/flow`, scene `src/components/wasp/scenes/flow.ts`. 4 kB on top of the core, which is still 5.82 kB.
+- It writes `translate` and `scale`, not `transform`, so both can be used on one element. Each frame is worked out from boxes on the screen, parents first, and what a parent stretches its children take back.
+- Removed elements are shown as copies (`data-flow-ghost`). They are taken out of the page while the change is made, and stand before the last child, where they do not upset `:last-child`.
+- Measured in Chrome on this computer, sorting a list at random: with the processor slowed down four times, 100 items had 1% late frames and 500 had 4%; 2,000 cannot keep up. Not measured on a phone, nor against other libraries.
+- Known limits: a box that holds text itself takes its new size at once; removed table rows go at once; an element with something fixed inside does not move itself; a class that hides an element makes it go without fading.
+
 ## Missing
 
 - Phase 3: timelines inside timelines; `from` and `fromTo` as names of their own (a list of values does the same today); pausing in hidden tabs relies on the browser's own frame pause.
@@ -79,7 +86,7 @@ Last updated: 2026-12-28
 One release at a time: finish a step, give the owner "Ready for PR", and wait for "merged".
 
 1. **The /wasp experience.** Done, see above.
-2. **WASP Flow, Budget and Time Machine**, as modules of their own; the core stays within 6 kB. Connect them to the MCP server.
+2. **WASP Budget and Time Machine**, as modules of their own like Flow, which is done; the core stays within 6 kB. Then let the MCP server turn a description into a checked timeline and a Studio link.
 3. **The well-known effects, our way.** Compare the owner's list with the catalog in a table here: have it, weak, or missing. Improve the weak ones first.
 4. **Raise the whole library.** Look at and score every item from 1 to 5; below 4 is improved, merged or removed with a redirect. Then search filters, the Mixer, and measured speed on a phone.
 

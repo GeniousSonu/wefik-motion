@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### WASP Flow
+
+- `flow(() => changeTheDOM())` lets everything glide from its old place and size to the new one: moved, resized, added, removed or put in another parent. Another change halfway goes on from where things are.
+- Text is not stretched, round corners stay round, and photos in a frame are cropped and not squeezed.
+- `useFlow` for React; in Vue and Svelte, return the promise that tells when the page is drawn. It is a file of its own, wasp-flow, and the core has not grown.
+- A guide, an entry in the reference and the MCP server, and a scene on the WASP page.
+
 ### The WASP page
 
 - The page is one timeline that scrolling plays. A bar at the foot moves through it, slows its clock to a half or a tenth, holds everything still, and has an X-ray that draws what the engine is doing.
