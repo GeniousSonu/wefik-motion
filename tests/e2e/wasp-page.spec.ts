@@ -225,12 +225,13 @@ test('every panel of the story shows all its words when its turn comes', async (
     for (let panel = 0; panel < 4; panel++) {
       await page.locator('#scroll').evaluate((element, at) => scrollTo({ top: element.getBoundingClientRect().top + scrollY + (((element as HTMLElement).offsetHeight - innerHeight) * at) / 3, behavior: 'instant' }), panel)
       const shown = page.locator('#scroll article').nth(panel)
-      await expect.poll(() => shown.evaluate((element) => Math.round(element.getBoundingClientRect().left)), { message: `${width}x${height}` }).toBe(0)
+      // Safari scrolls by whole pixels, so a panel may come to rest one pixel from its place.
+      await expect.poll(() => shown.evaluate((element) => Math.abs(Math.round(element.getBoundingClientRect().left))), { message: `${width}x${height}` }).toBeLessThanOrEqual(1)
       const outside = await shown.evaluate((article) => {
         const frame = article.getBoundingClientRect()
         return [...article.querySelectorAll('h3, p, code')].filter((each) => {
           const { left, right, top, bottom } = each.getBoundingClientRect()
-          return left < 0 || right > innerWidth || top < frame.top - 1 || bottom > frame.bottom + 1
+          return left < -1 || right > innerWidth + 1 || top < frame.top - 1 || bottom > frame.bottom + 1
         }).map((each) => each.textContent)
       })
       expect(outside, `${width}x${height}, panel ${panel + 1}`).toEqual([])
