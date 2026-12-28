@@ -5,12 +5,14 @@ import { guides } from '../../catalog/navigation'
 import type { Category } from '../../catalog/types'
 import { blockHref, blocks } from '../../catalog-blocks/index'
 import { tools } from '../../src/components/tools/list'
+import { presetPages } from '../../src/lib/preset-pages'
 
 // The page itself may never scroll sideways: not on a small phone, a tablet, or a very wide screen.
 // 640 is also what a 1280 px window shows at 200% browser zoom, and 320 what it shows at 400%.
 const widths = [320, 390, 640, 768, 1024, 1194, 1440, 2560]
 const paths = [
   ...['/', '/components', '/backgrounds', '/blocks', '/landing-pages', '/wasp', '/wasp/studio', '/tools'],
+  ...presetPages.map(({ href }) => href),
   ...guides.map(([slug]) => `/docs/${slug}`),
   ...tools.map(({ name }) => `/tools/${name}`),
   ...[...new Set(catalog.map(({ category }) => category as Category))].map(categoryHref),
