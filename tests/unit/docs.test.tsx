@@ -92,9 +92,11 @@ test('examples written without React run too', () => {
     initWasp({ onUnknown: unknown }).stop()
     expect(unknown).not.toHaveBeenCalled()
   }
-  const vue = compiler.parse(readFileSync(`${folder}/Bread.vue`, 'utf8'))
-  expect(vue.errors).toEqual([])
-  expect(compiler.compileScript(vue.descriptor, { id: 'bread', inlineTemplate: true }).content).toContain('onMounted')
+  for (const [file, uses] of [['Bread', 'onMounted'], ['Loaves', 'nextTick']]) {
+    const vue = compiler.parse(readFileSync(`${folder}/${file}.vue`, 'utf8'))
+    expect(vue.errors).toEqual([])
+    expect(compiler.compileScript(vue.descriptor, { id: file, inlineTemplate: true }).content).toContain(uses)
+  }
   const config = ts.transpileModule(readFileSync(`${folder}/vite.config.ts.txt`, 'utf8'), { reportDiagnostics: true })
   expect(config.diagnostics).toEqual([])
 })

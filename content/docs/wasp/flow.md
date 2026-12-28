@@ -23,11 +23,7 @@ npx shadcn@latest add %SITE%/r/wasp-flow.json
 
 `flow` measures the page, makes your change, measures again, and lets everything glide from the old place and size to the new one. It does not matter what the change is: another order, another class, something added, something removed, or something put in another parent.
 
-```js
-import { flow } from '@/lib/wefik/wasp-flow'
-
-flow(() => list.prepend(list.lastElementChild), { root: '.page' })
-```
+::html flow-plain as index.html
 
 Call it again whenever you like. Things that are still moving go on from where they are.
 
@@ -35,16 +31,11 @@ Call it again whenever you like. Things that are still moving go on from where t
 
 In React, set state inside the function that `useFlow` gives you. Give every item in a list a `key` of its own, not its index.
 
-Vue and Svelte draw a moment later, so return the promise that tells when:
+Vue draws a moment later, so return the promise that tells when:
 
-```js
-flow(() => {
-  items.value.reverse()
-  return nextTick()
-})
-```
+::code Loaves.vue as Loaves.vue
 
-In Svelte that is `tick()`.
+In Svelte that promise is `tick()`.
 
 ## Choose what may move
 
@@ -52,11 +43,7 @@ In Svelte that is `tick()`.
 
 ## Coming and going
 
-Added elements fade in, and removed ones fade out where they were. `enter` and `exit` take the name of an entrance, your own values, or `false`:
-
-```js
-flow(change, { enter: 'rise', exit: 'zoom', stagger: 0.03 })
-```
+Added elements fade in, and removed ones fade out where they were. The options `enter` and `exit` take the name of an entrance, your own values, or `false`. `stagger` lets things start one after another. The plain page above uses two of them.
 
 A removed element is shown as a copy while it fades. The copy has the attribute `data-flow-ghost`, takes no clicks, and is hidden from screen readers.
 
@@ -64,11 +51,7 @@ Hiding with the `hidden` attribute or `display: none` in the `style` attribute w
 
 ## One element that becomes another
 
-Give both the same `data-flow` name, and the new one grows out of the old one. Use it for a small picture that opens into a large one, or in React for an item that moves to another component.
-
-```html
-<img data-flow="photo-3" src="small.jpg" alt="A chapel in the mist" />
-```
+Give both the same name in a `data-flow` attribute, and the new one grows out of the old one. Use it for a small picture that opens into a large one, or in React for an item that moves to another component.
 
 ## Keep shapes right
 

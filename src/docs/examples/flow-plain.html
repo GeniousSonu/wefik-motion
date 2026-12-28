@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>Flow without a framework</title>
+    <meta name="viewport" content="width=device-width" />
+    <style>
+      ul { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; list-style: none; }
+      li { padding: 12px 16px; border-radius: 10px; background: #a3e635; color: #111; }
+    </style>
+  </head>
+  <body>
+    <button id="turn">Move the last to the front</button>
+    <button id="more">Add one</button>
+    <button id="less">Take one away</button>
+    <ul>
+      <li>Rye</li>
+      <li>Sourdough</li>
+      <li>Focaccia</li>
+      <li>Baguette</li>
+    </ul>
+
+    <script src="/wasp.min.js"></script>
+    <script>
+      const list = document.querySelector('ul')
+      const press = (id, change) => {
+        document.getElementById(id).onclick = () => wasp.flow(change, { enter: 'rise', stagger: 0.03 })
+      }
+
+      press('turn', () => list.prepend(list.lastElementChild))
+      press('more', () => list.insertAdjacentHTML('beforeend', '<li>Brioche</li>'))
+      press('less', () => list.firstElementChild?.remove())
+    </script>
+  </body>
+</html>
