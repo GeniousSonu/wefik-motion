@@ -286,7 +286,8 @@ test('on a phone the menu leads to the components, and the side panel picks one'
   await page.goto('/')
   const menu = page.getByRole('dialog', { name: 'Menu' })
   await expect(async () => {
-    await page.getByRole('button', { name: 'Open menu' }).click({ timeout: 1000 })
+    // Once open it covers its own button, so a slow opening must not be pressed again.
+    if (!(await menu.isVisible())) await page.getByRole('button', { name: 'Open menu' }).click({ timeout: 1000 })
     await expect(menu).toBeVisible({ timeout: 1000 })
   }).toPass()
   await expect(menu.getByRole('link')).toHaveText(['Components', 'Backgrounds', 'Blocks', 'WASP', 'Docs'])
@@ -295,7 +296,7 @@ test('on a phone the menu leads to the components, and the side panel picks one'
 
   const list = page.getByRole('dialog', { name: 'Component list' })
   await expect(async () => {
-    await page.getByRole('button', { name: 'Browse components' }).click({ timeout: 1000 })
+    if (!(await list.isVisible())) await page.getByRole('button', { name: 'Browse components' }).click({ timeout: 1000 })
     await expect(list).toBeVisible({ timeout: 1000 })
   }).toPass()
   expect((await new AxeBuilder({ page }).include('dialog[open]').analyze()).violations).toEqual([])

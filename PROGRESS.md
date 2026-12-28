@@ -42,6 +42,12 @@ Last updated: 2026-12-23
 - Do not set CSS variables on a sheet or the stage while it moves: every copied element inherits them, and frames took three times as long.
 - 60 frames a second at 1440 px on a built-in Intel graphics chip. Not tried on a real phone or in Safari.
 
+**Finding things** (after pull request 15)
+- `SearchPreview.tsx` runs the chosen result. It, the demos and `/previews.json` are only fetched when search is opened on a wide screen.
+- Cards and stages share a React `ViewTransition` named `stage-<name>`. A name may be on a page once: cards on a component's own page pass `grows={false}`.
+- CI on the merged pull request failed on 12 Safari checks. Eleven were block previews at 768 px, fixed. One was a 32 px shift during "Unfold this page" that could not be repeated here; watch for it in the next run.
+- WebKitGTK on this machine can check Safari's layout and script, but draws no 3D.
+
 **Phase 6, AI and tools**
 - `packages/wasp-mcp`: eight read-only tools over stdio and HTTP, with a test that drives it as a client would.
 

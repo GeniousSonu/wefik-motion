@@ -12,17 +12,20 @@ const subscribe = (listener: () => void) => {
   }
 }
 
+/** What is chosen at this moment, for something that only asks when it is pressed. */
+export function readChoice<Option extends string>(key: string, options: readonly Option[]): Option {
+  let stored: string | null | undefined
+  try {
+    stored = localStorage.getItem(key)
+  } catch {
+    stored = memory.get(key)
+  }
+  return options.find((option) => option === stored) ?? options[0]
+}
+
 /** A choice between a few options that every block on the site shares and that is remembered. The first one is the default. */
 export function useChoice<Option extends string>(key: string, options: readonly Option[]): [Option, (next: Option) => void] {
-  const read = () => {
-    let stored: string | null | undefined
-    try {
-      stored = localStorage.getItem(key)
-    } catch {
-      stored = memory.get(key)
-    }
-    return options.find((option) => option === stored) ?? options[0]
-  }
+  const read = () => readChoice(key, options)
   // The server cannot know what was chosen, so it always sends the first.
   const value = useSyncExternalStore(subscribe, read, () => options[0])
   const choose = (next: Option) => {

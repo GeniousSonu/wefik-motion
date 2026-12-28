@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import { useRef, useState, ViewTransition } from 'react'
 import { demos } from '@/catalog/demos'
 import type { Control, PropDoc, Snippet } from '@/catalog/types'
 import { stageBackground } from '@/lib/preview-config'
@@ -152,6 +152,7 @@ export function Playground({
           </div>
           <div hidden={view !== 'Code'}>{code}</div>
           {/* The slot is all the room the preview has and never changes size. The card inside it narrows, and the room it leaves shows a dashed grid. */}
+          <ViewTransition name={`stage-${name}`} share="grow" default="none">
           <div hidden={view !== 'Preview'} ref={slot} className="relative flex h-[26rem] sm:h-[32rem] xl:h-[35rem]">
             {/* The room behind the card, with its dashed grid: it only shows where the card has pulled back. */}
             {resized && (
@@ -202,6 +203,7 @@ export function Playground({
             />
             )}
           </div>
+          </ViewTransition>
         </div>
       </div>
 

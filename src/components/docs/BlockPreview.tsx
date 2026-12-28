@@ -42,6 +42,8 @@ export function BlockPreview({ name }: { name: string }) {
   const narrowed = desktop && dragged !== null
   // The desktop window fills the column, like a background's stage; the phone keeps its own shape.
   const shown = narrowed ? dragged : desktop && room ? room : width * scale
+  // At full width the window is as wide as its column by itself. A number would hold a narrowing page open until
+  // the browser has measured again, which Safari does late.
   // The server does not know the width. Until it is measured the window keeps its shape in whatever room there is,
   // so the page is never wider than the screen and nothing jumps when the measuring is done.
   const unmeasured = desktop && !room
@@ -96,7 +98,7 @@ export function BlockPreview({ name }: { name: string }) {
             <output className="font-mono text-xs text-muted">{Math.round(shown / scale)}px</output>
           </div>
         )}
-        <div ref={stage} className={`relative overflow-hidden rounded-xl border border-border bg-code ${desktop ? '' : 'mx-auto'}`} style={unmeasured ? { width: '100%', height: '100%' } : { width: shown, height: height * scale }}>
+        <div ref={stage} className={`relative overflow-hidden rounded-xl border border-border bg-code ${desktop ? '' : 'mx-auto'}`} style={unmeasured ? { width: '100%', height: '100%' } : { width: desktop && !narrowed ? '100%' : shown, maxWidth: '100%', height: height * scale }}>
           <span aria-hidden="true" className="preview-wait absolute inset-0" />
           <iframe key={revision} title="Block preview" src={path} className="relative block origin-top-left border-0" style={{ width: Math.round(shown / scale), height, transform: `scale(${scale})` }} />
         </div>

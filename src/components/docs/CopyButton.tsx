@@ -39,6 +39,7 @@ export function CopyButton({ text, label, hint = 'Copy', icon = 'copy', side = '
 
   return (
     <span className="inline-flex shrink-0">
+      {/* Always there: screen readers only read out a change in a region they already know. */}
       <span role="status" className="sr-only">
         {status}
       </span>

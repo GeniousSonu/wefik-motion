@@ -176,6 +176,45 @@ test.describe('the page unfolds', () => {
     expect(errors).toEqual([])
   })
 
+  test('closed and opened again at once, it stays open', async ({ page }) => {
+    await page.goto('/')
+    const press = page.getByRole('button', { name: button }).first()
+    await press.click()
+    await expect(page.locator('.unfold[open] [data-sheet] *').first()).toBeAttached()
+    await page.evaluate(() => {
+      const dialog = document.querySelector('.unfold[open]') as HTMLDialogElement
+      // The browser closes it by itself on a second Escape, and only says so a moment later.
+      dialog.close()
+      ;[...document.querySelectorAll('button')].find((each) => each.textContent === 'Unfold this page')!.click()
+    })
+    await page.waitForTimeout(600)
+    await expect(page.locator('.unfold[open] [data-sheet] *').first()).toBeAttached()
+    await page.keyboard.press('Escape')
+    await expect(page.locator('.unfold[open]')).toHaveCount(0)
+  })
+
+  test('the layers lie apart in space, in every browser', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/')
+    await page.getByRole('button', { name: button }).first().click()
+    await expect(page.getByRole('slider', { name: 'Unfold' })).toHaveValue('0.5')
+    // Some test machines draw without 3D, and then nothing on any page has depth.
+    const deep = await page.evaluate(() => {
+      const box = document.createElement('div')
+      box.innerHTML = '<div style="position:fixed;width:9px;height:9px;transform-style:preserve-3d;transform:rotateX(60deg)"><i style="position:absolute;inset:0;transform:translateZ(200px)"></i><i style="position:absolute;inset:0"></i></div>'
+      document.body.append(box)
+      const [near, far] = [...box.querySelectorAll('i')].map((each) => each.getBoundingClientRect().top)
+      box.remove()
+      return Math.abs(near - far) > 50
+    })
+    test.skip(!deep, 'This browser has no 3D here.')
+    const tops = await page.locator('.unfold[open] [data-plate]').evaluateAll((plates) => plates.map((plate) => plate.getBoundingClientRect().top))
+    expect(tops[0] - tops[1]).toBeGreaterThan(40)
+    expect(tops[1] - tops[2]).toBeGreaterThan(40)
+    // A copied frame would run its page a second time.
+    expect(await page.locator('.unfold iframe[srcdoc], .unfold iframe[src]').count()).toBe(0)
+  })
+
   test('with reduced motion it is a still view, with the same controls', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto('/')
