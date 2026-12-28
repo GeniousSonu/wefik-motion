@@ -757,3 +757,124 @@ html.resizing {
 html.resizing iframe {
   pointer-events: none;
 }
+
+/*
+ * /wasp. Yellow has one meaning there: this is moving right now. Text on it is black in both themes, and nothing is
+ * ever written in yellow.
+ */
+.wasp-name {
+  display: flex;
+  justify-content: space-between;
+  /* The four letters are 2.3 em wide together. They fill the width, or on a low screen as much of it as the height allows. */
+  font-size: min((100vw - 2rem) / 2.4, 72svh);
+  line-height: 0.9;
+}
+
+.wasp-name > [data-letter] {
+  display: block;
+  will-change: transform;
+}
+
+/* The capitals sit a little high in their line, so the space above evens them out inside the yellow. */
+.wasp-name > [data-letter] > span {
+  display: block;
+  padding-top: 0.04em;
+  border-radius: 0.05em;
+  transform-origin: 50% 100%;
+  transition: background-color 0.25s, color 0.25s;
+}
+
+.wasp-name > [data-moving] {
+  z-index: 1;
+}
+
+.wasp-name > [data-moving] > span {
+  background: #facc15;
+  color: #0a0a0a;
+  transition-duration: 0s;
+}
+
+.wasp-head,
+.wasp-fill {
+  background: var(--fg);
+  transition: background-color 0.25s;
+}
+
+.wasp-head[data-moving],
+.wasp-timeline:has(.wasp-head[data-moving]) [data-active] > .wasp-fill {
+  background: #facc15;
+}
+
+/* On white, the edge is what makes yellow visible. */
+.wasp-head[data-moving] {
+  box-shadow: 0 0 0 1px #0a0a0a;
+}
+
+.wasp-label[data-active],
+.wasp-code > [data-active] {
+  color: var(--fg);
+}
+
+.wasp-timeline:has(.wasp-head[data-moving]) .wasp-code > [data-active] {
+  background: #facc15;
+  color: #0a0a0a;
+}
+
+.wasp-bar {
+  display: none;
+}
+
+.wasp-bar[data-open="true"] {
+  display: flex;
+}
+
+@media (width >= 40rem) {
+  .wasp-bar {
+    display: flex;
+  }
+}
+
+/* A phone has room for one line of code: the step that began last. */
+@media (width < 64rem) {
+  .wasp-code {
+    min-height: 3.5rem;
+  }
+
+  .wasp-code > :not([data-latest]) {
+    display: none;
+  }
+}
+
+.wasp-radio {
+  height: clamp(5rem, 100svh - 36rem, 13rem);
+}
+
+/* A phone with its bars showing, or a small laptop. */
+@media (height < 48rem) {
+  .wasp-hold {
+    gap: 0.625rem;
+    padding-block: 4.5rem 4.25rem;
+  }
+}
+
+@media (height < 48rem) and (width >= 40rem) {
+  .wasp-hold {
+    padding-bottom: 5.25rem;
+  }
+}
+
+/*
+ * The space is reserved here and not by script, so nothing below moves when the page wakes up.
+ * On anything lower the whole scene would not fit in the view, so there it scrolls past like the rest of the page.
+ */
+@media (height >= 40rem) and (prefers-reduced-motion: no-preference) {
+  .wasp-timeline {
+    height: 380svh;
+  }
+
+  .wasp-hold {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+  }
+}
