@@ -30,7 +30,7 @@ export default async function CategoryPage({ params }: Props) {
   return (
     <main className={listing}>
       <ListData name={categoryCopy[category].title} trail={[['Components', '/components'], [categoryLabels[category], `/components/category/${category}`]]} items={items.map((item) => ({ title: item.title, href: componentHref(item) }))} />
-      <PageIntro title={categoryLabels[category]}>{categoryCopy[category].text}</PageIntro>
+      <PageIntro title={categoryCopy[category].title}>{categoryCopy[category].text}</PageIntro>
       <CardGrid items={items} heading="h2" />
     </main>
   )

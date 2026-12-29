@@ -59,14 +59,14 @@ for (const path of paths) {
     for (const colorScheme of ['dark', 'light'] as const) {
       test(`is clean and accessible in ${colorScheme}`, async ({ page }) => {
         // CI has no GPU, so the shader backgrounds render in software while the scan runs and the page is slow to answer.
-        test.setTimeout(90_000)
+        test.setTimeout(120_000)
         await page.emulateMedia({ colorScheme })
         const errors = collectErrors(page)
         await page.goto(path)
         await expect(page.locator('h1')).toBeVisible()
         await fadesFinished(page)
         // WASP writes opacity itself, so the browser cannot say when such a fade is over. A fault that is gone a moment later was only a fade.
-        await expect(async () => expect(await seriousViolations(page)).toEqual([])).toPass({ timeout: 20_000 })
+        await expect(async () => expect(await seriousViolations(page)).toEqual([])).toPass({ timeout: 60_000 })
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
         expect(errors).toEqual([])
       })

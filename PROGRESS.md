@@ -2,7 +2,7 @@
 
 Read this first in every session, and update it before stopping. Work happens on `main` of the fork; the owner opens the pull request to the original.
 
-Last updated: 2026-12-28
+Last updated: 2026-12-29
 
 ## Done and verified
 
@@ -68,6 +68,13 @@ Last updated: 2026-12-28
 - Measured in Chrome on this computer, sorting a list at random: with the processor slowed down four times, 100 items had 1% late frames and 500 had 4%; 2,000 cannot keep up. Not measured on a phone, nor against other libraries.
 - Copies are left out where their presence would change the styling of what stays (`putIn`), such as `:only-child` rules.
 - Known limits: a box that holds text itself takes its new size at once; removed table rows go at once; an element with something fixed inside does not move itself; a class that hides an element makes it go without fading.
+
+**After the audit of 29 December** (an outside review of the live site, checked page by page)
+- Not true of the live site: missing H1s and missing structured data. All 333 pages had one H1; only the Studio had no structured data. `tests/e2e/built-site.spec.ts` now checks every page in the sitemap.
+- True, and fixed: the headline counted as painted at about 3 s (now 0.1 to 0.3 s on a desktop and 1.1 s on a slowed-down Chrome that stands in for a phone, both on this computer); three components kept their WebGL context; `factsOf` missed double quotes, so String Planet was called light.
+- Text that starts at `opacity: 0` is not counted by Chrome until it is next redrawn. Start a page's largest text above nothing (`--enter-from`).
+- Tests that failed now and then were hiding two faults. A homepage card chosen about 0.4 s after another could leave the stage empty (a timer crossed with a React transition), and a preset's playhead stopped short of the end on a slow device. A test that is only sometimes red gets looked into, not more time.
+- Seen, not explained: three requests to the live site in about 1,300 hung for 20 to 30 s. 800 more, spread over both addresses, had none.
 
 ## Missing
 

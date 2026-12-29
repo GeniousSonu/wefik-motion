@@ -24,8 +24,36 @@ test('the cards change without laying the page out on every frame, and stop when
   await expect(cards.locator('.showcase-panel')).toHaveCount(1)
 })
 
+test('a tab chosen just as the last card is being cleared away still brings its card', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'Only Chrome can be slowed down, which holds the moment open.')
+  test.setTimeout(90_000)
+  await page.goto('/')
+  const cards = page.getByRole('region', { name: 'What you get' })
+  await cards.getByRole('tab', { name: 'Own' }).scrollIntoViewIfNeeded()
+  await (await page.context().newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate: 6 })
+  // Clicks from inside the page, a few ms apart from one try to the next, so that one of them meets the timer.
+  const empty = await page.evaluate(async () => {
+    const wait = (ms: number) => new Promise((done) => setTimeout(done, ms))
+    const tabs = [...document.querySelectorAll<HTMLElement>('[aria-label="What you get"] [role="tab"]')]
+    const missing: number[] = []
+    for (let gap = 340; gap <= 500; gap += 10) {
+      tabs[2].click()
+      await wait(gap)
+      tabs[3].click()
+      // A slow machine may need longer; an empty stage stays empty.
+      const right = () => document.querySelectorAll('.showcase-panel').length === 1 && document.querySelector('.showcase-panel[data-open]')
+      for (let i = 0; i < 40 && !(i > 8 && right()); i++) await wait(100)
+      if (!right()) missing.push(gap)
+    }
+    return missing
+  })
+  expect(empty).toEqual([])
+})
+
 test('everything in a card stays inside the stage, at every width', async ({ page, isMobile }) => {
   test.skip(isMobile, 'The widths are set here, so one project is enough.')
+  // Twenty-eight cards, each with its drawing read back pixel by pixel.
+  test.setTimeout(90_000)
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/')
   const cards = page.getByRole('region', { name: 'What you get' })
@@ -243,4 +271,21 @@ test.describe('the page unfolds', () => {
       expect(violations.map(({ id, nodes }) => `${id}: ${nodes.map((node) => node.target).join()}`)).toEqual([])
     }).toPass({ timeout: 15_000 })
   })
+})
+
+test('the headline counts as painted when the page opens, not seconds later', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'Only Chrome reports when the largest thing was painted.')
+  await page.addInitScript(() => {
+    const seen: number[] = []
+    Object.assign(window, { seen })
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries()) if ((entry as unknown as { element?: Element }).element?.closest('h1')) seen.push(entry.startTime)
+    }).observe({ type: 'largest-contentful-paint', buffered: true })
+  })
+  await page.goto('/')
+  await page.waitForTimeout(4000)
+  const [first, headline] = await page.evaluate(() => [performance.getEntriesByName('first-contentful-paint')[0].startTime, (window as unknown as { seen: number[] }).seen])
+  expect(headline).not.toHaveLength(0)
+  // Chrome keeps the time of the largest paint, so a later, larger one would be the score.
+  expect(Math.max(...(headline as number[])) - (first as number)).toBeLessThan(1000)
 })

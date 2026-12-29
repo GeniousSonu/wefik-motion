@@ -467,6 +467,10 @@ export function MoltenFlow({
       view.disconnect()
       cancelAnimationFrame(raf)
       if (!lost) gl.deleteProgram(program)
+      // Only a canvas that really left the page: React re-runs effects on the same one in development.
+      queueMicrotask(() => {
+        if (!canvas.isConnected && !gl.isContextLost()) gl.getExtension('WEBGL_lose_context')?.loseContext()
+      })
     }
   }, [generation])
 

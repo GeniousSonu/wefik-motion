@@ -16,7 +16,7 @@ import { jsonLd, pageMetadata, siteName, siteUrl } from '@/lib/seo'
 
 const description = `${catalog.length} animated React components, page sections and WASP, a small animation engine. Preview live, copy the code, own it. Free and MIT licensed.`
 
-export const metadata = pageMetadata({ title: 'Wefik Motion: animated React components you own', absolute: true, description, path: '/' })
+export const metadata = pageMetadata({ title: `Free animated React components you own · ${siteName}`, absolute: true, description, path: '/' })
 
 const featured = ['helix-loader', 'halftone-card', 'line-gears', 'light-lines', 'step-slider', 'glitch-text']
 const find = (name: string) => catalog.find((item) => item.name === name)!

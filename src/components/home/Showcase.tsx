@@ -163,7 +163,7 @@ export function Showcase({ command, files, categories }: { command: string; file
     go(index)
   }
   useEffect(() => {
-    const timer = setTimeout(() => setMounted((now) => (now.length > 1 ? [shown] : now)), GONE)
+    const timer = setTimeout(() => setMounted((now) => (now.length === 1 && now[0] === shown ? now : [shown])), GONE)
     return () => clearTimeout(timer)
   }, [shown])
   useEffect(() => {
@@ -229,7 +229,8 @@ export function Showcase({ command, files, categories }: { command: string; file
         {/* Always dark, so the drawings read against their coloured light in either theme. */}
         <div id="showcase-panel" role="tabpanel" aria-labelledby={`showcase-tab-${open}`} className="dark relative h-[36rem] overflow-hidden rounded-[1.25rem] bg-code text-fg md:h-[30rem]">
           {panels.map(({ title, text, link, href, light }, index) =>
-            mounted.includes(index) || index === ready ? (
+            // The shown one is never left to the list: clearing up after the last change can cross with a new choice.
+            index === shown || mounted.includes(index) || index === ready ? (
               <div key={title} inert={index !== shown} data-open={index === shown || undefined} className={`showcase-panel bg-gradient-to-tr to-transparent ${light}`}>
                 <h3 className="max-w-sm text-base text-balance md:text-2xl md:leading-8">{text}</h3>
                 {inside[index]}

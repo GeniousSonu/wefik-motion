@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Speed and search
+
+- The homepage headline is there, faint, from the first frame. Chrome counted it as painted about 2.6 seconds after the page opened, because it started from nothing.
+- Particle Rays, Molten Flow and Morph Gallery give their WebGL context back when they are removed. On a page of cards, shaders are let go sooner after they scroll past.
+- The playhead of a preset goes all the way to the end when the preset has finished. It could stop a little short, more so on a slow device.
+- Choosing a homepage card just as the one before it was being cleared away could leave the stage empty.
+- String Planet is listed with the shaders, where it belongs, and no longer as a light background.
+- Listing pages are headed by what they hold, such as "Animated React buttons". The Studio describes itself to search engines.
+
 ### WASP Flow
 
 - `flow(() => changeTheDOM())` lets everything glide from its old place and size to the new one: moved, resized, added, removed or put in another parent. Another change halfway goes on from where things are.

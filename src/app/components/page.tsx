@@ -17,7 +17,7 @@ export default function ComponentsPage() {
   return (
     <main className={listing}>
       <ListData name="Animated React components" trail={[['Components', '/components']]} items={cards} />
-      <PageIntro title="Components">Everything here is live. Find something, change it until it fits, then copy the code or install it with one command.</PageIntro>
+      <PageIntro title="Animated React components">Everything here is live. Find something, change it until it fits, then copy the code or install it with one command.</PageIntro>
       <Browser items={cards} categories={categories} />
     </main>
   )

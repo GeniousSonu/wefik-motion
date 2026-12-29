@@ -37,8 +37,8 @@ export function factsOf(item: SharedItem): Facts {
   const packages = [...new Set(items.flatMap((entry) => entry.dependencies))].sort()
   const tech: Tech[] = []
   if (items.some((entry) => entry.name === 'wasp')) tech.push('WASP')
-  if (/getContext\(\s*'webgl|@paper-design\/shaders/.test(source)) tech.push('WebGL')
-  if (/getContext\(\s*'2d'/.test(source)) tech.push('Canvas')
+  if (/getContext\(\s*['"]webgl|@paper-design\/shaders/.test(source)) tech.push('WebGL')
+  if (/getContext\(\s*['"]2d['"]/.test(source)) tech.push('Canvas')
   if (packages.includes('motion')) tech.push('Motion')
   if (!tech.length) tech.push('CSS')
   const facts = { tech, packages, size: Math.max(Math.round(gzipSync(source).length / 102.4) / 10, 0.1) }
