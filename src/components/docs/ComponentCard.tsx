@@ -59,8 +59,8 @@ export function ComponentCard({ name, href, title, description, defaults, playab
   const stage = useRef<HTMLDivElement>(null)
   // A card mounts just before it scrolls in and then stays: each part pauses its own loop off screen, which is cheaper than rebuilding it.
   const reached = useNearOnce(stage)
-  // Browsers keep only about 16 WebGL contexts a page and drop the oldest, so a shader is let go again once it is far away.
-  const near = useOnScreen(stage, { margin: '800px 0px' })
+  // Browsers keep only about 16 WebGL contexts a page and drop the oldest, so a shader is let go again once it has scrolled past.
+  const near = useOnScreen(stage, { margin: '300px 0px' })
   const visible = tech.includes('WebGL') ? near : reached
   const Demo = demos[name]
   const open = playable || scrolls

@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
 import { catalog } from '@/catalog/index'
 import robots from '@/app/robots'
@@ -56,8 +56,18 @@ test('every category that is shown has a title and a description', () => {
 test('what a component is made with is read from its source', () => {
   const tech = (name: string) => factsOf(catalog.find((item) => item.name === name)!).tech
   expect(tech('caustics')).toContain('WebGL')
+  // Its source uses the other kind of quotes.
+  expect(tech('string-planet')).toContain('WebGL')
   expect(tech('magnetic-button')).toEqual(['Motion'])
   expect(tech('sheen-button')).toEqual(['CSS'])
+})
+
+test('everything that opens a WebGL context gives it back', () => {
+  // Browsers keep about 16 a page and drop the oldest, which may be one that is on screen.
+  const files = ['ui', 'blocks', 'hooks'].flatMap((folder) => readdirSync(`registry/${folder}`).map((name) => `registry/${folder}/${name}`))
+  const open = files.filter((file) => /getContext\(\s*['"]webgl/.test(readFileSync(file, 'utf8')))
+  expect(open.length).toBeGreaterThan(5)
+  expect(open.filter((file) => !readFileSync(file, 'utf8').includes('.loseContext()'))).toEqual([])
 })
 
 /** Follows imports from every client component, the way a bundler does. */

@@ -118,3 +118,24 @@ test('a card grows into the stage of its page, alone', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Liquid Metal Button', { timeout: 15_000 })
   await expect.poll(() => page.evaluate(() => (window as never as { seen: string[] }).seen)).toEqual(['stage-liquid-metal-button'])
 })
+
+test('a shader on a card gives its WebGL context back once it has scrolled away', async ({ page }) => {
+  await page.addInitScript(() => {
+    const open = new Set<WebGLRenderingContext>()
+    Object.assign(window, { open })
+    const original = HTMLCanvasElement.prototype.getContext
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, ...given: Parameters<typeof original>) {
+      const context = original.apply(this, given)
+      if (context && String(given[0]).startsWith('webgl')) open.add(context as WebGLRenderingContext)
+      return context
+    } as typeof original
+  })
+  const alive = () => page.evaluate(() => [...(window as unknown as { open: Set<WebGLRenderingContext> }).open].filter((each) => !each.isContextLost()).length)
+  await page.goto('/backgrounds')
+  await page.locator('#shaders').scrollIntoViewIfNeeded()
+  await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }))
+  await expect.poll(alive, { timeout: 15_000 }).toBeGreaterThan(0)
+  await page.setViewportSize({ width: 390, height: 500 })
+  await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }))
+  await expect.poll(alive, { timeout: 15_000 }).toBe(0)
+})
