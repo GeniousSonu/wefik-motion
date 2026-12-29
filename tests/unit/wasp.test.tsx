@@ -386,3 +386,26 @@ test('holding the clock still does not hold up what is tied to the scrollbar', (
     expect(real).toBeGreaterThan(0)
   }
 })
+
+test('a function given to onFrame inside a scope stops with it, and one from outside goes on', () => {
+  const raf = mockRaf()
+  const [inside, outside] = [vi.fn(), vi.fn()]
+  const stop = onFrame(outside)
+  const made = scope(() => void onFrame(inside))
+  pass(raf, 0.05)
+  made.revert()
+  pass(raf, 0.05)
+  expect([inside.mock.calls.length, outside.mock.calls.length]).toEqual([5, 10])
+  stop()
+  expect(raf.pending()).toBe(0)
+})
+
+test('undoing the scope a scroll trigger was made in leaves the triggers of others working', () => {
+  const raf = mockRaf()
+  const moved = vi.fn()
+  onScroll({ trigger: box(), onUpdate: moved })
+  const made = scope(() => void onScroll({ trigger: box() }))
+  made.revert()
+  window.dispatchEvent(new Event('resize'))
+  expect(raf.pending()).toBe(1)
+})

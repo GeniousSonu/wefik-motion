@@ -129,8 +129,8 @@ function loop(now: number) {
   else if (!frame) frame = requestAnimationFrame(loop)
 }
 
-/** Runs a function every frame with the seconds since the last one, and the seconds as they were before configure({ speed }) changed them. All of WASP shares this one frame loop. `decorative` lets wasp-budget rest it. Returns a stop function. */
-export function onFrame(tick: Tick, decorative = false): () => void {
+/** onFrame for the engine's own files, which stop it themselves. */
+export function everyFrame(tick: Tick, decorative = false): () => void {
   ticks.add(tick)
   if (decorative) extras.add(tick)
   if (!frame) frame = requestAnimationFrame(loop)
@@ -143,6 +143,13 @@ export function onFrame(tick: Tick, decorative = false): () => void {
       last = 0
     }
   }
+}
+
+/** Runs a function every frame with the seconds since the last one, and the seconds as they were before configure({ speed }) changed them. All of WASP shares this one frame loop. `decorative` lets wasp-budget rest it. Ends with the scope it was made in, or with the stop function it returns. */
+export function onFrame(tick: Tick, decorative?: boolean): () => void {
+  const stop = everyFrame(tick, decorative)
+  onRevert(stop)
+  return stop
 }
 
 /** For wasp-budget: `next` is asked at the start of every frame what share of it decorative motion gets. */
@@ -482,7 +489,7 @@ function player(length: number, draw: Draw, undo: () => void, options: PlayOptio
       options.onStart?.()
     }
     // No time for extras: this one has an end, so it goes there. A loop is not called at all.
-    place(time + (decorative && !essential && !share ? 1e9 : delta) * rate * direction)
+    place(time + (decorative && !essential && !share && pace ? 1e9 : delta) * rate * direction)
     if (direction > 0 && time >= total) {
       halt()
       options.onComplete?.()
@@ -510,7 +517,7 @@ function player(length: number, draw: Draw, undo: () => void, options: PlayOptio
           settle()
         })
       }
-    } else if (!stopFrame && (way > 0 ? time < total || !total : time > 0)) stopFrame = onFrame(tick, decorative && !essential && total === Infinity)
+    } else if (!stopFrame && (way > 0 ? time < total || !total : time > 0)) stopFrame = everyFrame(tick, decorative && !essential && total === Infinity)
     return self
   }
 

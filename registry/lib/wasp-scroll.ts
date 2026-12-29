@@ -1,5 +1,5 @@
 /** WASP scrolling: animations tied to the scroll position, and smooth wheel scrolling. */
-import { onFrame, onRevert, prefersReducedMotion, toEase, toTargets, type Ease, type Playable, type Target } from '@/lib/wefik/wasp'
+import { everyFrame, onRevert, prefersReducedMotion, toEase, toTargets, type Ease, type Playable, type Target } from '@/lib/wefik/wasp'
 
 type Scroller = HTMLElement | Window
 type Axis = 'x' | 'y'
@@ -80,7 +80,7 @@ function watch(scroller: Scroller, trigger: Watching) {
     const triggers: Watched['triggers'] = new Set()
     const ask = (kind: 'scroll' | 'layout') => {
       dirty = dirty === 'layout' ? dirty : kind
-      cancel ??= onFrame(() => {
+      cancel ??= everyFrame(() => {
         cancel?.()
         cancel = null
         const kindNow = dirty
@@ -264,7 +264,7 @@ export function onScroll(options: ScrollOptions): ScrollTrigger {
     if (reduced) return show(1)
     if (!lag) return show(state.progress)
     // Real time: what is tied to the scrollbar keeps up with it, even while everything else is slowed down or held.
-    trail ??= onFrame((_, delta) => {
+    trail ??= everyFrame((_, delta) => {
       const next = shown + (state.progress - shown) * (1 - Math.exp((-delta * 4) / lag))
       if (Math.abs(state.progress - next) < 0.0005) {
         show(state.progress)
@@ -362,7 +362,7 @@ export interface ViewOptions {
 }
 
 /**
- * Runs `enter` when an element comes into view; if that returns a function, it is run when the element leaves. For things
+ * Runs `enter` when an element comes into view; if that returns a function, it is run when the element leaves or the watching stops. For things
  * that need no exact position. An element that its own clip-path hides completely is never seen: use onScroll for those.
  */
 export function inView(target: Target, enter: (element: Element) => void | (() => void), { amount = 0.2, margin = '0px', once = true }: ViewOptions = {}): () => void {
@@ -382,7 +382,11 @@ export function inView(target: Target, enter: (element: Element) => void | (() =
     { threshold: amount, rootMargin: margin },
   )
   for (const element of toTargets(target)) if (element instanceof Element) observer.observe(element)
-  const stop = () => observer.disconnect()
+  const stop = () => {
+    observer.disconnect()
+    leaves.forEach((leave) => leave())
+    leaves.clear()
+  }
   onRevert(stop)
   return stop
 }
@@ -481,7 +485,7 @@ export function smoothScroll(options: SmoothOptions = {}): SmoothScroll {
     }
   }
   const run = () => {
-    stopFrame ??= onFrame(step)
+    stopFrame ??= everyFrame(step)
   }
 
   const onWheel = (event: Event) => {
