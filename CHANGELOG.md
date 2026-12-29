@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### WASP Budget
+
+- `budget()` watches for late frames. While they last, animations marked `decorative` make way: loops are drawn half as often, then rest, and come back smoothly. One with an end goes straight to it. Everything else plays on.
+- It is a file of its own, wasp-budget, 0.4 kB on top of the core. `onFrame` takes the mark too.
+- A guide, an entry in the reference and the MCP server, and a scene on the WASP page with a button that stresses the page.
+
 ### Speed and search
 
 - The homepage headline is there, faint, from the first frame. Chrome counted it as painted about 2.6 seconds after the page opened, because it started from nothing.

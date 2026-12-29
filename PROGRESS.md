@@ -61,13 +61,21 @@ Last updated: 2026-12-29
 - The Studio is the playground. Its address holds a preset or a timeline (`packages/wasp/src/tools/link.ts`), but not what is typed in the editor, because an address from a stranger should not bring code with it.
 - Text presets split only when they are seen, so their playhead can be held only after they have started.
 
-**Step 2, WASP Flow** (Budget and Time Machine come next)
+**Step 2, WASP Flow** (Budget is below; Time Machine comes next)
 - `registry/lib/wasp-flow.ts`, `registry/hooks/use-flow.ts`, guide `wasp/flow`, scene `src/components/wasp/scenes/flow.ts`. 4.4 kB on top of the core, which is still 5.82 kB.
 - It writes `translate` and `scale`, not `transform`, so both can be used on one element. Each frame is worked out from boxes on the screen, parents first, and what a parent stretches its children take back.
 - Removed elements are shown as copies (`data-flow-ghost`). They are taken out of the page while the change is made, and stand before the last child, where they do not upset `:last-child`.
 - Measured in Chrome on this computer, sorting a list at random: with the processor slowed down four times, 100 items had 1% late frames and 500 had 4%; 2,000 cannot keep up. Not measured on a phone, nor against other libraries.
 - Copies are left out where their presence would change the styling of what stays (`putIn`), such as `:only-child` rules.
 - Known limits: a box that holds text itself takes its new size at once; removed table rows go at once; an element with something fixed inside does not move itself; a class that hides an element makes it go without fading.
+
+**Step 2, WASP Budget**
+- `registry/lib/wasp-budget.ts`, guide `wasp/budget`, scene `src/components/wasp/scenes/budget.ts`. The core has only the mark and a hook in the frame loop (`govern`): 5.82 to 5.93 kB, of the 6 it may have.
+- It judges by when frames arrive, so it cannot tell a busy page from a phone that saves power at 30 frames a second. Both rest decorative motion, and the guide says so. CSS animations and `animateNative` take no part.
+- Three kinds: `decorative` makes way, unmarked plays on, `essential` also plays under reduced motion and wins over `decorative`.
+- Tried in Chrome on this computer with 14 ms of extra work a frame and 600 specks: about 57 frames a second with Budget and 40 without. It gives back what the decorations cost and no more.
+- No library component is marked `decorative` yet. That belongs to step 4.
+- The speed tables on /wasp are from 23 December. A new run on 29 December was too noisy to publish, because other programs were busy. Old and new engine side by side: 5.6 ms each for 250 boxes in one call. The download sizes are new.
 
 **After the audit of 29 December** (an outside review of the live site, checked page by page)
 - Not true of the live site: missing H1s and missing structured data. All 333 pages had one H1; only the Studio had no structured data. `tests/e2e/built-site.spec.ts` now checks every page in the sitemap.
@@ -81,7 +89,7 @@ Last updated: 2026-12-29
 - Phase 3: timelines inside timelines; `from` and `fromTo` as names of their own (a list of values does the same today); pausing in hidden tabs relies on the browser's own frame pause.
 - Phase 4: `useRafLoop` and the components that call `requestAnimationFrame` themselves are not on the shared scheduler yet, and the `motion` components have not been moved.
 - Phase 2: LCP, CLS and INP were measured on a slowed-down Chrome that stands in for a phone, not on a real one.
-- Firefox only runs in CI. Real Safari and a real phone have not been tried.
+- Real Safari and a real phone have not been tried.
 - Section 3: "Mixer" and "Find by feeling" have not been started.
 
 ## Waiting for the owner
@@ -94,7 +102,7 @@ Last updated: 2026-12-29
 One release at a time: finish a step, give the owner "Ready for PR", and wait for "merged".
 
 1. **The /wasp experience.** Done, see above.
-2. **WASP Budget and Time Machine**, as modules of their own like Flow, which is done; the core stays within 6 kB. Then let the MCP server turn a description into a checked timeline and a Studio link.
+2. **WASP Time Machine**, as a module of its own like Flow and Budget, which are done; the core stays within 6 kB. Then let the MCP server turn a description into a checked timeline and a Studio link.
 3. **The well-known effects, our way.** Compare the owner's list with the catalog in a table here: have it, weak, or missing. Improve the weak ones first.
 4. **Raise the whole library.** Look at and score every item from 1 to 5; below 4 is improved, merged or removed with a redirect. Then search filters, the Mixer, and measured speed on a phone.
 
