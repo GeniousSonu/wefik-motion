@@ -143,6 +143,22 @@ test('a decorative entrance is never left half done', async () => {
   })
 })
 
+test('a page held still with speed 0 stays still at rest too', () => {
+  during(() => {
+    budget()
+    spin()
+    pass(3, 40)
+    configure({ speed: 0 })
+    const card = { opacity: 0 }
+    animate(card, { opacity: 1 }, { decorative: true })
+    pass(0.5, 40)
+    expect(card.opacity).toBe(0)
+    configure({ speed: 1 })
+    pass(0.1, 40)
+    expect(card.opacity).toBe(1)
+  })
+})
+
 test('essential wins over decorative', () => {
   during(() => {
     budget()

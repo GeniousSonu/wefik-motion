@@ -2,16 +2,17 @@
 
 import { useRef, useState } from 'react'
 import { useWasp } from '@/hooks/wefik/use-wasp'
-import { animate, onFrame } from '@/lib/wefik/wasp'
+import { animate, onFrame, prefersReducedMotion } from '@/lib/wefik/wasp'
 import { budget, type BudgetLevel } from '@/lib/wefik/wasp-budget'
 
-const says: Record<BudgetLevel, string> = { full: 'Crumbs drift', half: 'Crumbs drift, drawn half as often', rest: 'Crumbs rest' }
+const says = { full: 'Crumbs drift', half: 'Crumbs drift, drawn half as often', rest: 'Crumbs rest', still: 'Everything rests, as your system asks' }
 
 export default function Oven() {
-  const [level, setLevel] = useState<BudgetLevel>('full')
+  const [level, setLevel] = useState<BudgetLevel | 'still'>('full')
   const [busy, setBusy] = useState(false)
   const work = useRef(0)
   const root = useWasp(() => {
+    if (prefersReducedMotion()) return setLevel('still')
     budget({ onChange: setLevel })
     animate('.crumb', { y: [-14, 14], rotate: [-40, 40] }, { duration: 1.4, ease: 'inOutSine', repeat: Infinity, yoyo: true, stagger: 0.09, decorative: true })
     animate('.loaf', { x: ['0cqw', '78cqw'] }, { duration: 2, ease: 'inOut', repeat: Infinity, yoyo: true })
@@ -35,7 +36,8 @@ export default function Oven() {
         <button
           type="button"
           aria-pressed={busy}
-          className="min-h-11 rounded-lg bg-neutral-900 px-4 text-sm font-medium text-white dark:bg-neutral-100 dark:text-neutral-900"
+          disabled={level === 'still'}
+          className="min-h-11 rounded-lg bg-neutral-900 px-4 text-sm font-medium text-white disabled:opacity-50 dark:bg-neutral-100 dark:text-neutral-900"
           onClick={() => {
             work.current = busy ? 0 : 25
             setBusy(!busy)
