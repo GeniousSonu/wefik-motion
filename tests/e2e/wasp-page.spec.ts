@@ -99,9 +99,11 @@ test('the finished card fits its stage on every screen', async ({ page, isMobile
   await page.goto('/wasp')
   for (const [width, height] of [[320, 568], [390, 664], [844, 390], [768, 1024], [1024, 640], [1440, 900], [2560, 1300]]) {
     await page.setViewportSize({ width, height })
-    await page.waitForTimeout(150)
-    await page.getByRole('slider', { name: 'Timeline playhead' }).fill('1')
-    await expect(page.locator('[data-clock]')).toHaveText('3.70 s')
+    // The playhead moves the page, so while a new size is still settling the end of the scene may move away again.
+    await expect(async () => {
+      await page.getByRole('slider', { name: 'Timeline playhead' }).fill('1')
+      await expect(page.locator('[data-clock]')).toHaveText('3.70 s', { timeout: 1500 })
+    }).toPass({ timeout: 15_000 })
     const spare = await page.evaluate(() => {
       const [card, stage, hold] = ['#timelines .card', '#timelines [data-preview]', '[data-hold]'].map((each) => document.querySelector(each)!)
       const [inner, outer] = [card.getBoundingClientRect(), stage.getBoundingClientRect()]
