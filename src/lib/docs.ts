@@ -45,7 +45,7 @@ const directives: Record<string, (rest: string) => string> = {
   changelog: () => read('CHANGELOG.md').replace(/^# .*\n/, ''),
 }
 
-const facts = (): Record<string, string> => ({ SITE: siteUrl(), WEFIK: wefikUrl, CONTACT: contactUrl, CORE: String(waspSizes.core), SCROLL: String(waspSizes['core + all scroll']) })
+const facts = (): Record<string, string> => ({ SITE: siteUrl(), WEFIK: wefikUrl, CONTACT: contactUrl, CORE: String(waspSizes.core), SCROLL: String(waspSizes['core + all scroll']), ALL: String(waspSizes['wasp.min.js, everything']) })
 
 export interface Guide {
   slug: string

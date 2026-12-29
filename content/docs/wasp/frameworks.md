@@ -1,5 +1,5 @@
 ---
-updated: 2026-12-23
+updated: 2026-12-29
 ---
 You will use the same list in Next.js, in Vite, in Vue and on a page with no framework at all:
 
@@ -29,7 +29,7 @@ Svelte, Astro and others work the same way: start in the function that runs afte
 
 ## No framework
 
-Download one file and put it next to your page. It holds everything, and is 18 kB compressed:
+Download one file and put it next to your page. It holds everything, and is %ALL% kB compressed:
 
 ```bash
 curl -o wasp.min.js %SITE%/wasp/wasp.min.js
