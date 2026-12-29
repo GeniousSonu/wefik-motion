@@ -14,7 +14,7 @@ export default function Page() {
   return (
     <main className={listing}>
       <ListData name="Animated React page sections" trail={[['Blocks', '/blocks']]} items={items} />
-      <PageIntro title="Blocks">
+      <PageIntro title="Animated React page sections">
         {text} Or start from a{' '}
         <Link href="/landing-pages" className="text-fg underline underline-offset-4">
           finished page

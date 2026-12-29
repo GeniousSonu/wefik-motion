@@ -18,7 +18,7 @@ export default function BackgroundsPage() {
   return (
     <main className={`${listing} space-y-12`}>
       <ListData name={title} trail={[['Backgrounds', '/backgrounds']]} items={all.map((item) => ({ title: item.title, href: componentHref(item) }))} />
-      <PageIntro title="Backgrounds">{text}</PageIntro>
+      <PageIntro title={title}>{text}</PageIntro>
       {[
         { id: 'light', label: 'Light', note: 'CSS, SVG or a small canvas. Safe to use several on one page.', items: light },
         { id: 'shaders', label: 'Shaders', note: 'Drawn on the graphics card. Best kept to one a screen.', items: heavy },

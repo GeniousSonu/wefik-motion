@@ -13,7 +13,7 @@ export default function Page() {
   return (
     <main className={listing}>
       <ListData name="Animated React landing pages" trail={[['Landing pages', '/landing-pages']]} items={items} />
-      <PageIntro title="Landing pages">{text}</PageIntro>
+      <PageIntro title="Animated React landing pages">{text}</PageIntro>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {items.map((block) => (
           <BlockCard key={block.name} name={block.name} href={block.href} title={block.title} description={block.description} />
