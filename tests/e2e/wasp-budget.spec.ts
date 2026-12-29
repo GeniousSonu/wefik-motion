@@ -1,0 +1,45 @@
+import { expect, test } from '@playwright/test'
+
+test('under stress the specks make way and the bar plays on, and without Budget they do not', async ({ page }) => {
+  test.setTimeout(90_000)
+  await page.goto('/wasp')
+  const scene = page.locator('#budget')
+  await scene.scrollIntoViewIfNeeded()
+  await expect(scene).toHaveAttribute('data-ready')
+  const stage = scene.locator('[data-stage]')
+  await stage.evaluate((element) => element.scrollIntoView({ block: 'center', behavior: 'instant' }))
+  await scene.getByRole('button', { name: 'Stress this page' }).click()
+  await expect(stage).toHaveAttribute('data-level', 'rest', { timeout: 40_000 })
+  await expect(scene.getByText('Resting')).toBeVisible()
+  const where = () => scene.locator('[data-bar]').evaluate((bar) => (bar as HTMLElement).style.transform)
+  const before = await where()
+  await expect.poll(where).not.toBe(before)
+
+  const guard = scene.getByRole('switch', { name: 'Budget' })
+  await guard.click()
+  await expect(guard).toHaveAttribute('aria-checked', 'false')
+  const speck = () => stage.locator('> span').first().evaluate((each) => each.style.transform)
+  const held = await speck()
+  await expect.poll(speck).not.toBe(held)
+  await page.waitForTimeout(1500)
+  await expect(stage).toHaveAttribute('data-level', 'full')
+})
+
+test('with reduced motion there is nothing to stress', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/wasp')
+  const scene = page.locator('#budget')
+  await scene.scrollIntoViewIfNeeded()
+  await expect(scene).toHaveAttribute('data-ready')
+  await expect(scene.getByRole('button', { name: 'Stress this page' })).toBeDisabled()
+})
+
+test('the example in the guide rests its crumbs while the page is busy', async ({ page }) => {
+  test.setTimeout(60_000)
+  await page.goto('/docs/wasp/budget')
+  const status = page.getByRole('status').filter({ hasText: 'Crumbs' })
+  await expect(status).toBeVisible()
+  await page.getByRole('button', { name: 'Keep the page busy' }).click()
+  await expect(status).toHaveText('Crumbs rest', { timeout: 30_000 })
+  await expect(page.getByRole('button', { name: 'Let the page rest' })).toHaveAttribute('aria-pressed', 'true')
+})

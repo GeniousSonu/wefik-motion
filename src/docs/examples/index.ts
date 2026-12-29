@@ -9,6 +9,7 @@ export const examples: Record<string, ComponentType> = {
   animate: dynamic(() => import('./animate')),
   'both-themes': dynamic(() => import('./both-themes')),
   'brand-button': dynamic(() => import('./brand-button')),
+  budget: dynamic(() => import('./budget')),
   'card-ease': dynamic(() => import('./card-ease')),
   concepts: dynamic(() => import('./concepts')),
   'customised-buttons': dynamic(() => import('./customised-buttons')),

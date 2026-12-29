@@ -897,6 +897,90 @@ html.resizing iframe {
   outline: 6px solid #facc15;
 }
 
+/* Grey while they rest. */
+.wasp-specks {
+  position: relative;
+  display: grid;
+  align-items: center;
+  height: 26rem;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background: #0a0a0a;
+}
+
+.wasp-specks > span {
+  position: absolute;
+  width: 0.5rem;
+  height: 0.5rem;
+  background: #facc15;
+  transition: background-color 0.4s;
+}
+
+.wasp-specks[data-level='rest'] > span {
+  background: #525252;
+}
+
+.wasp-specks > div {
+  z-index: 1;
+  padding: 0.5rem;
+  margin-inline: 1.5rem;
+  border-radius: 999px;
+  background: #262626;
+}
+
+.wasp-specks > div > div {
+  position: relative;
+  width: 30%;
+  height: 3.5rem;
+  border-radius: 999px;
+  background: #facc15;
+}
+
+.wasp-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  cursor: pointer;
+}
+
+.wasp-switch > span {
+  width: 2.5rem;
+  height: 1.5rem;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--muted);
+  transition: background-color 0.15s;
+}
+
+.wasp-switch > span::before {
+  content: '';
+  display: block;
+  width: 1.125rem;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--bg);
+  transition: translate 0.15s;
+}
+
+.wasp-switch[aria-checked='true'] > span {
+  background: var(--fg);
+}
+
+.wasp-switch[aria-checked='true'] > span::before {
+  translate: 1rem;
+}
+
+/* Where the system picks the colours, the edge still shows the switch. */
+@media (forced-colors: active) {
+  .wasp-switch > span {
+    border: 1px solid;
+  }
+  .wasp-switch > span::before {
+    background: ButtonText;
+  }
+}
+
 .wasp-board {
   height: 34rem;
 }

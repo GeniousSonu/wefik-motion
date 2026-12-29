@@ -269,6 +269,56 @@ export function FlowScene() {
   )
 }
 
+export function BudgetScene() {
+  return (
+    <Later scene="budget" id="budget" data-scene="Budget" aria-labelledby="budget-title" className="mx-auto max-w-6xl px-4 py-24 md:px-8 md:py-32">
+      <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-3">
+        <h2 id="budget-title" className={title}>
+          Looks can wait
+        </h2>
+        <p className="max-w-sm text-sm text-pretty text-muted">Stress this page until it stutters. WASP Budget notices the late frames and rests the specks, which are only for looks. The bar is not, so it plays on.</p>
+      </div>
+      <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2">
+        <button type="button" data-stress aria-pressed="false" className={`${button} disabled:opacity-50`}>
+          Stress this page
+        </button>
+        <button type="button" role="switch" data-guard aria-checked="true" className="wasp-switch min-h-11 text-sm font-medium disabled:opacity-50 md:min-h-9">
+          <span aria-hidden="true" />
+          Budget
+        </button>
+      </div>
+      <div data-stage data-level="full" aria-hidden="true" className="wasp-specks mt-6">
+        <div>
+          <div data-bar />
+        </div>
+      </div>
+      <dl className="mt-6 grid grid-cols-3 gap-3 border-t border-border pt-4">
+        {[
+          ['rate', 'Frames a second'],
+          ['level', 'Specks'],
+          ['work', 'Extra work a frame'],
+        ].map(([name, label]) => (
+          <div key={name} className="min-w-0">
+            <dt className="text-xs text-muted md:text-sm">{label}</dt>
+            <dd data-out={name} className="font-display text-2xl font-extrabold tabular-nums md:text-5xl">
+              –
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <div className="mt-6 flex flex-wrap items-baseline justify-between gap-x-10 gap-y-3 border-t border-border pt-4">
+        <code className="block font-mono text-sm break-words">{'animate(specks, drift, { repeat: Infinity, decorative: true })'}</code>
+        <p className="text-sm text-muted">
+          {waspSizes['+ budget']} kB more than the core.{' '}
+          <Link href="/docs/wasp/budget" className="text-fg underline underline-offset-4">
+            How to use it
+          </Link>
+        </p>
+      </div>
+    </Later>
+  )
+}
+
 const groups = [...new Set(Object.values(presets).map(({ group }) => group))]
 
 export function PresetWall() {
