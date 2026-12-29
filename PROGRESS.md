@@ -73,6 +73,7 @@ Last updated: 2026-12-29
 - Not true of the live site: missing H1s and missing structured data. All 333 pages had one H1; only the Studio had no structured data. `tests/e2e/built-site.spec.ts` now checks every page in the sitemap.
 - True, and fixed: the headline counted as painted at about 3 s (now 0.1 to 0.3 s on a desktop and 1.1 s on a slowed-down Chrome that stands in for a phone, both on this computer); three components kept their WebGL context; `factsOf` missed double quotes, so String Planet was called light.
 - Text that starts at `opacity: 0` is not counted by Chrome until it is next redrawn. Start a page's largest text above nothing (`--enter-from`).
+- Tests that failed now and then were hiding two faults. A homepage card chosen about 0.4 s after another could leave the stage empty (a timer crossed with a React transition), and a preset's playhead stopped short of the end on a slow device. A test that is only sometimes red gets looked into, not more time.
 - Seen, not explained: three requests to the live site in about 1,300 hung for 20 to 30 s. 800 more, spread over both addresses, had none.
 
 ## Missing
