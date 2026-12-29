@@ -142,6 +142,9 @@ export interface DragOptions {
   onEnd?: (state: DragState, rest: { x: number; y: number }) => void
 }
 
+/** Seconds in which the speed of a hand is mostly forgotten. */
+const memory = 0.03
+
 /** Lets an element be dragged by mouse, finger, pen or arrow keys. */
 export function drag(target: Target, { axis = 'both', bounds, give = 0.35, momentum = true, snap, step = 24, spring, onStart, onMove, onEnd }: DragOptions = {}) {
   return all(
@@ -168,8 +171,12 @@ export function drag(target: Target, { axis = 'both', bounds, give = 0.35, momen
       const inside = (x: number, y: number) => ({ x: Math.min(Math.max(x, limits.left), limits.right), y: Math.min(Math.max(y, limits.top), limits.bottom) })
       const nearest = (value: number, points?: readonly number[]) => (points?.length ? points.reduce((best, point) => (Math.abs(point - value) < Math.abs(best - value) ? point : best)) : value)
 
-      const end = () => {
+      const end = (event: PointerEvent) => {
         if (!grip) return
+        // A hand that stopped before letting go puts it down. It does not throw. A frame or two between the last move and this is no stop.
+        const rested = Math.exp(-Math.max((event.timeStamp - grip.at) / 1000 - 0.03, 0) / memory)
+        state.velocityX *= rested
+        state.velocityY *= rested
         grip = null
         element.style.cursor = 'grab'
         const free = momentum ? { x: restingPlace(state.x, state.velocityX), y: restingPlace(state.y, state.velocityY) } : state
@@ -196,9 +203,10 @@ export function drag(target: Target, { axis = 'both', bounds, give = 0.35, momen
           const seconds = Math.max(event.timeStamp - grip.at, 8) / 1000
           const x = axis === 'y' ? state.x : elastic(grip.fromX + event.clientX - grip.x, limits.left, limits.right, give)
           const y = axis === 'x' ? state.y : elastic(grip.fromY + event.clientY - grip.y, limits.top, limits.bottom, give)
-          // A running average: letting go throws at the speed of the hand, not of its last twitch.
-          state.velocityX = state.velocityX * 0.6 + ((x - state.x) / seconds) * 0.4
-          state.velocityY = state.velocityY * 0.6 + ((y - state.y) / seconds) * 0.4
+          // A running average over the last moments: letting go throws at the speed of the hand, not of its last twitch.
+          const old = Math.exp(-seconds / memory)
+          state.velocityX = state.velocityX * old + ((x - state.x) / seconds) * (1 - old)
+          state.velocityY = state.velocityY * old + ((y - state.y) / seconds) * (1 - old)
           Object.assign(state, { x, y })
           grip.at = event.timeStamp
           body.set({ x, y })

@@ -145,6 +145,8 @@ test.describe('the page unfolds', () => {
     await expect(page.getByRole('slider', { name: 'Unfold' })).toHaveAttribute('aria-valuetext', 'Taken apart')
     const pose = () => page.locator(scene).evaluate((element) => Number(/rotateZ\((-?[\d.]+)/.exec((element as HTMLElement).style.transform)![1]))
     const stage = page.getByRole('group', { name: /three layers/ })
+    // Reaching for the button may have scrolled the page a little. From here on it has to hold still.
+    const at = await page.evaluate(() => scrollY)
     await stage.focus()
     for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowRight')
     await expect.poll(pose).toBeGreaterThan(5)
@@ -156,22 +158,25 @@ test.describe('the page unfolds', () => {
     await expect.poll(pose).toBeLessThan(0)
     await page.mouse.wheel(0, 600)
     await page.waitForTimeout(300)
-    expect(await page.evaluate(() => scrollY)).toBe(0)
+    expect(await page.evaluate(() => scrollY)).toBe(at)
   })
 
   test('it opens on any part of the page, more than once, and Escape works at any moment', async ({ page }) => {
     const errors: string[] = []
     page.on('pageerror', (error) => errors.push(error.message))
     await page.goto('/')
+    // If the page has moved, the message says which part of it changed its height meanwhile.
+    const heights = () => page.evaluate(() => [...document.querySelectorAll('main section[aria-label]')].map((section) => `${section.getAttribute('aria-label')} ${Math.round(section.getBoundingClientRect().height)}`))
     for (const name of ['What you get', 'Playground', 'Signature movements', 'Try it', 'Featured', 'Get started']) {
       await page.locator(`section[aria-label="${name}"]`).evaluate((section) => section.scrollIntoView({ behavior: 'instant', block: 'center' }))
       const at = await page.evaluate(() => scrollY)
+      const before = await heights()
       // Pressed from script, so that reaching for the button does not move the page.
       await page.getByRole('button', { name: button }).first().evaluate((element: HTMLElement) => element.click())
       await expect(page.locator('.unfold[open] [data-sheet] *').first()).toBeAttached()
       await page.keyboard.press('Escape')
       await expect(page.locator('.unfold[open]')).toHaveCount(0)
-      expect(Math.abs((await page.evaluate(() => scrollY)) - at), name).toBeLessThan(2)
+      expect(Math.abs((await page.evaluate(() => scrollY)) - at), `${name}. Changed: ${(await heights()).filter((each) => !before.includes(each)).join(', ') || 'no section'}`).toBeLessThan(2)
     }
     expect(errors).toEqual([])
   })

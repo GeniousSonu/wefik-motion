@@ -184,7 +184,9 @@ export function GravityText({ text, trigger = 'view', gravity = 1, bounce = 0.35
     grip.body.vy = grip.body.vy * 0.6 + (dy / seconds) * 0.4
     Object.assign(grip, { x: event.clientX, y: event.clientY, at: event.timeStamp })
   }
-  const release = () => {
+  const release = (event: React.PointerEvent) => {
+    // Held still before letting go: it was put there, not thrown.
+    if (held.current && event.timeStamp - held.current.at > 80) Object.assign(held.current.body, { vx: 0, vy: 0 })
     held.current = null
   }
 

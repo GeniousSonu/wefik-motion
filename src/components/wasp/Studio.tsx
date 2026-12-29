@@ -8,6 +8,7 @@ import { entrances, eases, type EntranceName } from '@/lib/wefik/wasp'
 import { presets, type PresetGroup, type PresetName, type PresetOptions } from '@/lib/wefik/wasp-presets'
 import { optimize, validate } from '@/wasp-tools/check'
 import { generate, type Framework } from '@/wasp-tools/generate'
+import { directions, fromQuery, ranges, toQuery, type Chosen, type Creation, type StudioStep } from '@/wasp-tools/link'
 import { Frame, type FrameSettings } from './Frame'
 import { sampleFor } from './samples'
 
@@ -19,7 +20,14 @@ const groups = [...new Set(names.map((name) => presets[name].group))] as PresetG
 const modes = ['Presets', 'Timeline', 'Editor'] as const
 const codeNames: Record<Framework, string> = { html: 'HTML', js: 'TypeScript', react: 'React', next: 'Next.js', vue: 'Vue', svelte: 'Svelte', astro: 'Astro' }
 
-function FrameBar({ settings, onChange, onReplay }: { settings: FrameSettings; onChange: (settings: FrameSettings) => void; onReplay: () => void }) {
+interface Bench {
+  settings: FrameSettings
+  setSettings: (settings: FrameSettings) => void
+  /** What the address asked for. */
+  start?: Creation | null
+}
+
+function FrameBar({ settings, onChange, onReplay, share }: { settings: FrameSettings; onChange: (settings: FrameSettings) => void; onReplay: () => void; share?: boolean }) {
   return (
     <div className="flex flex-wrap items-center gap-2">
       <button type="button" onClick={onReplay} className={button}>
@@ -36,6 +44,7 @@ function FrameBar({ settings, onChange, onReplay }: { settings: FrameSettings; o
       <button type="button" aria-pressed={settings.always} onClick={() => onChange({ ...settings, always: !settings.always })} className={button} title="Plays here even if your system asks for less motion. Your own site still follows it.">
         Ignore reduced motion
       </button>
+      {share && <ShareLink />}
     </div>
   )
 }
@@ -53,6 +62,13 @@ function Code({ title, code }: { title: string; code: string }) {
     </div>
   )
 }
+
+/** Runs in the frame. It plays the preset as the page would, says where the playhead is, and lets go of it when told to. */
+const benchScript = `const element = document.querySelector('[data-wasp]');
+const live = wasp.play(element, element.dataset.wasp, wasp.readOptions(element));
+const line = () => live.motions.at(-1);
+wasp.onFrame(() => line()?.playing && parent.postMessage({ waspProgress: line().progress() }, '*'));
+addEventListener('message', ({ source, data }) => { if (source === parent && typeof data?.waspProgress === 'number') line()?.pause().progress(data.waspProgress) })`
 
 const curves = Object.keys(eases)
 
@@ -81,20 +97,43 @@ function EaseField({ value, onChange }: { value: string; onChange: (value: strin
   )
 }
 
-type Chosen = Omit<PresetOptions, 'ease'> & { ease?: string }
-const ranges = { duration: ['Duration', 0.1, 3, 0.05, ' s'], delay: ['Delay', 0, 2, 0.05, ' s'], stagger: ['Stagger', 0, 0.4, 0.01, ' s'], intensity: ['Strength', 0, 2.5, 0.05, '×'] } as const
+/** Keeps the address in step with what is on the bench, so it can be sent to somebody. Nothing is added to the history. */
+function useAddress(query: string) {
+  useEffect(() => {
+    const timer = setTimeout(() => history.replaceState(history.state, '', `${location.pathname}${query && `?${query}`}`), 200)
+    return () => clearTimeout(timer)
+  }, [query])
+}
+const ShareLink = () => <CopyButton text={() => location.href} label="Copy a link to this" hint="Copy a link to this" icon="link" className="size-9" />
 
-function PresetStudio({ settings, setSettings }: { settings: FrameSettings; setSettings: (settings: FrameSettings) => void }) {
-  const [name, setName] = useState<PresetName>('rise-up')
-  const [options, setOptions] = useState<Chosen>({})
+/** The bench for one preset. With `only` it stays on that preset, as on its own page. */
+export function PresetStudio({ settings, setSettings, start, only }: Bench & { only?: PresetName }) {
+  const [name, setName] = useState<PresetName>(only ?? (start?.mode === 'Presets' ? start.preset : 'rise-up'))
+  const [options, setOptions] = useState<Chosen>(start?.mode === 'Presets' ? start.options : {})
   const [framework, setFramework] = useState<Framework>('react')
   const [source, setSource] = useState<'Copied files' | 'Package'>(onNpm ? 'Package' : 'Copied files')
   const [run, setRun] = useState(0)
   const preset = presets[name]
+  const frame = useRef<HTMLIFrameElement | null>(null)
+  const head = useRef<HTMLInputElement>(null)
+  useEffect(() => {
+    const listen = ({ source, data }: MessageEvent) => {
+      if (frame.current && source === frame.current.contentWindow && typeof data?.waspProgress === 'number' && head.current) head.current.value = String(data.waspProgress)
+    }
+    addEventListener('message', listen)
+    return () => removeEventListener('message', listen)
+  }, [])
   const uses = preset.uses as readonly (keyof PresetOptions)[]
   const defaults: PresetOptions = { delay: 0, stagger: 0, intensity: 1, direction: 'up', duration: 0.8, ...preset.defaults }
   const sample = sampleFor(name)
-  const attributes = [`data-wasp="${name}"`, ...Object.entries(options).filter(([, value]) => value !== undefined && value !== '' && value !== false).map(([key, value]) => (value === true ? `data-wasp-${key}` : `data-wasp-${key}="${value}"`))].join(' ')
+  const changed = Object.values(options).some((value) => value !== undefined)
+  useAddress(changed || (!only && name !== 'rise-up') ? toQuery({ mode: 'Presets', preset: name, options }) : '')
+  const attributes = [
+    `data-wasp="${name}"`,
+    ...Object.entries(options)
+      .filter(([, value]) => value !== undefined && value !== '' && value !== false)
+      .map(([key, value]) => (value === true ? `data-wasp-${key}` : `data-wasp-${key}="${value}"`)),
+  ].join(' ')
   const canCopy = ['js', 'react', 'next'].includes(framework)
   const made = generate({ preset: name, framework, options, selector: '.card' })
   const set = (next: Partial<Chosen>) => setOptions((current) => ({ ...current, ...next }))
@@ -103,51 +142,69 @@ function PresetStudio({ settings, setSettings }: { settings: FrameSettings; setS
     setOptions({})
   }
   return (
-    <div className="grid gap-6 lg:grid-cols-[13rem_minmax(0,1fr)] xl:grid-cols-[13rem_minmax(0,1fr)_18rem]">
-      <label className="space-y-1.5 text-sm lg:hidden">
-        <span>Preset</span>
-        <select value={name} onChange={(event) => choose(event.target.value as PresetName)} className={field}>
-          {groups.map((group) => (
-            <optgroup key={group} label={group}>
-              {names.filter((each) => presets[each].group === group).map((each) => (
-                <option key={each} value={each}>
-                  {presets[each].title}
-                </option>
+    <div className={`grid gap-6 ${only ? 'lg:grid-cols-[minmax(0,1fr)_18rem]' : 'lg:grid-cols-[13rem_minmax(0,1fr)] xl:grid-cols-[13rem_minmax(0,1fr)_18rem]'}`}>
+      {!only && (
+        <>
+          <label className="space-y-1.5 text-sm lg:hidden">
+            <span>Preset</span>
+            <select value={name} onChange={(event) => choose(event.target.value as PresetName)} className={field}>
+              {groups.map((group) => (
+                <optgroup key={group} label={group}>
+                  {names
+                    .filter((each) => presets[each].group === group)
+                    .map((each) => (
+                      <option key={each} value={each}>
+                        {presets[each].title}
+                      </option>
+                    ))}
+                </optgroup>
               ))}
-            </optgroup>
-          ))}
-        </select>
-      </label>
-      <nav aria-label="Presets" className="hidden max-h-[46rem] space-y-4 overflow-y-auto pr-2 lg:block">
-        {groups.map((group) => (
-          <div key={group}>
-            <p className="px-2 pb-1 text-xs text-muted">{group}</p>
-            {names.filter((each) => presets[each].group === group).map((each) => (
-              <button key={each} type="button" aria-pressed={each === name} onClick={() => choose(each)} className="block w-full rounded-md px-2 py-1.5 text-left text-sm text-muted transition-colors hover:text-fg aria-pressed:bg-raised aria-pressed:text-fg">
-                {presets[each].title}
-              </button>
+            </select>
+          </label>
+          <nav aria-label="Presets" className="hidden max-h-[46rem] space-y-4 overflow-y-auto pr-2 lg:block">
+            {groups.map((group) => (
+              <div key={group}>
+                <p className="px-2 pb-1 text-xs text-muted">{group}</p>
+                {names
+                  .filter((each) => presets[each].group === group)
+                  .map((each) => (
+                    <button key={each} type="button" aria-pressed={each === name} onClick={() => choose(each)} className="block w-full rounded-md px-2 py-1.5 text-left text-sm text-muted transition-colors hover:text-fg aria-pressed:bg-raised aria-pressed:text-fg">
+                      {presets[each].title}
+                    </button>
+                  ))}
+              </div>
             ))}
-          </div>
-        ))}
-      </nav>
+          </nav>
+        </>
+      )}
       <div className="min-w-0 space-y-4">
-        <div>
-          <h2 className="text-lg font-medium">{preset.title}</h2>
-          <p className="text-sm text-muted">
-            {preset.text}
-            {'needs' in preset && preset.needs ? ` Needs: ${preset.needs}` : ''}
-          </p>
-        </div>
-        <Frame key={name} body={sample.html.replace('@', attributes)} scrolls={sample.scrolls} settings={settings} run={run} />
-        <FrameBar settings={settings} onChange={setSettings} onReplay={() => setRun((current) => current + 1)} />
+        {!only && (
+          <div>
+            <h2 className="text-lg font-medium">{preset.title}</h2>
+            <p className="text-sm text-muted">
+              {preset.text}
+              {'needs' in preset && preset.needs ? ` Needs: ${preset.needs}` : ''}
+            </p>
+          </div>
+        )}
+        <Frame key={name} body={sample.html.replace('@', attributes)} scrolls={sample.scrolls} settings={settings} run={run} script={benchScript} onReady={(element) => void (frame.current = element)} />
+        {preset.on === 'view' && (
+          <label className="flex items-center gap-3 text-sm">
+            <span>Playhead</span>
+            <input ref={head} type="range" min={0} max={1} step={0.001} defaultValue={0} onChange={(event) => frame.current?.contentWindow?.postMessage({ waspProgress: Number(event.target.value) }, '*')} className="h-6 w-full cursor-ew-resize" />
+          </label>
+        )}
+        <FrameBar settings={settings} onChange={setSettings} onReplay={() => setRun((current) => current + 1)} share />
       </div>
-      <div className="space-y-4 lg:col-start-2 xl:col-start-3">
+      <div className={`space-y-4 lg:col-start-2 ${only ? '' : 'xl:col-start-3'}`}>
         <form aria-label="Settings" onSubmit={(event) => event.preventDefault()} className={panel}>
-          {(Object.keys(ranges) as (keyof typeof ranges)[]).filter((key) => uses.includes(key)).map((key) => {
-            const [label, min, max, step, unit] = ranges[key]
-            return <Slider key={key} label={label} min={min} max={max} step={step} unit={unit} value={options[key] ?? defaults[key] ?? 0} onChange={(value) => set({ [key]: value })} />
-          })}
-          {uses.includes('direction') && <Choice label="Direction" value={options.direction ?? defaults.direction!} options={['up', 'down', 'left', 'right']} onChange={(direction) => set({ direction })} />}
+          {(Object.keys(ranges) as (keyof typeof ranges)[])
+            .filter((key) => uses.includes(key))
+            .map((key) => {
+              const [label, min, max, step, unit] = ranges[key]
+              return <Slider key={key} label={label} min={min} max={max} step={step} unit={unit} value={options[key] ?? defaults[key] ?? 0} onChange={(value) => set({ [key]: value })} />
+            })}
+          {uses.includes('direction') && <Choice label="Direction" value={options.direction ?? defaults.direction!} options={directions} onChange={(direction) => set({ direction })} />}
           {uses.includes('ease') && <EaseField value={options.ease ?? ''} onChange={(ease) => set({ ease: ease || undefined })} />}
           {uses.includes('replay') && (
             <label className="flex min-h-9 items-center gap-2 text-sm">
@@ -163,7 +220,7 @@ function PresetStudio({ settings, setSettings }: { settings: FrameSettings; setS
           )}
         </form>
       </div>
-      <div className="min-w-0 space-y-3 lg:col-start-2 xl:col-span-2">
+      <div className={`min-w-0 space-y-3 ${only ? 'lg:col-span-2' : 'lg:col-start-2 xl:col-span-2'}`}>
         <Choice label="Code for" value={codeNames[framework]} options={Object.values(codeNames)} onChange={(label) => setFramework((Object.keys(codeNames) as Framework[]).find((key) => codeNames[key] === label)!)} />
         {canCopy && <Choice label="Import from" value={source} options={['Copied files', 'Package']} onChange={setSource} />}
         <Code title={framework === 'js' ? 'main.ts' : made.file} code={canCopy && source === 'Copied files' ? forCopiedFiles(made.code) : made.code} />
@@ -177,18 +234,13 @@ function PresetStudio({ settings, setSettings }: { settings: FrameSettings; setS
   )
 }
 
-interface Step {
-  target: string
-  label: string
-  look: EntranceName
-  at: number
-  duration: number
-}
+type Step = StudioStep
+const labels: Record<string, string> = { img: 'Picture', h1: 'Heading', p: 'Text', button: 'Button' }
 const firstSteps: Step[] = [
-  { target: 'img', label: 'Picture', look: 'unveil', at: 0, duration: 1.1 },
-  { target: 'h1', label: 'Heading', look: 'rise', at: 0.35, duration: 0.8 },
-  { target: 'p', label: 'Text', look: 'fade', at: 0.7, duration: 0.7 },
-  { target: 'button', label: 'Button', look: 'zoom', at: 0.95, duration: 0.6 },
+  { target: 'img', look: 'unveil', at: 0, duration: 1.1 },
+  { target: 'h1', look: 'rise', at: 0.35, duration: 0.8 },
+  { target: 'p', look: 'fade', at: 0.7, duration: 0.7 },
+  { target: 'button', look: 'zoom', at: 0.95, duration: 0.6 },
 ]
 const scene = `<main style="display:grid;gap:20px;justify-items:start;width:min(30rem,86vw)">
   <img class="photo" style="width:100%;aspect-ratio:21/9" src="/images/landscapes/rolling-meadows.webp" alt="">
@@ -197,11 +249,16 @@ const scene = `<main style="display:grid;gap:20px;justify-items:start;width:min(
   <button class="button">See the walk</button>
 </main>`
 const entranceNames = Object.keys(entrances) as EntranceName[]
-const written = (value: unknown) => JSON.stringify(value).replace(/"/g, "'").replace(/'(\w+)':/g, '$1: ').replace(/,(?! )/g, ', ')
+const written = (value: unknown) =>
+  JSON.stringify(value)
+    .replace(/"/g, "'")
+    .replace(/'(\w+)':/g, '$1: ')
+    .replace(/,(?! )/g, ', ')
 const timelineCode = (steps: Step[]) => `timeline()\n${steps.map(({ target, look, at, duration }) => `  .to('${target}', ${written(entrances[look])}, { duration: ${duration}, at: ${at} })`).join('\n')}`
 
-function TimelineStudio({ settings, setSettings }: { settings: FrameSettings; setSettings: (settings: FrameSettings) => void }) {
-  const [steps, setSteps] = useState(firstSteps)
+function TimelineStudio({ settings, setSettings, start }: Bench) {
+  const [steps, setSteps] = useState(start?.mode === 'Timeline' ? start.steps : firstSteps)
+  useAddress(toQuery({ mode: 'Timeline', steps }))
   const [run, setRun] = useState(0)
   const [picked, setPicked] = useState(1)
   const frame = useRef<HTMLIFrameElement | null>(null)
@@ -225,24 +282,55 @@ line.restart()`
     return () => removeEventListener('message', listen)
   }, [total])
   const step = steps[picked]
+  // The length of the whole is held while a track is dragged, or the ground would move under the finger.
+  const held = useRef<{ x: number; at: number; perPixel: number; index: number } | null>(null)
+  const [frozen, setFrozen] = useState<number | null>(null)
+  const span = frozen ?? total
+  const grab = (event: React.PointerEvent<HTMLElement>, index: number) => {
+    setPicked(index)
+    held.current = { x: event.clientX, at: steps[index].at, perPixel: total / event.currentTarget.parentElement!.clientWidth, index }
+    setFrozen(total)
+    event.currentTarget.setPointerCapture(event.pointerId)
+  }
+  const pull = (event: React.PointerEvent) => {
+    const grip = held.current
+    if (!grip) return
+    const at = Math.round(Math.min(Math.max(grip.at + (event.clientX - grip.x) * grip.perPixel, 0), 3) * 20) / 20
+    setSteps((all) => all.map((each, index) => (index === grip.index ? { ...each, at } : each)))
+  }
+  const release = () => {
+    held.current = null
+    setFrozen(null)
+  }
   const change = (next: Partial<Step>) => setSteps((all) => all.map((each, index) => (index === picked ? { ...each, ...next } : each)))
   return (
     <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_18rem]">
       <div className="min-w-0 space-y-4">
         <Frame body={scene} script={script} settings={settings} run={run} onReady={(element) => void (frame.current = element)} />
-        <FrameBar settings={settings} onChange={setSettings} onReplay={() => setRun((current) => current + 1)} />
+        <FrameBar settings={settings} onChange={setSettings} onReplay={() => setRun((current) => current + 1)} share />
         <div className="space-y-2 rounded-xl border border-border bg-surface p-4">
           <div className="relative ml-20 space-y-1.5">
-            {steps.map(({ target, label, at, duration }, index) => (
+            {steps.map(({ target, at, duration }, index) => (
               <div key={target} className="relative h-8 rounded-md bg-raised">
-                <span className="absolute top-1.5 -left-20 text-sm text-muted">{label}</span>
+                <span className="absolute top-1.5 -left-20 text-sm text-muted">{labels[target]}</span>
                 <button
                   type="button"
                   aria-pressed={index === picked}
-                  aria-label={`${label}: starts at ${at} seconds, lasts ${duration}`}
+                  aria-label={`${labels[target]}: starts at ${at} seconds, lasts ${duration}`}
                   onClick={() => setPicked(index)}
-                  className="absolute inset-y-0 rounded-md bg-fg/25 transition-[left,width,background-color] aria-pressed:bg-accent"
-                  style={{ left: `${(at / total) * 100}%`, width: `${(duration / total) * 100}%` }}
+                  onPointerDown={(event) => grab(event, index)}
+                  onPointerMove={pull}
+                  onPointerUp={release}
+                  onPointerCancel={release}
+                  onKeyDown={(event) => {
+                    const by = event.key === 'ArrowLeft' ? -0.05 : event.key === 'ArrowRight' ? 0.05 : 0
+                    if (!by) return
+                    event.preventDefault()
+                    setPicked(index)
+                    setSteps((all) => all.map((each, place) => (place === index ? { ...each, at: Math.round(Math.min(Math.max(each.at + by, 0), 3) * 20) / 20 } : each)))
+                  }}
+                  className="absolute inset-y-0 cursor-ew-resize touch-pan-y rounded-md bg-fg/25 transition-[background-color] aria-pressed:bg-accent"
+                  style={{ left: `${(at / span) * 100}%`, width: `${(duration / span) * 100}%` }}
                 />
               </div>
             ))}
@@ -256,7 +344,7 @@ line.restart()`
         <Code title="hero.ts" code={`import { timeline } from '@wefik/wasp'\n\n${code}`} />
       </div>
       <form aria-label="Step settings" onSubmit={(event) => event.preventDefault()} className={`${panel} self-start`}>
-        <Choice label="Step" value={step.label} options={steps.map(({ label }) => label)} onChange={(label) => setPicked(steps.findIndex((each) => each.label === label))} />
+        <Choice label="Step" value={labels[step.target]} options={steps.map(({ target }) => labels[target])} onChange={(label) => setPicked(steps.findIndex(({ target }) => labels[target] === label))} />
         <label className="block space-y-1.5 text-sm">
           <span>Entrance</span>
           <select value={step.look} onChange={(event) => change({ look: event.target.value as EntranceName })} className={field}>
@@ -280,7 +368,7 @@ const firstDraft = `<h1 data-wasp="line-reveal">Write something here.</h1>
   wasp.animate('h1', { color: ['#65a30d', null] }, { duration: 2 })
 </script>`
 
-function Editor({ settings, setSettings }: { settings: FrameSettings; setSettings: (settings: FrameSettings) => void }) {
+function Editor({ settings, setSettings }: Bench) {
   const [draft, setDraft] = useState(firstDraft)
   const [shown, setShown] = useState(firstDraft)
   const [run, setRun] = useState(0)
@@ -320,20 +408,42 @@ function Editor({ settings, setSettings }: { settings: FrameSettings; setSetting
   )
 }
 
+const still: FrameSettings = { screen: 'Desktop', always: false, inspector: false }
+
+/** Reads the address once the page is in the browser. Until then the server's version stands, which knows nothing of it. */
+function useStart() {
+  const [start, setStart] = useState<Creation | null>(null)
+  useEffect(() => {
+    const asked = fromQuery(location.search)
+    if (asked) queueMicrotask(() => setStart(asked))
+  }, [])
+  return start
+}
+
+/** The bench on a preset's own page. */
+export function PresetBench({ name }: { name: PresetName }) {
+  const start = useStart()
+  const [settings, setSettings] = useState(still)
+  const own = start?.mode === 'Presets' && start.preset === name ? start : null
+  return <PresetStudio key={own ? 'asked' : 'plain'} only={name} start={own} settings={settings} setSettings={setSettings} />
+}
+
 export function Studio() {
-  const [mode, setMode] = useState<(typeof modes)[number]>('Presets')
-  const [settings, setSettings] = useState<FrameSettings>({ screen: 'Desktop', always: false, inspector: false })
+  const start = useStart()
+  const [picked, setPicked] = useState<(typeof modes)[number] | null>(null)
+  const [settings, setSettings] = useState(still)
+  const mode = picked ?? start?.mode ?? 'Presets'
   const View = mode === 'Presets' ? PresetStudio : mode === 'Timeline' ? TimelineStudio : Editor
   return (
     <div className="space-y-6">
       <div role="group" aria-label="What to make" className="flex gap-2">
         {modes.map((each) => (
-          <button key={each} type="button" aria-pressed={each === mode} onClick={() => setMode(each)} className={button}>
+          <button key={each} type="button" aria-pressed={each === mode} onClick={() => setPicked(each)} className={button}>
             {each}
           </button>
         ))}
       </div>
-      <View settings={settings} setSettings={setSettings} />
+      <View key={start ? 'asked' : 'plain'} settings={settings} setSettings={setSettings} start={start} />
     </div>
   )
 }

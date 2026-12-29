@@ -6,6 +6,7 @@ import { guides } from '@/catalog/navigation'
 import type { Category } from '@/catalog/types'
 import { tools } from '@/components/tools/list'
 import { blockHref, blocks } from '../../catalog-blocks/index'
+import { presetPages } from './preset-pages'
 import type { SearchItem } from './search'
 import { categoryCopy, guidePicture } from './seo'
 
@@ -22,6 +23,7 @@ export const pages: Page[] = [
   ...guides.map(([slug, title, description]) => ({ name: guidePicture(slug), title, description, category: 'start' as const, href: `/docs/${slug}` })),
   { name: 'wasp', title: 'WEFIK WASP animation engine', description: 'Tweens, timelines, scroll triggers, gestures, springs, text and page transitions, with no dependencies.', category: 'wasp', tags: ['gsap alternative', 'lenis', 'smooth scroll', 'timeline', 'scrolltrigger', 'easing'], href: '/wasp' },
   { name: 'wasp-studio', title: 'WEFIK WASP Studio', description: 'Adjust thirty animation presets, line up a timeline and copy the code.', category: 'wasp', tags: ['playground', 'animation editor', 'easing', 'spring', 'code generator'], href: '/wasp/studio' },
+  ...presetPages.map(({ name, title, description, tags, href }) => ({ name: `wasp-preset-${name}`, title: `${title} preset`, description, tags, category: 'wasp' as const, href })),
   ...tools.map(({ name, title, description, tags }) => ({ name, title, description, tags, category: 'tools' as const, href: `/tools/${name}` })),
   ...blocks.map((block) => ({ name: block.name, title: block.title, description: block.description, tags: block.tags, category: block.kind === 'landing' ? ('landing-pages' as const) : ('blocks' as const), href: blockHref(block), added: addedOn[block.name] })),
   ...catalog.map((item) => ({ name: item.name, title: item.title, description: item.description, tags: item.tags, category: item.category, href: componentHref(item), added: addedOn[item.name] })),

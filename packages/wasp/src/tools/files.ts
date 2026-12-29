@@ -7,6 +7,7 @@ const homes: Record<string, string> = {
 // In backticks, because the build turns quoted paths like these into the package's own.
 const folder = `@/lib/wefik/`
 const hook = `@/hooks/wefik/use-wasp`
+const flowHook = `@/hooks/wefik/use-flow`
 
 /** The same code for people who copied the engine's files into their project and did not install the package. */
 export const toCopied = (code: string): string =>
@@ -19,9 +20,13 @@ export const toCopied = (code: string): string =>
       }
       return [...names].map(([file, each]) => `${indent}import { ${each.join(', ')} } from '${folder}${file}'`).join('\n')
     })
+    .replace(/^([ \t]*)import \{ ([^}]*\buseFlow\b[^}]*) \} from '@wefik\/wasp\/react'/gm, (_, indent: string, list: string) => {
+      const rest = list.split(',').map((each) => each.trim()).filter((each) => each && each !== 'useFlow')
+      return [...(rest.length ? [`${indent}import { ${rest.join(', ')} } from '${hook}'`] : []), `${indent}import { useFlow } from '${flowHook}'`].join('\n')
+    })
     .replace(/@wefik\/wasp\/react/g, hook)
     .replace(/@wefik\/wasp\/(\w+)/g, `${folder}wasp-$1`)
     .replace(/@wefik\/wasp(?![\w-])/g, `${folder}wasp`)
 
 /** And back, so that code using the copied files can be checked by the same rules. */
-export const fromCopied = (code: string): string => code.replaceAll(hook, '@wefik/wasp/react').replace(/@\/lib\/wefik\/wasp-(\w+)/g, '@wefik/wasp/$1').replace(/@\/lib\/wefik\/wasp(?![\w-])/g, '@wefik/wasp')
+export const fromCopied = (code: string): string => code.replaceAll(hook, '@wefik/wasp/react').replaceAll(flowHook, '@wefik/wasp/react').replace(/@\/lib\/wefik\/wasp-(\w+)/g, '@wefik/wasp/$1').replace(/@\/lib\/wefik\/wasp(?![\w-])/g, '@wefik/wasp')

@@ -22,6 +22,7 @@
     "./text": { "types": "./dist/wasp-text.d.ts", "default": "./dist/wasp-text.js" },
     "./svg": { "types": "./dist/wasp-svg.d.ts", "default": "./dist/wasp-svg.js" },
     "./page": { "types": "./dist/wasp-page.d.ts", "default": "./dist/wasp-page.js" },
+    "./flow": { "types": "./dist/wasp-flow.d.ts", "default": "./dist/wasp-flow.js" },
     "./presets": { "types": "./dist/wasp-presets.d.ts", "default": "./dist/wasp-presets.js" },
     "./inspector": { "types": "./dist/inspector.d.ts", "default": "./dist/inspector.js" },
     "./react": { "types": "./dist/react.d.ts", "default": "./dist/react.js" },

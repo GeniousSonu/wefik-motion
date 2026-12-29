@@ -1,6 +1,6 @@
 import { render } from '@testing-library/react'
 import { useWasp } from '@/hooks/wefik/use-wasp'
-import { animate, cubicBezier, eases, enter, mix, responsive, scope, set, spring, stagger, steps, timeline, toLinear, toEase } from '@/lib/wefik/wasp'
+import { animate, configure, cubicBezier, eases, enter, mix, onFrame, responsive, scope, set, spring, stagger, steps, timeline, toLinear, toEase } from '@/lib/wefik/wasp'
 import { onScroll, resolveEdge, smoothScroll } from '@/lib/wefik/wasp-scroll'
 import { splitText } from '@/lib/wefik/wasp-text'
 import { mockMedia } from '../helpers/match-media'
@@ -151,6 +151,16 @@ test('a random stagger uses every place once', () => {
   expect([0, 1, 2, 3].map((index) => pick(index, 4)).sort()).toEqual([0, 1, 2, 3])
 })
 
+test('an element that starts out scaled can be brought to its full size', () => {
+  const element = box()
+  element.style.transform = 'matrix(0.8, 0, 0, 0.8, 0, 0)'
+  const grow = animate(element, { scale: 1 }, { duration: 1, ease: 'linear', autoplay: false })
+  grow.progress(0.5)
+  expect(element.style.transform).toBe('scale(0.9)')
+  grow.progress(1)
+  expect(element.style.transform).toBe('scale(1)')
+})
+
 describe('timeline', () => {
   test('places steps after, with and around each other', () => {
     const [a, b, c, d] = [box(), box(), box(), box()]
@@ -224,6 +234,17 @@ describe('scopes', () => {
     expect(outside.innerHTML).toBe('<i></i>')
     made.revert()
     expect((inside.firstChild as HTMLElement).getAttribute('style') || '').toBe('')
+  })
+
+  test('a timeline first used inside responsive outlives the query that used it', () => {
+    const element = box()
+    const media = mockMedia({ '(min-width: 768px)': true })
+    const line = timeline({ autoplay: false, defaults: { ease: 'linear' } }).to(element, { opacity: [0, 1] }, { duration: 1 })
+    responsive({ '(min-width: 768px)': () => void line.progress(0.25) })
+    expect(element.style.opacity).toBe('0.25')
+    media.set('(min-width: 768px)', false)
+    line.progress(0.5)
+    expect(element.style.opacity).toBe('0.5')
   })
 
   test('responsive sets up and reverts as the query changes', () => {
@@ -349,4 +370,19 @@ test('a spring can be written as text, and an unknown name falls back to the def
   expect(toEase('spring(180, 12)')(0.3)).toBeCloseTo(spring({ stiffness: 180, damping: 12 })(0.3), 6)
   expect(toEase('spring(180, 12)').duration).toBeGreaterThan(0.5)
   expect(toEase('nonsense' as 'out')(0.3)).toBe(eases.sting(0.3))
+})
+
+test('holding the clock still does not hold up what is tied to the scrollbar', () => {
+  const raf = mockRaf()
+  const seen: number[][] = []
+  configure({ speed: 0 })
+  const stop = onFrame((delta, real) => seen.push([delta, real]))
+  pass(raf, 0.03)
+  stop()
+  configure({ speed: 1 })
+  expect(seen.length).toBeGreaterThan(1)
+  for (const [delta, real] of seen) {
+    expect(delta).toBe(0)
+    expect(real).toBeGreaterThan(0)
+  }
 })

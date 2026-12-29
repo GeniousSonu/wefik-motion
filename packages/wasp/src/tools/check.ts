@@ -48,7 +48,7 @@ export function parts(text: string): string[] {
 const known = new Map<string, Set<string>>()
 for (const { name, from } of api) for (const each of name.split(', ')) known.set(from, (known.get(from) ?? new Set()).add(each))
 for (const extra of ['eases', 'mix', 'toEase', 'toTargets', 'onRevert', 'prefersReducedMotion', 'entrances', 'keep', 'read', 'write', 'withUnit', 'activity', 'scrollOf', 'scrollerOf', 'resolveEdge', 'allTriggers']) known.get('@wefik/wasp')!.add(extra)
-known.set('@wefik/wasp/react', new Set(['useWasp', 'pageTransition']))
+known.set('@wefik/wasp/react', new Set(['useWasp', 'useFlow', 'pageTransition']))
 known.set('@wefik/wasp/vue', new Set(['useWasp', 'vWasp', 'WaspPlugin']))
 known.set('@wefik/wasp/presets', new Set(['presets', 'play', 'initWasp', 'presetNamed', 'readOptions']))
 known.set('@wefik/wasp/motion', new Set(['motion', 'durations']))

@@ -1832,6 +1832,8 @@ export function StringPlanet({
         const onUp = (e: PointerEvent) => {
             if (drag.active) {
                 const quick = performance.now() - drag.startT < TAP_TIME
+                // Held still before letting go: it was put there, not thrown.
+                if (drag.moving && performance.now() - dragT > 80) yawVel = 0
                 if (!drag.moving && quick && e.type === "pointerup") pendingTaps.push(drag.startX, drag.startY)
                 drag.active = false
                 drag.moving = false

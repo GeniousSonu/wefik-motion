@@ -43,6 +43,9 @@ const paths = [
   '/blocks',
   '/landing-pages',
   '/wasp',
+  '/wasp/studio',
+  '/wasp/presets/rise-up',
+  '/wasp/presets/scroll-sequence',
   '/tools',
   ...tools.map((tool) => `/tools/${tool.name}`),
   ...blocks.map(blockHref),
@@ -426,3 +429,25 @@ test('Stillwater stays readable without WebGL', async ({ page }) => {
   await expect(page.locator('.sw-hud')).toHaveCSS('opacity', '1')
   expect(await seriousViolations(page)).toEqual([])
 })
+
+for (const name of ['carousel-ring', 'cube-gallery']) {
+  test(`${name} stays put when it is held still before it is let go`, async ({ page }) => {
+    await page.goto(`/preview/${name}`)
+    const solid = page.locator('.transform-3d').first()
+    const angle = () => solid.evaluate((element) => Number(/rotateY\((-?[\d.]+)deg\)/.exec((element as HTMLElement).style.transform)![1]))
+    // It has an angle once its script is running.
+    await expect(solid).toHaveAttribute('style', /rotateY/)
+    const box = (await solid.boundingBox())!
+    const [x, y] = [box.x + box.width / 2, box.y + box.height / 2]
+    await page.mouse.move(x, y)
+    await page.mouse.down()
+    const before = await angle()
+    await page.mouse.move(x - 60, y, { steps: 6 })
+    await expect.poll(angle).toBeLessThan(before - 3)
+    await page.waitForTimeout(250)
+    const held = await angle()
+    await page.mouse.up()
+    await page.waitForTimeout(400)
+    expect(Math.abs((await angle()) - held)).toBeLessThan(3)
+  })
+}

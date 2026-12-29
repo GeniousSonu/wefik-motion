@@ -75,6 +75,27 @@ test('every preset starts, and stopping puts the page back as it was', async ({ 
   expect(problems).toEqual([])
 })
 
+test('every entrance has finished in full view a little after it is seen', async ({ page }) => {
+  await blank(page, '<main></main>')
+  const hidden = await page.evaluate(async () => {
+    const main = document.querySelector('main')!
+    const wrong: string[] = []
+    const names = Object.keys(wasp.presets).filter((name) => wasp.presets[name].on === 'view' && name !== 'path-travel')
+    // All at once: each waits for itself to be seen, and none depends on another.
+    main.innerHTML = names.map((name) => `<div id="${name}" data-wasp="${name}" data-wasp-duration="0.1" style="width:90px;height:40px;float:left"><img alt="" width="40" height="20"><b>Some words</b></div>`).join('')
+    const { stop } = wasp.initWasp({ root: main })
+    await new Promise((done) => setTimeout(done, 1500))
+    for (const name of names) {
+      const element = document.getElementById(name)!
+      const { opacity, clipPath } = getComputedStyle(element)
+      if (opacity !== '1' || /100%|circle\(0/.test(clipPath)) wrong.push(`${name}: opacity ${opacity}, clip ${clipPath}`)
+    }
+    stop()
+    return wrong
+  })
+  expect(hidden).toEqual([])
+})
+
 test('nothing keeps running or stays in memory after a thousand animations', async ({ page, browserName }) => {
   test.skip(browserName !== 'chromium', 'Only Chromium tells how much memory is in use.')
   await blank(page, '<main></main>')

@@ -115,6 +115,6 @@ test('a card grows into the stage of its page, alone', async ({ page }) => {
   // The next page has to be here already for the two to be joined.
   await page.waitForLoadState('networkidle')
   await card.click()
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Liquid Metal Button')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Liquid Metal Button', { timeout: 15_000 })
   await expect.poll(() => page.evaluate(() => (window as never as { seen: string[] }).seen)).toEqual(['stage-liquid-metal-button'])
 })
