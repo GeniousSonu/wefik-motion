@@ -64,7 +64,8 @@ for (const path of paths) {
         const errors = collectErrors(page)
         await page.goto(path)
         await expect(page.locator('h1')).toBeVisible()
-        await fadesFinished(page)
+        // A preview frame can still be loading its page, which ends whatever was being asked of it.
+        await expect(() => fadesFinished(page)).toPass({ timeout: 60_000 })
         // WASP writes opacity itself, so the browser cannot say when such a fade is over. A fault that is gone a moment later was only a fade.
         await expect(async () => expect(await seriousViolations(page)).toEqual([])).toPass({ timeout: 60_000 })
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
@@ -435,8 +436,8 @@ for (const name of ['carousel-ring', 'cube-gallery']) {
     await page.goto(`/preview/${name}`)
     const solid = page.locator('.transform-3d').first()
     const angle = () => solid.evaluate((element) => Number(/rotateY\((-?[\d.]+)deg\)/.exec((element as HTMLElement).style.transform)![1]))
-    // It has an angle once its script is running.
-    await expect(solid).toHaveAttribute('style', /rotateY/)
+    // The page arrives with a round angle. Two decimals mean its script is running, and will feel the press.
+    await expect(solid).toHaveAttribute('style', /rotateY\(-?\d+\.\d\ddeg\)/)
     const box = (await solid.boundingBox())!
     const [x, y] = [box.x + box.width / 2, box.y + box.height / 2]
     await page.mouse.move(x, y)

@@ -132,6 +132,8 @@ test('a shader on a card gives its WebGL context back once it has scrolled away'
   })
   const alive = () => page.evaluate(() => [...(window as unknown as { open: Set<WebGLRenderingContext> }).open].filter((each) => !each.isContextLost()).length)
   await page.goto('/backgrounds')
+  test.skip(!(await page.evaluate(() => document.createElement('canvas').getContext('webgl'))), 'This machine has no WebGL, so there is nothing to give back.')
+  await page.evaluate(() => (window as unknown as { open: Set<unknown> }).open.clear())
   await page.locator('#shaders').scrollIntoViewIfNeeded()
   await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }))
   await expect.poll(alive, { timeout: 15_000 }).toBeGreaterThan(0)
