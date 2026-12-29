@@ -40,7 +40,8 @@ export function Hero({ components, kinds }: { components: number; kinds: number 
   return (
     <section aria-label="Introduction" className="relative isolate pt-20 pb-60 text-center md:pt-28 md:pb-72">
       <Reeds />
-      <h1 className="text-5xl leading-none font-medium tracking-[-0.022em] break-words md:text-[5rem]">
+      {/* Faint and blurred from the first frame, never absent: Chrome does not count text that starts at nothing until it is next redrawn, seconds later. */}
+      <h1 style={{ '--enter-from': 0.25 } as React.CSSProperties} className="text-5xl leading-none font-medium tracking-[-0.022em] break-words md:text-[5rem]">
         <span className="enter block">
           Motion{' '}
           <Slot offset={0} delay={0.9} />{' '}

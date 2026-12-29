@@ -269,7 +269,7 @@ body {
 
 @keyframes blur-rise {
   from {
-    opacity: 0;
+    opacity: var(--enter-from, 0);
     filter: blur(8px);
     transform: translateY(12px);
   }
