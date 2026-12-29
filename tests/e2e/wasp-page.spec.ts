@@ -55,8 +55,11 @@ test('the timeline follows its playhead both ways, and the page follows with it'
   await playhead.scrollIntoViewIfNeeded()
   const dial = page.locator('#timelines .dial')
   const button = page.locator('#timelines .buy')
-  await playhead.fill('1')
-  await expect(button).toHaveCSS('transform', /^(none|matrix\(1, 0, 0, 1, 0, 0\))$/)
+  // Asked again until it answers: the scene's script may still be on its way.
+  await expect(async () => {
+    await playhead.fill('1')
+    await expect(button).toHaveCSS('transform', /^(none|matrix\(1, 0, 0, 1, 0, 0\))$/, { timeout: 1500 })
+  }).toPass({ timeout: 15_000 })
   const end = await page.evaluate(() => scrollY)
   await playhead.fill('0.6')
   await expect(page.locator('[data-clock]')).toHaveText(/^2\.2/)
@@ -286,14 +289,18 @@ test('the preset wall moves a few tiles at a time, filters, and stops when it is
   // Sampled over two rounds, there are never more at once than there should be.
   const most = await scene.evaluate(async (root) => {
     const stages = [...root.querySelectorAll('[data-tile]')].filter((tile) => !['Interactive', 'SVG'].includes((tile as HTMLElement).dataset.tile!)).map((tile) => tile.querySelector('[data-stage]')!)
-    const moved = new Map<Element, number>()
-    const watcher = new MutationObserver((changes) => changes.forEach(({ target }) => { const stage = stages.find((each) => each.contains(target)); if (stage) moved.set(stage, performance.now()) }))
+    const written = new Set<Element>()
+    const watcher = new MutationObserver((changes) => changes.forEach(({ target }) => { const stage = stages.find((each) => each.contains(target)); if (stage) written.add(stage) }))
     stages.forEach((stage) => watcher.observe(stage, { attributes: true, attributeFilter: ['style'], subtree: true, childList: true }))
     let peak = 0
     let any = 0
+    let before = new Set<Element>()
     for (let i = 0; i < 60; i++) {
       await new Promise((done) => setTimeout(done, 100))
-      const now = [...moved.values()].filter((at) => performance.now() - at < 50).length
+      // A tile that is only being set up changes once; one that moves changes in two samples running.
+      const now = [...written].filter((stage) => before.has(stage)).length
+      before = new Set(written)
+      written.clear()
       peak = Math.max(peak, now)
       any += now
     }
@@ -360,9 +367,19 @@ test('a preset can be held by its playhead', async ({ page }) => {
   const picture = page.frameLocator('iframe[title="Preview"]').locator('[data-wasp]')
   const playhead = page.getByRole('slider', { name: 'Playhead' })
   await expect(picture).toHaveCSS('clip-path', /circle\(75%/)
-  await expect.poll(async () => Number(await playhead.inputValue())).toBeGreaterThan(0.95)
+  // All the way: on a slow machine the last thing said while playing can be well short of the end.
+  await expect(playhead).toHaveValue('1')
   await playhead.fill('0')
   await expect(picture).toHaveCSS('clip-path', /circle\(0%/)
+})
+
+test('the playhead of a preset reaches the end on a slow device', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'Only Chrome can be slowed down.')
+  await (await page.context().newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate: 4 })
+  for (const name of ['blur-reveal', 'rise-up', 'typewriter']) {
+    await page.goto(`/wasp/presets/${name}`)
+    await expect(page.getByRole('slider', { name: 'Playhead' }), name).toHaveValue('1', { timeout: 15_000 })
+  }
 })
 
 test('a track of the Studio timeline can be dragged, and moved with the arrow keys', async ({ page }) => {

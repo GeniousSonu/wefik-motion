@@ -63,12 +63,13 @@ function Code({ title, code }: { title: string; code: string }) {
   )
 }
 
-/** Runs in the frame. It plays the preset as the page would, says where the playhead is, and lets go of it when told to. */
+/** Runs in the frame. It plays the preset as the page would, says where the playhead is, the end included, and lets go of it when told to. */
 const benchScript = `const element = document.querySelector('[data-wasp]');
 const live = wasp.play(element, element.dataset.wasp, wasp.readOptions(element));
 const line = () => live.motions.at(-1);
-wasp.onFrame(() => line()?.playing && parent.postMessage({ waspProgress: line().progress() }, '*'));
-addEventListener('message', ({ source, data }) => { if (source === parent && typeof data?.waspProgress === 'number') line()?.pause().progress(data.waspProgress) })`
+let was = false;
+wasp.onFrame(() => { const on = Boolean(line()?.playing); if (on || was) parent.postMessage({ waspProgress: line().progress() }, '*'); was = on });
+addEventListener('message', ({ source, data }) => { if (source === parent && typeof data?.waspProgress === 'number') { was = false; line()?.pause().progress(data.waspProgress) } })`
 
 const curves = Object.keys(eases)
 
