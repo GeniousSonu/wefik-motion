@@ -3,7 +3,7 @@
  *
  * This file is the core: easing, tweens, timelines, staggering, entrances, hover and scopes.
  * Everything else is a file of its own, to be added when it is needed: wasp-scroll, wasp-motion (signature styles),
- * wasp-native, wasp-physics, wasp-gesture, wasp-text, wasp-svg, wasp-page and wasp-presets.
+ * wasp-native, wasp-physics, wasp-gesture, wasp-text, wasp-svg, wasp-page, wasp-flow, wasp-budget and wasp-presets.
  *
  * Times are in seconds. When the visitor asks for reduced motion, animations jump to their end
  * state and loops stay still, unless an animation is marked `essential`.
@@ -108,6 +108,10 @@ export function toLinear(ease: Ease, points = 32): string {
 
 type Tick = (delta: number, real: number) => void
 const ticks = new Set<Tick>()
+const extras = new Set<Tick>()
+/** How much of each frame's time decorative motion gets: 1 is all of it, 0 rests, and less than 0 leaves out this frame. */
+let share = 1
+let judge: ((now: number) => number) | null = null
 let frame = 0
 let last = 0
 
@@ -116,22 +120,38 @@ function loop(now: number) {
   const delta = last ? Math.min(Math.max(now - last, 0) / 1000, 0.1) : 1 / 60
   last = now
   frame = 0
-  for (const tick of [...ticks]) if (ticks.has(tick)) tick(delta * pace, delta)
+  if (judge) share = judge(now)
+  for (const tick of [...ticks]) {
+    const part = share !== 1 && extras.has(tick) ? share : 1
+    if (part > 0 && ticks.has(tick)) tick(delta * pace * part, delta * part)
+  }
   if (!ticks.size) last = 0
   else if (!frame) frame = requestAnimationFrame(loop)
 }
 
-/** Runs a function every frame with the seconds since the last one, and the seconds as they were before configure({ speed }) changed them. All of WASP shares this one frame loop. Returns a stop function. */
-export function onFrame(tick: Tick): () => void {
+/** Runs a function every frame with the seconds since the last one, and the seconds as they were before configure({ speed }) changed them. All of WASP shares this one frame loop. `decorative` lets wasp-budget rest it. Returns a stop function. */
+export function onFrame(tick: Tick, decorative = false): () => void {
   ticks.add(tick)
+  if (decorative) extras.add(tick)
   if (!frame) frame = requestAnimationFrame(loop)
   return () => {
     ticks.delete(tick)
+    extras.delete(tick)
     if (!ticks.size && frame) {
       cancelAnimationFrame(frame)
       frame = 0
       last = 0
     }
+  }
+}
+
+/** For wasp-budget: `next` is asked at the start of every frame what share of it decorative motion gets. */
+export function govern(next: (now: number) => number): () => void {
+  judge = next
+  return () => {
+    if (judge !== next) return
+    judge = null
+    share = 1
   }
 }
 
@@ -374,6 +394,8 @@ export interface PlayOptions {
   autoplay?: boolean
   /** Plays even when the visitor asks for reduced motion. Only for motion that carries meaning. */
   essential?: boolean
+  /** Only there for looks. With wasp-budget running, it makes way when frames come late. */
+  decorative?: boolean
   /** Runs when it begins to move. */
   onStart?: () => void
   /** Runs on every frame, with the progress from 0 to 1. */
@@ -415,7 +437,7 @@ export interface Playable {
 type Draw = (time: number, forward: boolean) => void
 
 function player(length: number, draw: Draw, undo: () => void, options: PlayOptions): Playable {
-  const { repeat = 0, yoyo = false, delay = 0, autoplay = true, essential = false } = options
+  const { repeat = 0, yoyo = false, delay = 0, autoplay = true, essential = false, decorative = false } = options
   const span = length ? length * (repeat + 1) : 0
   const total = delay + span
   let time = 0
@@ -459,7 +481,8 @@ function player(length: number, draw: Draw, undo: () => void, options: PlayOptio
       begun = true
       options.onStart?.()
     }
-    place(time + delta * rate * direction)
+    // No time for extras: this one has an end, so it goes there. A loop is not called at all.
+    place(time + (decorative && !essential && !share ? 1e9 : delta) * rate * direction)
     if (direction > 0 && time >= total) {
       halt()
       options.onComplete?.()
@@ -487,7 +510,7 @@ function player(length: number, draw: Draw, undo: () => void, options: PlayOptio
           settle()
         })
       }
-    } else if (!stopFrame && (way > 0 ? time < total || !total : time > 0)) stopFrame = onFrame(tick)
+    } else if (!stopFrame && (way > 0 ? time < total || !total : time > 0)) stopFrame = onFrame(tick, decorative && !essential && total === Infinity)
     return self
   }
 

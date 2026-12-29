@@ -27,7 +27,7 @@ export function toKeyframes(element: Element, vars: Vars, index = 0): PropertyIn
   return frames
 }
 
-export interface NativeOptions extends Omit<TweenOptions, 'onUpdate'> {
+export interface NativeOptions extends Omit<TweenOptions, 'onUpdate' | 'decorative'> {
   /** Tie it to an element's way through the view instead of to time, off the main thread where the browser can. */
   scroll?: Element
 }
