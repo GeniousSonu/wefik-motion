@@ -280,6 +280,14 @@ export const sharedItems: SharedItem[] = [
     files: [{ path: 'registry/lib/wasp-budget.ts', type: 'registry:lib', target: '@lib/wefik/wasp-budget.ts' }],
   },
   {
+    name: 'wasp-time',
+    title: 'WASP Time Machine',
+    description: 'A bar for development: hold the page, turn back its last seconds, and see what moves an element.',
+    dependencies: [],
+    registryDependencies: ['wasp'],
+    files: [{ path: 'registry/lib/wasp-time.ts', type: 'registry:lib', target: '@lib/wefik/wasp-time.ts' }],
+  },
+  {
     name: 'use-flow',
     title: 'useFlow',
     description: 'WASP Flow for React: set state, and the layout glides.',

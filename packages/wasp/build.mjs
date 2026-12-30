@@ -36,7 +36,7 @@ const bundle = async (contents, options = {}) => (await build({ stdin: { content
 // One file for pages without a build step: <script src="https://unpkg.com/@wefik/wasp/dist/wasp.min.js"></script> gives `wasp`.
 writeFileSync(dist('wasp.min.js'), await bundle(`export * from './index.js'; export { presets } from './wasp-presets.js'; export * as gesture from './wasp-gesture.js'; export * as svg from './wasp-svg.js'; export * as text from './wasp-text.js'; export { pageTransition } from './wasp-page.js'; export { flow } from './wasp-flow.js'; export { budget } from './wasp-budget.js'`, { format: 'iife', globalName: 'wasp' }))
 // The same with the inspector, for the Studio on the website. It shares one engine with the page it looks at.
-writeFileSync(dist('wasp.dev.js'), await bundle(`export * from './index.js'; export { presets } from './wasp-presets.js'; export * as gesture from './wasp-gesture.js'; export * as svg from './wasp-svg.js'; export * as text from './wasp-text.js'; export { flow } from './wasp-flow.js'; export { budget } from './wasp-budget.js'; export { inspect } from './inspector.js'`, { format: 'iife', globalName: 'wasp' }))
+writeFileSync(dist('wasp.dev.js'), await bundle(`export * from './index.js'; export { presets } from './wasp-presets.js'; export * as gesture from './wasp-gesture.js'; export * as svg from './wasp-svg.js'; export * as text from './wasp-text.js'; export { flow } from './wasp-flow.js'; export { budget } from './wasp-budget.js'; export { timeMachine } from './wasp-time.js'; export { inspect } from './inspector.js'`, { format: 'iife', globalName: 'wasp' }))
 if (process.argv.includes('--site')) {
   mkdirSync(join(here, '../../public/wasp'), { recursive: true })
   for (const name of ['wasp.dev.js', 'wasp.min.js']) cpSync(dist(name), join(here, '../../public/wasp', name))
@@ -61,7 +61,7 @@ cpSync(join(here, '../../LICENSE'), join(here, 'LICENSE'))
 const size = async (contents) => Math.round((gzipSync(await bundle(contents), { level: 9 }).length / 1024) * 100) / 100
 const core = await size(`export * from './wasp.js'`)
 const parts = { core, 'core + scroll triggers': await size(`export * from './wasp.js'; export { onScroll } from './wasp-scroll.js'`), 'core + all scroll': await size(`export * from './wasp.js'; export * from './wasp-scroll.js'`) }
-for (const name of ['motion', 'native', 'physics', 'gesture', 'text', 'svg', 'page', 'flow', 'budget', 'presets']) parts[`+ ${name}`] = Math.round(((await size(`export * from './wasp.js'; export * as extra from './wasp-${name}.js'`)) - core) * 100) / 100
+for (const name of ['motion', 'native', 'physics', 'gesture', 'text', 'svg', 'page', 'flow', 'budget', 'time', 'presets']) parts[`+ ${name}`] = Math.round(((await size(`export * from './wasp.js'; export * as extra from './wasp-${name}.js'`)) - core) * 100) / 100
 parts['wasp.min.js, everything'] = Math.round((gzipSync(readFileSync(dist('wasp.min.js')), { level: 9 }).length / 1024) * 100) / 100
 writeFileSync(join(here, 'sizes.json'), `${JSON.stringify(parts, null, 2)}\n`)
 console.table(parts)

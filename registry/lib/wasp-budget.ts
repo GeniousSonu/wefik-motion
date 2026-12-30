@@ -6,7 +6,7 @@
  * It looks at when frames arrive and cannot see why one is late, so it helps as far as your decorative motion costs time.
  * Only motion on WASP's own frame loop takes part: not CSS animations, and not animateNative.
  */
-import { govern, onRevert } from '@/lib/wefik/wasp'
+import { hooks, onRevert } from '@/lib/wefik/wasp'
 
 /** `full`: everything moves. `half`: decorative loops are drawn every other frame. `rest`: they hold still. */
 export type BudgetLevel = 'full' | 'half' | 'rest'
@@ -50,7 +50,7 @@ export function budget({ fps = 50, onChange }: BudgetOptions = {}): Budget {
     onChange?.(to)
   }
 
-  const release = govern((now) => {
+  const judge = (now: number) => {
     const gap = now - before
     before = now
     // Nothing was moving, or nobody was looking.
@@ -82,7 +82,12 @@ export function budget({ fps = 50, onChange }: BudgetOptions = {}): Budget {
     const share = (flow * (owed + seconds)) / seconds
     owed = 0
     return share
-  })
+  }
+  hooks.share = judge
+  const release = () => {
+    // A newer budget is left alone.
+    if (hooks.share === judge) hooks.share = () => 1
+  }
   onRevert(release)
   return {
     get level() {

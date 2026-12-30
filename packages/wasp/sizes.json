@@ -1,16 +1,17 @@
 {
   "core": 6,
-  "core + scroll triggers": 7.87,
+  "core + scroll triggers": 7.88,
   "core + all scroll": 9.2,
-  "+ motion": 0.41,
-  "+ native": 2.91,
-  "+ physics": 0.61,
+  "+ motion": 0.4,
+  "+ native": 2.92,
+  "+ physics": 0.62,
   "+ gesture": 2.46,
   "+ text": 1.19,
-  "+ svg": 0.83,
+  "+ svg": 0.82,
   "+ page": 0.76,
   "+ flow": 4.43,
-  "+ budget": 0.37,
+  "+ budget": 0.38,
+  "+ time": 4.46,
   "+ presets": 10.25,
-  "wasp.min.js, everything": 23.02
+  "wasp.min.js, everything": 23.05
 }

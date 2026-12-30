@@ -106,13 +106,19 @@ export function toLinear(ease: Ease, points = 32): string {
   return `linear(${Array.from({ length: points + 1 }, (_, i) => Number(curve(i / points).toFixed(4))).join(', ')})`
 }
 
+/** Where the engine's other files listen in: wasp-budget sets `share`, and wasp-time `tween`. */
+export const hooks: {
+  /** Asked at the start of every frame what share of it decorative motion gets. */
+  share: (now: number) => number
+  /** Told about every animation and step as it is made. */
+  tween?: (made: Tween, vars: Vars, options: TweenOptions) => void
+} = { share: () => 1 }
+
 type Tick = (delta: number, real: number) => void
 const ticks = new Set<Tick>()
 const extras = new Set<Tick>()
 /** How much of each frame's time decorative motion gets: 1 is all of it, 0 rests, and less than 0 leaves out this frame. */
 let share = 1
-const all: (now: number) => number = () => 1
-let judge = all
 let frame = 0
 let last = 0
 
@@ -121,7 +127,7 @@ function loop(now: number) {
   const delta = last ? Math.min(Math.max(now - last, 0) / 1000, 0.1) : 1 / 60
   last = now
   frame = 0
-  share = judge(now)
+  share = hooks.share(now)
   for (const tick of [...ticks]) {
     const part = share !== 1 && extras.has(tick) ? share : 1
     if (part > 0 && ticks.has(tick)) tick(delta * pace * part, delta * part)
@@ -151,14 +157,6 @@ export function onFrame(tick: Tick, decorative?: boolean): () => void {
   const stop = everyFrame(tick, decorative)
   onRevert(stop)
   return stop
-}
-
-/** For wasp-budget: `next` is asked at the start of every frame what share of it decorative motion gets. */
-export function govern(next: (now: number) => number): () => void {
-  judge = next
-  return () => {
-    if (judge === next) judge = all
-  }
 }
 
 let mode: 'auto' | 'on' | 'off' = 'auto'
@@ -666,7 +664,7 @@ function tween(target: Target, vars: Vars, options: TweenOptions): Tween {
   }
 
   // Everything is read before anything is written: in turns, the browser would work out the page's styles again for each target.
-  return {
+  const made: Tween = {
     targets,
     length: each + Math.max(0, ...offsets),
     prime: (skip) => {
@@ -709,6 +707,8 @@ function tween(target: Target, vars: Vars, options: TweenOptions): Tween {
       tracks.length = 0
     },
   }
+  hooks.tween?.(made, vars, options)
+  return made
 }
 
 /**
