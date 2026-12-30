@@ -28,8 +28,9 @@ export function Later({ scene, ...rest }: { scene: keyof typeof scenes } & React
     let stop: (() => void) | null = null
     let left = false
     const near = new IntersectionObserver(
-      ([{ isIntersecting }]) => {
-        if (!isIntersecting) return
+      (entries) => {
+        // A busy page hears of several changes at once, and the last one is how things are.
+        if (!entries[entries.length - 1].isIntersecting) return
         near.disconnect()
         void scenes[scene]().then(({ setup }) => {
           if (left) return

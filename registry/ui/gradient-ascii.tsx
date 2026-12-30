@@ -837,7 +837,7 @@ function runFlat(canvas: HTMLCanvasElement, settingsRef: { current: Settings }) 
   });
   resize.observe(canvas);
   const view = new IntersectionObserver(entries => {
-    visible = entries.some(entry => entry.isIntersecting);
+    visible = entries[entries.length - 1].isIntersecting;
     if (visible) {
       last = 0;
       start();
@@ -1266,7 +1266,7 @@ export function GradientAscii({
     const resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(container);
     const intersection = new IntersectionObserver(entries => {
-      visible = entries.some(entry => entry.isIntersecting);
+      visible = entries[entries.length - 1].isIntersecting;
       if (visible) {
         last = 0;
         wake();

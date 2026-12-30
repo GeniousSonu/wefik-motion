@@ -139,7 +139,7 @@ export function LightLines({
     place()
 
     const view = new IntersectionObserver((entries) => {
-      visible = entries.some((entry) => entry.isIntersecting)
+      visible = entries[entries.length - 1].isIntersecting
       start()
     })
     view.observe(container)

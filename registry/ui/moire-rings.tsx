@@ -165,7 +165,7 @@ export function MoireRings({
     const resizer = new ResizeObserver(resize)
     resizer.observe(root)
     const view = new IntersectionObserver((entries) => {
-      visible = entries.some((entry) => entry.isIntersecting)
+      visible = entries[entries.length - 1].isIntersecting
       wake()
     })
     view.observe(root)
