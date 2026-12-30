@@ -2,7 +2,7 @@
  * WASP Time Machine: a small bar for development. Hold the page, drag back through its last seconds of movement, look
  * at it slowly, see what is moving, and click an element to read which animation moves it and copy its code.
  *
- *     if (process.env.NODE_ENV !== 'production') import('@/lib/wefik/wasp-time').then(({ timeMachine }) => timeMachine())
+ *     if (process.env.NODE_ENV !== 'production') (await import('@/lib/wefik/wasp-time')).timeMachine()
  *
  * Nothing else imports this file, so it only reaches your visitors if you import it without that check. It holds back
  * the page's animation frames, and puts back earlier `style` attributes and earlier moments of CSS and browser
@@ -34,6 +34,7 @@ output{min-width:5.2rem;text-align:right;font-variant-numeric:tabular-nums}.abou
 .ray{position:fixed;left:0;top:0;pointer-events:none;outline:2px solid #facc15}.ray span{position:absolute;left:0;bottom:100%;padding:1px 5px;background:#facc15;color:#0a0a0a;font-size:11px;white-space:nowrap;max-width:15rem;overflow:hidden;text-overflow:ellipsis}
 @media(pointer:coarse){button,select,input{min-height:44px}}`
 
+const identifier = /^[a-z_$][\w$]*$/i
 const plainClass = /^[a-z][\w-]*$/i
 const nameOf = (element: Element) => {
   const known = [...element.classList].find((each) => plainClass.test(each))
@@ -51,7 +52,7 @@ function selectorOf(targets: readonly object[]): string {
 
 const quote = (text: string) => `'${text.replace(/[\\']/g, '\\$&').replace(/\n/g, '\\n')}'`
 const written = (value: unknown): string => (typeof value === 'string' ? quote(value) : Array.isArray(value) ? `[${value.map(written).join(', ')}]` : String(value))
-const object = (entries: [string, string][]) => `{ ${entries.map(([key, value]) => `${plainClass.test(key) ? key : quote(key)}: ${value}`).join(', ')} }`
+const object = (entries: [string, string][]) => `{ ${entries.map(([key, value]) => `${identifier.test(key) ? key : quote(key)}: ${value}`).join(', ')} }`
 
 /** The call that makes this animation. Functions with a memory of their own cannot be written out, and are named instead. */
 export function codeOf(targets: readonly object[], vars: Vars, options: TweenOptions): string {
@@ -59,7 +60,8 @@ export function codeOf(targets: readonly object[], vars: Vars, options: TweenOpt
   const left: string[] = []
   for (const key of ['duration', 'ease', 'delay', 'stagger', 'repeat', 'yoyo', 'essential', 'decorative'] as const) {
     const value = options[key]
-    if (!value) continue
+    // No duration is a choice. The other zeros are what you get without them.
+    if (!value && !(value === 0 && key === 'duration')) continue
     if (typeof value !== 'function') chosen.push([key, written(value)])
     else {
       const name = Object.entries(eases).find(([, ease]) => ease === value)?.[0]
@@ -88,7 +90,8 @@ export function timeMachine(): () => void {
   /** Counts only while something moves, so a pause before you press Hold loses nothing. */
   let clock = 0
   let moved = false
-  let speed = 1
+  /** What the page had chosen before one of the speeds here was pressed. */
+  let speed: number | null = null
   let ray = false
   let picking = false
   let chosen: Element | null = null
@@ -98,7 +101,9 @@ export function timeMachine(): () => void {
   const browser = new Map<Animation, { at: number; time: number }>()
   const notes = new WeakMap<object, Note[]>()
 
-  hooks.tween = (tween, vars, options) => {
+  const others = hooks.tween
+  const listen: typeof hooks.tween = (tween, vars, options) => {
+    others?.(tween, vars, options)
     // Copied now: the engine fills in what null stands for.
     const note: Note = { tween, vars: { ...vars }, options, time: -1 }
     const draw = tween.draw
@@ -108,6 +113,7 @@ export function timeMachine(): () => void {
     }
     for (const target of tween.targets) notes.set(target, [note, ...(notes.get(target) ?? [])].slice(0, 8))
   }
+  hooks.tween = listen
 
   // Every frame the page asks for goes through here, so all of them can be held back at once.
   const { requestAnimationFrame: ask, cancelAnimationFrame: cancel } = window
@@ -132,6 +138,7 @@ export function timeMachine(): () => void {
     ask((now) => {
       if (held) return
       // The engine sees one long frame here. It must not count, or everything would skip ahead.
+      const chosen = hooks.speed
       configure({ speed: 0 })
       const due = [...waiting.values()]
       waiting.clear()
@@ -142,7 +149,8 @@ export function timeMachine(): () => void {
           reportError(error)
         }
       }
-      configure({ speed })
+      // Unless one of them has just chosen another.
+      if (!hooks.speed) configure({ speed: chosen })
     })
 
   const note = (changes: MutationRecord[]) => {
@@ -159,18 +167,31 @@ export function timeMachine(): () => void {
   const watcher = new MutationObserver(note)
   watcher.observe(document.documentElement, { attributes: true, attributeFilter: ['style'], attributeOldValue: true, subtree: true })
 
+  /** Browser animations paused here, and those of them that were running. */
+  const paused = new Set<Animation>()
+  const resume = new Set<Animation>()
+
   /** Draws the page as it was at `at`. */
   const show = (at: number) => {
     note(watcher.takeRecords())
+    const before = new Set(document.getAnimations())
+    let wrote = false
     for (const [element, past] of styles) {
       const css = (past.filter((each) => each.at <= at).at(-1) ?? past[0]).css
       if (css === element.getAttribute('style')) continue
+      wrote = true
       if (css === null) element.removeAttribute('style')
       else element.setAttribute('style', css)
     }
     watcher.takeRecords()
+    // Where the page's own CSS has transitions, the way back would be a slide and not a jump.
+    if (wrote) for (const animation of document.getAnimations()) if (animation instanceof CSSTransition && !before.has(animation)) animation.cancel()
     for (const [animation, seen] of browser) {
-      if (animation.playState === 'idle') continue
+      const state = animation.playState
+      // What the page has paused itself is its own affair, and what is over only matters for an earlier moment.
+      if (state === 'idle' || (state === 'paused' && !paused.has(animation)) || (state === 'finished' && at >= seen.at)) continue
+      if (state === 'running') resume.add(animation)
+      paused.add(animation)
       animation.pause()
       animation.currentTime = Math.max(seen.time - Math.max(seen.at - at, 0) * 1000 * animation.playbackRate, 0)
     }
@@ -188,7 +209,9 @@ export function timeMachine(): () => void {
     show(Infinity)
     slider.value = '0'
     // One that had already ended stays at its end: to finish it again would tell the page so twice.
-    for (const [animation, seen] of browser) if (seen.at === clock && animation.playState === 'paused') animation.play()
+    for (const animation of resume) if (animation.playState === 'paused') animation.play()
+    resume.clear()
+    paused.clear()
     says.textContent = 'Now'
     letGo()
   }
@@ -294,8 +317,8 @@ export function timeMachine(): () => void {
     if (!button) return
     if (button === hold) setHeld(!held)
     else if (button.dataset.speed) {
-      speed = Number(button.dataset.speed)
-      configure({ speed })
+      speed ??= hooks.speed
+      configure({ speed: Number(button.dataset.speed) })
       root.querySelectorAll('[data-speed]').forEach((each) => each.setAttribute('aria-pressed', String(each === button)))
     } else if ('ray' in button.dataset) button.setAttribute('aria-pressed', String((ray = !ray)))
     else if ('pick' in button.dataset) setPicking(!picking)
@@ -331,7 +354,8 @@ export function timeMachine(): () => void {
   let id = 0
   const frame = (now: number) => {
     id = ask(frame)
-    const gap = Math.min(now - before, 50) / 1000
+    // As the engine counts it.
+    const gap = Math.min(now - before, 100) / 1000
     before = now
     if (!held) {
       const live = document.getAnimations().filter((each) => each.playState === 'running' && each.timeline === document.timeline && typeof each.currentTime === 'number')
@@ -361,8 +385,8 @@ export function timeMachine(): () => void {
     setHeld(false)
     cancel(id)
     watcher.disconnect()
-    hooks.tween = undefined
-    configure({ speed: (speed = 1) })
+    if (hooks.tween === listen) hooks.tween = others
+    if (speed !== null) configure({ speed })
     for (const type of presses) window.removeEventListener(type, press, true)
     window.removeEventListener('keydown', escape, true)
     // Another tool may have put its own on top since. Then ours stays, and only passes calls on.

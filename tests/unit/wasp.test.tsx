@@ -433,3 +433,9 @@ test('starting many elements reads them all before it changes any, so the styles
   put.mockRestore()
   turned.forEach((each) => each.mockRestore())
 })
+
+test('every part of a transform has its own unit, and they are written in one order', () => {
+  const element = box()
+  set(element, { scaleY: 3, scaleX: 2, scale: 1.5, skewY: 7, skewX: 6, rotate: 5, rotateY: 4, rotateX: 3, z: 3, y: 2, x: 1, perspective: 800 })
+  expect(element.style.transform).toBe('perspective(800px) translate3d(1px, 2px, 3px) rotateX(3deg) rotateY(4deg) rotate(5deg) skewX(6deg) skewY(7deg) scale(1.5) scaleX(2) scaleY(3)')
+})

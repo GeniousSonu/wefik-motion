@@ -58,13 +58,15 @@ if (existsSync(dist('cli.js'))) chmodSync(dist('cli.js'), 0o755)
 cpSync(join(here, '../../LICENSE'), join(here, 'LICENSE'))
 
 // Sizes come from the real build, minified and compressed, and the build fails if the promises are broken.
-const size = async (contents) => Math.round((gzipSync(await bundle(contents), { level: 9 }).length / 1024) * 100) / 100
+const bytes = async (contents) => gzipSync(await bundle(contents), { level: 9 }).length
+const size = async (contents) => Math.round(((await bytes(contents)) / 1024) * 100) / 100
 const core = await size(`export * from './wasp.js'`)
 const parts = { core, 'core + scroll triggers': await size(`export * from './wasp.js'; export { onScroll } from './wasp-scroll.js'`), 'core + all scroll': await size(`export * from './wasp.js'; export * from './wasp-scroll.js'`) }
 for (const name of ['motion', 'native', 'physics', 'gesture', 'text', 'svg', 'page', 'flow', 'budget', 'time', 'presets']) parts[`+ ${name}`] = Math.round(((await size(`export * from './wasp.js'; export * as extra from './wasp-${name}.js'`)) - core) * 100) / 100
 parts['wasp.min.js, everything'] = Math.round((gzipSync(readFileSync(dist('wasp.min.js')), { level: 9 }).length / 1024) * 100) / 100
 writeFileSync(join(here, 'sizes.json'), `${JSON.stringify(parts, null, 2)}\n`)
 console.table(parts)
-const budget = { core: 6, 'core + all scroll': 10 }
-for (const [name, limit] of Object.entries(budget)) if (parts[name] > limit) throw new Error(`${name} is ${parts[name]} kB, over its budget of ${limit} kB`)
+// In bytes: rounded to two places, a core that is a little too big would still say 6.
+const budget = [[6, `export * from './wasp.js'`], [10, `export * from './wasp.js'; export * from './wasp-scroll.js'`]]
+for (const [limit, contents] of budget) if ((await bytes(contents)) > limit * 1024) throw new Error(`${await bytes(contents)} bytes, over the budget of ${limit * 1024}: ${contents}`)
 rmSync(work, { recursive: true, force: true })
