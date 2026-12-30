@@ -70,7 +70,7 @@ Last updated: 2026-12-29
 - Known limits: a box that holds text itself takes its new size at once; removed table rows go at once; an element with something fixed inside does not move itself; a class that hides an element makes it go without fading.
 
 **Step 2, WASP Budget**
-- `registry/lib/wasp-budget.ts`, guide `wasp/budget`, scene `src/components/wasp/scenes/budget.ts`. The core has only the mark and a hook in the frame loop (`govern`): 5.82 to 5.96 kB, of the 6 it may have.
+- `registry/lib/wasp-budget.ts`, guide `wasp/budget`, scene `src/components/wasp/scenes/budget.ts`. The core has only the mark and a hook in the frame loop (`govern`): 5.82 to 5.96 kB. With the fixes below it is 6.00, which is all it may have: the next addition has to save something first.
 - It judges by when frames arrive, so it cannot tell a busy page from a phone that saves power at 30 frames a second. Both rest decorative motion, and the guide says so. CSS animations and `animateNative` take no part.
 - Three kinds: `decorative` makes way, unmarked plays on, `essential` also plays under reduced motion and wins over `decorative`.
 - Tried in Chrome on this computer with 14 ms of extra work a frame and 600 specks: about 57 frames a second with Budget and 40 without. It gives back what the decorations cost and no more.
@@ -79,6 +79,8 @@ Last updated: 2026-12-29
 
 **Found while reviewing Budget**
 - `onFrame` did not belong to its scope, and `inView` did not clean up when it was stopped, so the 500 dots on /wasp went on drawing on the next page. Both are fixed in the engine. The engine's own files use `everyFrame`, because some of their loops are shared between scopes. All 301 item, list and WASP pages were left one by one, and none keeps asking for frames.
+- Starting an animation read and wrote each element in turn, so the browser worked out the page's styles once for each. The 600 specks froze the page for 1.2 s in WebKit and 0.5 s in Chrome on this computer. Now all are read first, and there is no freeze over 0.2 s. Two WebKit tests that failed twice in a row showed it; more waiting would have hidden it.
+- Do not run three browsers at once here: the machine is overloaded and tests fail for no other reason.
 - Going back to a homepage tab before the other card had come left a hidden card behind. This was the last reason for the unsteady homepage test.
 - Firefox runs on this computer with build 1589, which another Playwright put there. Ours expects 1586, so it needs its own config and a small shim, kept out of the repository.
 
