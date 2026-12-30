@@ -111,7 +111,8 @@ const ticks = new Set<Tick>()
 const extras = new Set<Tick>()
 /** How much of each frame's time decorative motion gets: 1 is all of it, 0 rests, and less than 0 leaves out this frame. */
 let share = 1
-let judge: ((now: number) => number) | null = null
+const all: (now: number) => number = () => 1
+let judge = all
 let frame = 0
 let last = 0
 
@@ -120,7 +121,7 @@ function loop(now: number) {
   const delta = last ? Math.min(Math.max(now - last, 0) / 1000, 0.1) : 1 / 60
   last = now
   frame = 0
-  if (judge) share = judge(now)
+  share = judge(now)
   for (const tick of [...ticks]) {
     const part = share !== 1 && extras.has(tick) ? share : 1
     if (part > 0 && ticks.has(tick)) tick(delta * pace * part, delta * part)
@@ -156,9 +157,7 @@ export function onFrame(tick: Tick, decorative?: boolean): () => void {
 export function govern(next: (now: number) => number): () => void {
   judge = next
   return () => {
-    if (judge !== next) return
-    judge = null
-    share = 1
+    if (judge === next) judge = all
   }
 }
 
@@ -666,21 +665,28 @@ function tween(target: Target, vars: Vars, options: TweenOptions): Tween {
     })
   }
 
+  // Everything is read before anything is written: in turns, the browser would work out the page's styles again for each target.
   return {
     targets,
     length: each + Math.max(0, ...offsets),
-    prime: (skip) =>
+    prime: (skip) => {
+      const writes: (() => void)[] = []
       targets.forEach((item, index) => {
         for (const [key, list] of lists[index]) {
           const first = list[0]
           if (first === null || skip?.(item, key)) continue
           remember(index, key)
-          // "Where it is now" has to be read before the opening value covers it.
-          list.forEach((stop, at) => (list[at] = stop ?? read(item, key)))
-          write(item, key, isElement(item) ? withUnit(key, first) : String(first))
+          // "Where it is now" is what it was before the opening value covers it.
+          const now = read(item, key)
+          list.forEach((stop, at) => (list[at] = stop ?? now))
+          writes.push(() => write(item, key, isElement(item) ? withUnit(key, first) : String(first)))
         }
-      }),
-    draw: (time, forward) =>
+      })
+      writes.forEach((each) => each())
+    },
+    draw: (time, forward) => {
+      // Those that start later, or in another order, are read when their turn comes.
+      if (tracks.length < targets.length) targets.forEach((_, index) => time < offsets[index] || (tracks[index] ??= build(index)))
       targets.forEach((item, index) => {
         const local = time - offsets[index]
         // Not its turn yet: leave it to whatever comes before.
@@ -695,7 +701,8 @@ function tween(target: Target, vars: Vars, options: TweenOptions): Tween {
           else write(item, key, at(eased))
         }
         if (moved) writeTransform(item as HTMLElement, moved)
-      }),
+      })
+    },
     undo: () => {
       kept.forEach((restore) => restore())
       kept.clear()

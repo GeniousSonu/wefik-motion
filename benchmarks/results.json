@@ -15,18 +15,18 @@
   },
   "gzipKb": {
     "Tween": {
-      "WASP": 3.99,
+      "WASP": 4.05,
       "GSAP": 27.17,
       "Motion": 30.31,
       "Motion mini": 3.22
     },
     "Tween and timeline": {
-      "WASP": 4.91,
+      "WASP": 4.97,
       "GSAP": 27.17,
       "Motion": 30.61
     },
     "Tween, timeline and scroll triggers": {
-      "WASP": 6.8,
+      "WASP": 6.86,
       "GSAP": 44.38,
       "Motion": 33.24
     },
