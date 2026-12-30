@@ -76,18 +76,25 @@ test('an animation that is over can still be turned back, and does not end twice
 
 test('styles are put back at once, also where the page has transitions of its own', async ({ page }) => {
   await blank(page)
-  await page.evaluate(async () => {
+  const sliding = await page.evaluate(async () => {
     const box = document.getElementById('a')!
+    // The clock stands still while nothing moves, so this has to be the only thing that does.
+    document.getElementById('css')!.getAnimations()[0].cancel()
     await wasp.animate(box, { x: [0, 100] }, { duration: 0.6, ease: 'linear' }).finished
+    // Added in the same frame as the last step, it would turn that step into a slide of 5 seconds.
+    await new Promise((done) => setTimeout(done, 200))
     document.head.insertAdjacentHTML('beforeend', '<style>#a{transition:transform 5s linear}</style>')
     await new Promise((done) => setTimeout(done, 200))
+    return document.getAnimations().length
   })
-  await back(page, 0.6)
+  expect(sliding).toBe(0)
+  await back(page, 0.3)
   const at = await page.evaluate(() => {
     const box = document.getElementById('a')!
     return { shown: new DOMMatrix(getComputedStyle(box).transform).e, written: new DOMMatrix(box.style.transform).e }
   })
-  expect(at.written).toBeLessThan(60)
+  expect(at.written).toBeGreaterThan(15)
+  expect(at.written).toBeLessThan(85)
   expect(at.shown).toBeCloseTo(at.written, 0)
 })
 
