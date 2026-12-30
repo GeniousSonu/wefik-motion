@@ -24,7 +24,8 @@ const back = (page: Page, seconds: number) =>
 test('it holds the page, turns it back, and lets it go on without a jump', async ({ page }) => {
   await blank(page)
   await page.evaluate(() => void wasp.animate('#a', { x: [0, 1000] }, { duration: 10, ease: 'linear' }))
-  await page.waitForTimeout(1500)
+  // On a slow machine it takes longer until there is half a second to go back to.
+  await expect.poll(() => bar(page).getByRole('slider').getAttribute('min').then(Number), { timeout: 20_000 }).toBeLessThan(-0.7)
   await bar(page).getByRole('button', { name: 'Hold' }).click()
   const [here, turn] = [await x(page), await spin(page)]
   await page.waitForTimeout(600)
@@ -71,6 +72,64 @@ test('an animation that is over can still be turned back, and does not end twice
   await page.waitForTimeout(300)
   expect(await x(page)).toBe(100)
   expect(await page.evaluate(() => (window as any).ends)).toBe(2)
+})
+
+test('styles are put back at once, also where the page has transitions of its own', async ({ page }) => {
+  await blank(page)
+  await page.evaluate(async () => {
+    const box = document.getElementById('a')!
+    await wasp.animate(box, { x: [0, 100] }, { duration: 0.6, ease: 'linear' }).finished
+    document.head.insertAdjacentHTML('beforeend', '<style>#a{transition:transform 5s linear}</style>')
+    await new Promise((done) => setTimeout(done, 200))
+  })
+  await back(page, 0.6)
+  const at = await page.evaluate(() => {
+    const box = document.getElementById('a')!
+    return { shown: new DOMMatrix(getComputedStyle(box).transform).e, written: new DOMMatrix(box.style.transform).e }
+  })
+  expect(at.written).toBeLessThan(60)
+  expect(at.shown).toBeCloseTo(at.written, 0)
+})
+
+test('what was over or paused before Hold is left alone', async ({ page }) => {
+  await blank(page)
+  const after = await page.evaluate(async () => {
+    const [hold, b] = [document.querySelector('[data-wasp-time]')!.shadowRoot!.querySelector<HTMLElement>('[data-hold]')!, document.getElementById('b')!]
+    document.getElementById('css')!.getAnimations()[0].cancel()
+    const wait = (ms: number) => new Promise((done) => setTimeout(done, ms))
+    let ends = 0
+    const over = b.animate({ opacity: [0, 1] }, { duration: 200, fill: 'both' })
+    over.onfinish = () => ends++
+    const still = b.animate({ rotate: ['0deg', '90deg'] }, { duration: 9000 })
+    await over.finished
+    still.pause()
+    await wait(200)
+    still.currentTime = 4000
+    hold.click()
+    await wait(200)
+    hold.click()
+    await wait(500)
+    return { ends, over: over.playState, still: still.playState, at: still.currentTime }
+  })
+  expect(after).toEqual({ ends: 1, over: 'finished', still: 'paused', at: 4000 })
+})
+
+test('the speed the page has chosen is kept, and given back', async ({ page }) => {
+  await blank(page)
+  await page.evaluate(() => {
+    wasp.configure({ speed: 0.5 })
+    wasp.animate('#a', { x: [0, 1000] }, { duration: 10, ease: 'linear' })
+  })
+  const speed = () => page.evaluate(() => wasp.hooks.speed)
+  await bar(page).getByRole('button', { name: 'Hold' }).click()
+  await bar(page).getByRole('button', { name: 'Play' }).click()
+  await page.waitForTimeout(200)
+  expect(await speed()).toBe(0.5)
+  await bar(page).getByRole('button', { name: 'Tenth speed' }).click()
+  expect(await speed()).toBe(0.1)
+  await bar(page).getByRole('button', { name: 'Close' }).click()
+  await page.waitForTimeout(200)
+  expect(await speed()).toBe(0.5)
 })
 
 test('an element that is picked says what moves it, in code, and the page does not feel the press', async ({ page }) => {
