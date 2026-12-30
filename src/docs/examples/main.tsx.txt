@@ -1,0 +1,6 @@
+import { createRoot } from 'react-dom/client'
+import App from './App'
+
+if (import.meta.env.DEV) (await import('@/lib/wefik/wasp-time')).timeMachine()
+
+createRoot(document.getElementById('root')!).render(<App />)

@@ -23,6 +23,7 @@ export const examples: Record<string, ComponentType> = {
   scroll: dynamic(() => import('./scroll')),
   springs: dynamic(() => import('./springs')),
   'theme-button': dynamic(() => import('./theme-button')),
+  'time-machine': dynamic(() => import('./time-machine')),
   timeline: dynamic(() => import('./timeline')),
   welcome: dynamic(() => import('./welcome')),
 }
