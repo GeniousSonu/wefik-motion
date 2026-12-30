@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### WASP Time Machine
+
+- `timeMachine()` opens a bar for development. It holds the page, turns back the last 6 seconds of movement, slows WASP down, and outlines what moves, also while the page is held.
+- Pick an element to read which animation moves it, and copy its code.
+- It is a file of its own, wasp-time, and is not in a production build unless you import it without a check. A guide shows how to start it in Next.js and Vite.
+
 ### WASP Budget
 
 - `budget()` watches for late frames. While they last, animations marked `decorative` make way: loops are drawn half as often, then rest, and come back smoothly. One with an end goes straight to it. Everything else plays on.
