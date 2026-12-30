@@ -5,7 +5,7 @@ import { InstallCommand } from '@/components/docs/InstallCommand'
 import { Footer } from '@/components/home/Footer'
 import { ControlBar } from '@/components/wasp/scenes/ControlBar'
 import { Hero } from '@/components/wasp/scenes/Hero'
-import { CardStack, Ending, FlowScene, OneClock, PresetWall, ScrollStory, TenFeels, Weight } from '@/components/wasp/scenes/Scenes'
+import { BudgetScene, CardStack, Ending, FlowScene, OneClock, PresetWall, ScrollStory, TenFeels, Weight } from '@/components/wasp/scenes/Scenes'
 import { TimelineScene } from '@/components/wasp/scenes/TimelineScene'
 import { jsonLd, pageMetadata, siteUrl } from '@/lib/seo'
 import { factsOf } from '@/lib/tech'
@@ -104,6 +104,7 @@ export default function WaspPage() {
       <ScrollStory />
       <CardStack />
       <FlowScene />
+      <BudgetScene />
       <PresetWall />
       <Weight />
 
@@ -115,7 +116,7 @@ export default function WaspPage() {
             </h2>
             <p className="leading-7 text-pretty text-muted">The hook brings the core with it. Put its ref on the outer element, and write selectors as if nothing else on the page existed.</p>
             <InstallCommand name="use-wasp" base={siteUrl()} />
-            <p className="text-sm text-muted">Add wasp-scroll, wasp-flow or wasp-text the same way when you need them. Components that use WASP bring the right files along.</p>
+            <p className="text-sm text-muted">Add wasp-scroll, wasp-flow, wasp-budget or wasp-text the same way when you need them. Components that use WASP bring the right files along.</p>
             <p className="text-sm text-muted">{onNpm ? 'Prefer a package, or not using React? npm install @wefik/wasp.' : 'WASP is also built as a package, @wefik/wasp, with bindings for Vue and Svelte. It is not on npm yet, so copy the files for now.'}</p>
             <nav aria-label="On this page" className="flex flex-wrap gap-2 pt-2">
               {[...['Measured', 'Browsers', 'Frameworks', 'Agents', 'Reference'].map((title) => ({ id: title.toLowerCase(), title }))].map((part) => (

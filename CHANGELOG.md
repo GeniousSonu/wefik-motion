@@ -2,11 +2,20 @@
 
 ## Unreleased
 
+### WASP Budget
+
+- `budget()` watches for late frames. While they last, animations marked `decorative` make way: loops are drawn half as often, then rest, and come back smoothly. One with an end goes straight to it. Everything else plays on.
+- It is a file of its own, wasp-budget, 0.36 kB on top of the core. `onFrame` takes the mark too.
+- A guide, an entry in the reference and the MCP server, and a scene on the WASP page with a button that stresses the page.
+
 ### Speed and search
 
 - The homepage headline is there, faint, from the first frame. Chrome counted it as painted about 2.6 seconds after the page opened, because it started from nothing.
 - Particle Rays, Molten Flow and Morph Gallery give their WebGL context back when they are removed. On a page of cards, shaders are let go sooner after they scroll past.
+- Starting many elements in one animation no longer makes the browser work out the page's styles once for each of them.
+- What `inView` or `onFrame` started ends with the scope or component it was made in. The 500 dots on the WASP page went on drawing after you had left the page.
 - The playhead of a preset goes all the way to the end when the preset has finished. It could stop a little short, more so on a slow device.
+- Going back to a homepage card before the next one had come left a hidden card behind.
 - Choosing a homepage card just as the one before it was being cleared away could leave the stage empty.
 - String Planet is listed with the shaders, where it belongs, and no longer as a light background.
 - Listing pages are headed by what they hold, such as "Animated React buttons". The Studio describes itself to search engines.

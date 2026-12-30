@@ -386,3 +386,50 @@ test('holding the clock still does not hold up what is tied to the scrollbar', (
     expect(real).toBeGreaterThan(0)
   }
 })
+
+test('a function given to onFrame inside a scope stops with it, and one from outside goes on', () => {
+  const raf = mockRaf()
+  const [inside, outside] = [vi.fn(), vi.fn()]
+  const stop = onFrame(outside)
+  const made = scope(() => void onFrame(inside))
+  pass(raf, 0.05)
+  made.revert()
+  pass(raf, 0.05)
+  expect([inside.mock.calls.length, outside.mock.calls.length]).toEqual([5, 10])
+  stop()
+  expect(raf.pending()).toBe(0)
+})
+
+test('undoing the scope a scroll trigger was made in leaves the triggers of others working', () => {
+  const raf = mockRaf()
+  const moved = vi.fn()
+  onScroll({ trigger: box(), onUpdate: moved })
+  const made = scope(() => void onScroll({ trigger: box() }))
+  made.revert()
+  window.dispatchEvent(new Event('resize'))
+  expect(raf.pending()).toBe(1)
+  pass(raf, 0.05)
+})
+
+test('starting many elements reads them all before it changes any, so the styles are worked out once', () => {
+  const raf = mockRaf()
+  const boxes = Array.from({ length: 5 }, box)
+  const order: string[] = []
+  const real = window.getComputedStyle
+  vi.stubGlobal('getComputedStyle', (element: Element) => (order.push('read'), real(element)))
+  const put = vi.spyOn(CSSStyleDeclaration.prototype, 'setProperty').mockImplementation(function (this: CSSStyleDeclaration) {
+    order.push('write')
+  })
+  const turned = boxes.map((element) => vi.spyOn(element.style, 'transform', 'set').mockImplementation(() => void order.push('write')))
+  const tidy = () => order.join(' ').replace(/(\w+)( \1)+/g, '$1')
+  // The opening value, and then the first frame of values that start from where things are.
+  const first = animate(boxes, { x: [40, 0] })
+  expect(tidy()).toBe('read write')
+  first.stop()
+  order.length = 0
+  animate(boxes, { opacity: 0.5, color: 'red' })
+  pass(raf, 0.01)
+  expect(tidy()).toBe('read write')
+  put.mockRestore()
+  turned.forEach((each) => each.mockRestore())
+})

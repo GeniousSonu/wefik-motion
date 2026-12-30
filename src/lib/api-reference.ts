@@ -17,6 +17,7 @@ const files = [
   { file: 'registry/lib/wasp-page.ts', from: '@/lib/wefik/wasp-page', title: 'Page transitions' },
   { file: 'registry/lib/wasp-flow.ts', from: '@/lib/wefik/wasp-flow', title: 'Flow' },
   { file: 'registry/hooks/use-flow.ts', from: '@/hooks/wefik/use-flow', title: 'Flow in React' },
+  { file: 'registry/lib/wasp-budget.ts', from: '@/lib/wefik/wasp-budget', title: 'Budget' },
   { file: 'registry/lib/wasp-native.ts', from: '@/lib/wefik/wasp-native', title: 'Browser animations' },
   { file: 'registry/lib/wasp-presets.ts', from: '@/lib/wefik/wasp-presets', title: 'Presets' },
 ]

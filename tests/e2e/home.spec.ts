@@ -50,6 +50,23 @@ test('a tab chosen just as the last card is being cleared away still brings its 
   expect(empty).toEqual([])
 })
 
+test('going back to a tab before the other one has come leaves nothing behind', async ({ page }) => {
+  await page.goto('/')
+  const cards = page.getByRole('region', { name: 'What you get' })
+  await cards.scrollIntoViewIfNeeded()
+  await cards.getByRole('tab', { name: 'Own' }).click()
+  await expect(cards.locator('.showcase-panel')).toHaveCount(1)
+  await cards.getByRole('tab').evaluateAll((all) => {
+    const tabs = all as HTMLElement[]
+    const own = tabs.find((tab) => tab.getAttribute('aria-selected') === 'true')!
+    tabs.find((tab) => tab !== own)!.click()
+    own.click()
+  })
+  await page.waitForTimeout(1500)
+  await expect(cards.locator('.showcase-panel')).toHaveCount(1)
+  await expect(cards.locator('.showcase-panel[data-open]')).toHaveCount(1)
+})
+
 test('everything in a card stays inside the stage, at every width', async ({ page, isMobile }) => {
   test.skip(isMobile, 'The widths are set here, so one project is enough.')
   // Twenty-eight cards, each with its drawing read back pixel by pixel.

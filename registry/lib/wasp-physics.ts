@@ -1,5 +1,5 @@
 /** WASP physics: values that chase a goal and keep their speed when the goal moves. */
-import { keep, onFrame, onRevert, prefersReducedMotion, read, toTargets, withUnit, write, type Target } from '@/lib/wefik/wasp'
+import { everyFrame, keep, onRevert, prefersReducedMotion, read, toTargets, withUnit, write, type Target } from '@/lib/wefik/wasp'
 
 export interface SpringSettings {
   /** How hard it pulls. More is faster. */
@@ -63,7 +63,7 @@ export function chase<Key extends string>(target: Target, start: Record<Key, num
       show()
       return
     }
-    stopFrame ??= onFrame((delta) => {
+    stopFrame ??= everyFrame((delta) => {
       let moving = false
       for (const key of keys) {
         const each = state[key]

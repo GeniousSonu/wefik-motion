@@ -165,7 +165,8 @@ export function Showcase({ command, files, categories }: { command: string; file
   useEffect(() => {
     const timer = setTimeout(() => setMounted((now) => (now.length === 1 && now[0] === shown ? now : [shown])), GONE)
     return () => clearTimeout(timer)
-  }, [shown])
+    // The list too: going back before the other card has come changes the list and not the choice.
+  }, [shown, mounted])
   useEffect(() => {
     if (!held) return
     const release = (event: PointerEvent) => {

@@ -202,6 +202,21 @@ test('inView runs on the way in and the returned function on the way out', () =>
   expect([enter.mock.calls.length, leave.mock.calls.length]).toEqual([1, 1])
 })
 
+test('what inView started ends with it: stopped by hand, or with the scope around it', () => {
+  const observer = mockObserver()
+  const element = box()
+  const leave = vi.fn()
+  const stop = inView(element, () => leave, { once: false })
+  observer.show(true, element)
+  stop()
+  stop()
+  expect(leave).toHaveBeenCalledTimes(1)
+  const made = scope(() => void inView(element, () => leave, { once: false }))
+  observer.show(true, element)
+  made.revert()
+  expect(leave).toHaveBeenCalledTimes(2)
+})
+
 describe('presets', () => {
   test('there are thirty, in the groups they were promised in', () => {
     const count = (group: string) => Object.values(presets).filter((preset) => preset.group === group).length

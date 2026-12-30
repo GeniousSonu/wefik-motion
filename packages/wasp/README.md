@@ -68,6 +68,7 @@ Vue has `useWasp` and `v-wasp` in `@wefik/wasp/vue`, Svelte has an action in `@w
 | `/native` | Animations handed to the browser, with scroll timelines where there are any |
 | `/text`, `/svg`, `/page` | Splitting and typing, drawing and morphing, page transitions |
 | `/flow` | One call that lets everything glide when the layout changes |
+| `/budget` | Rests decorative motion while frames come late, and brings it back |
 | `/presets` | Thirty finished effects |
 | `/inspector` | A panel for development. Never in your bundle unless you import it |
 | `/react`, `/vue`, `/svelte` | Framework bindings |

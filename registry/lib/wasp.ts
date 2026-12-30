@@ -3,7 +3,7 @@
  *
  * This file is the core: easing, tweens, timelines, staggering, entrances, hover and scopes.
  * Everything else is a file of its own, to be added when it is needed: wasp-scroll, wasp-motion (signature styles),
- * wasp-native, wasp-physics, wasp-gesture, wasp-text, wasp-svg, wasp-page and wasp-presets.
+ * wasp-native, wasp-physics, wasp-gesture, wasp-text, wasp-svg, wasp-page, wasp-flow, wasp-budget and wasp-presets.
  *
  * Times are in seconds. When the visitor asks for reduced motion, animations jump to their end
  * state and loops stay still, unless an animation is marked `essential`.
@@ -108,6 +108,11 @@ export function toLinear(ease: Ease, points = 32): string {
 
 type Tick = (delta: number, real: number) => void
 const ticks = new Set<Tick>()
+const extras = new Set<Tick>()
+/** How much of each frame's time decorative motion gets: 1 is all of it, 0 rests, and less than 0 leaves out this frame. */
+let share = 1
+const all: (now: number) => number = () => 1
+let judge = all
 let frame = 0
 let last = 0
 
@@ -116,22 +121,43 @@ function loop(now: number) {
   const delta = last ? Math.min(Math.max(now - last, 0) / 1000, 0.1) : 1 / 60
   last = now
   frame = 0
-  for (const tick of [...ticks]) if (ticks.has(tick)) tick(delta * pace, delta)
+  share = judge(now)
+  for (const tick of [...ticks]) {
+    const part = share !== 1 && extras.has(tick) ? share : 1
+    if (part > 0 && ticks.has(tick)) tick(delta * pace * part, delta * part)
+  }
   if (!ticks.size) last = 0
   else if (!frame) frame = requestAnimationFrame(loop)
 }
 
-/** Runs a function every frame with the seconds since the last one, and the seconds as they were before configure({ speed }) changed them. All of WASP shares this one frame loop. Returns a stop function. */
-export function onFrame(tick: Tick): () => void {
+/** onFrame for the engine's own files, which stop it themselves. */
+export function everyFrame(tick: Tick, decorative = false): () => void {
   ticks.add(tick)
+  if (decorative) extras.add(tick)
   if (!frame) frame = requestAnimationFrame(loop)
   return () => {
     ticks.delete(tick)
+    extras.delete(tick)
     if (!ticks.size && frame) {
       cancelAnimationFrame(frame)
       frame = 0
       last = 0
     }
+  }
+}
+
+/** Runs a function every frame with the seconds since the last one, and the seconds as they were before configure({ speed }) changed them. All of WASP shares this one frame loop. `decorative` lets wasp-budget rest it. Ends with the scope it was made in, or with the stop function it returns. */
+export function onFrame(tick: Tick, decorative?: boolean): () => void {
+  const stop = everyFrame(tick, decorative)
+  onRevert(stop)
+  return stop
+}
+
+/** For wasp-budget: `next` is asked at the start of every frame what share of it decorative motion gets. */
+export function govern(next: (now: number) => number): () => void {
+  judge = next
+  return () => {
+    if (judge === next) judge = all
   }
 }
 
@@ -374,6 +400,8 @@ export interface PlayOptions {
   autoplay?: boolean
   /** Plays even when the visitor asks for reduced motion. Only for motion that carries meaning. */
   essential?: boolean
+  /** Only there for looks. With wasp-budget running, it makes way when frames come late. */
+  decorative?: boolean
   /** Runs when it begins to move. */
   onStart?: () => void
   /** Runs on every frame, with the progress from 0 to 1. */
@@ -415,7 +443,7 @@ export interface Playable {
 type Draw = (time: number, forward: boolean) => void
 
 function player(length: number, draw: Draw, undo: () => void, options: PlayOptions): Playable {
-  const { repeat = 0, yoyo = false, delay = 0, autoplay = true, essential = false } = options
+  const { repeat = 0, yoyo = false, delay = 0, autoplay = true, essential = false, decorative = false } = options
   const span = length ? length * (repeat + 1) : 0
   const total = delay + span
   let time = 0
@@ -459,7 +487,8 @@ function player(length: number, draw: Draw, undo: () => void, options: PlayOptio
       begun = true
       options.onStart?.()
     }
-    place(time + delta * rate * direction)
+    // No time for extras: this one has an end, so it goes there. A loop is not called at all.
+    place(time + (decorative && !essential && !share && pace ? 1e9 : delta) * rate * direction)
     if (direction > 0 && time >= total) {
       halt()
       options.onComplete?.()
@@ -487,7 +516,7 @@ function player(length: number, draw: Draw, undo: () => void, options: PlayOptio
           settle()
         })
       }
-    } else if (!stopFrame && (way > 0 ? time < total || !total : time > 0)) stopFrame = onFrame(tick)
+    } else if (!stopFrame && (way > 0 ? time < total || !total : time > 0)) stopFrame = everyFrame(tick, decorative && !essential && total === Infinity)
     return self
   }
 
@@ -636,21 +665,28 @@ function tween(target: Target, vars: Vars, options: TweenOptions): Tween {
     })
   }
 
+  // Everything is read before anything is written: in turns, the browser would work out the page's styles again for each target.
   return {
     targets,
     length: each + Math.max(0, ...offsets),
-    prime: (skip) =>
+    prime: (skip) => {
+      const writes: (() => void)[] = []
       targets.forEach((item, index) => {
         for (const [key, list] of lists[index]) {
           const first = list[0]
           if (first === null || skip?.(item, key)) continue
           remember(index, key)
-          // "Where it is now" has to be read before the opening value covers it.
-          list.forEach((stop, at) => (list[at] = stop ?? read(item, key)))
-          write(item, key, isElement(item) ? withUnit(key, first) : String(first))
+          // "Where it is now" is what it was before the opening value covers it.
+          const now = read(item, key)
+          list.forEach((stop, at) => (list[at] = stop ?? now))
+          writes.push(() => write(item, key, isElement(item) ? withUnit(key, first) : String(first)))
         }
-      }),
-    draw: (time, forward) =>
+      })
+      writes.forEach((each) => each())
+    },
+    draw: (time, forward) => {
+      // Those that start later, or in another order, are read when their turn comes.
+      if (tracks.length < targets.length) targets.forEach((_, index) => time < offsets[index] || (tracks[index] ??= build(index)))
       targets.forEach((item, index) => {
         const local = time - offsets[index]
         // Not its turn yet: leave it to whatever comes before.
@@ -665,7 +701,8 @@ function tween(target: Target, vars: Vars, options: TweenOptions): Tween {
           else write(item, key, at(eased))
         }
         if (moved) writeTransform(item as HTMLElement, moved)
-      }),
+      })
+    },
     undo: () => {
       kept.forEach((restore) => restore())
       kept.clear()

@@ -48,6 +48,7 @@ export const guideGroups = [
       ['wasp/timeline', 'Timeline', 'Line several steps up, let them overlap, and control the whole with one playhead.'],
       ['wasp/scroll', 'Scroll', 'Play, scrub and pin animations by scroll position, on the page or inside a box.'],
       ['wasp/flow', 'Flow', 'Let everything glide to its new place when you sort, filter, add, remove or resize.'],
+      ['wasp/budget', 'Budget', 'Let decorative motion make way by itself when the page is too busy.'],
       ['wasp/springs', 'Springs', 'Movement with weight: springs as easing, and values that chase the pointer.'],
       ['wasp/presets', 'Presets', 'Thirty finished effects, started from script or from the markup.'],
       ['wasp/frameworks', 'WASP in your framework', 'Next.js, Vite, Vue and plain HTML, with clean-up in the right place.'],
