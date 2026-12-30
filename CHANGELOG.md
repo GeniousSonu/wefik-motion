@@ -18,6 +18,7 @@
 
 - The homepage headline is there, faint, from the first frame. Chrome counted it as painted about 2.6 seconds after the page opened, because it started from nothing.
 - Particle Rays, Molten Flow and Morph Gallery give their WebGL context back when they are removed. On a page of cards, shaders are let go sooner after they scroll past.
+- Scrolling fast on a busy page could leave a scene of the WASP page asleep, and Lanyard Badge still. Thirteen backgrounds and visuals could go on drawing after they had left the view.
 - Starting many elements in one animation no longer makes the browser work out the page's styles once for each of them.
 - What `inView` or `onFrame` started ends with the scope or component it was made in. The 500 dots on the WASP page went on drawing after you had left the page.
 - The playhead of a preset goes all the way to the end when the preset has finished. It could stop a little short, more so on a slow device.

@@ -88,6 +88,7 @@ Last updated: 2026-12-29
 **Found while reviewing Budget**
 - `onFrame` did not belong to its scope, and `inView` did not clean up when it was stopped, so the 500 dots on /wasp went on drawing on the next page. Both are fixed in the engine. The engine's own files use `everyFrame`, because some of their loops are shared between scopes. All 301 item, list and WASP pages were left one by one, and none keeps asking for frames.
 - Starting an animation read and wrote each element in turn, so the browser worked out the page's styles once for each. The 600 specks froze the page for 1.2 s in WebKit and 0.5 s in Chrome on this computer. Now all are read first, and there is no freeze over 0.2 s. Two WebKit tests that failed twice in a row showed it; more waiting would have hidden it.
+- An IntersectionObserver may tell of several changes at once, oldest first. Only the last one counts. Reading the first left scenes of /wasp asleep about once in 24 visits of a busy test; since the fix, 72 of 72 woke. `tests/unit/in-view.test.tsx` looks through all files for it.
 - Do not run three browsers at once here: the machine is overloaded and tests fail for no other reason.
 - Going back to a homepage tab before the other card had come left a hidden card behind. This was the last reason for the unsteady homepage test.
 - Firefox runs on this computer with build 1589, which another Playwright put there. Ours expects 1586, so it needs its own config and a small shim, kept out of the repository.
