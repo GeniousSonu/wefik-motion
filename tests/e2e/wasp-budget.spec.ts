@@ -54,7 +54,8 @@ for (const [path, part, press] of [['/wasp', '#clock canvas'], ['/wasp', '#budge
     await page.locator(part).evaluate((element) => element.scrollIntoView({ block: 'center', behavior: 'instant' }))
     if (press) await page.getByRole('button', { name: press }).click()
     const start = await asked()
-    await expect.poll(asked).toBeGreaterThan(start + 20)
+    // Something is moving. How fast depends on the machine.
+    await expect.poll(asked, { timeout: 15_000 }).toBeGreaterThan(start + 5)
     // This link opens a page without loading a new document, so whatever was left behind would still be here.
     const next = path === '/wasp' ? '/tools' : '/docs/faq'
     await page.locator(`a[href="${next}"]`).first().evaluate((link) => (link as HTMLElement).click())
