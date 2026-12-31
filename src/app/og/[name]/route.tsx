@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { ImageResponse } from 'next/og'
 import { categoryLabels } from '@/catalog/categories'
 import { catalog } from '@/catalog/index'
@@ -13,12 +15,16 @@ interface Picture {
   kind: string
   title: string
   text: string
+  /** Pages about the engine carry its own mark. */
+  wasp?: boolean
 }
+
+const waspMark = `data:image/svg+xml;base64,${readFileSync(join(/* turbopackIgnore: true */ process.cwd(), 'public/brand/wasp-on-dark.svg')).toString('base64')}`
 
 const pictures: Record<string, Picture> = {
   home: { kind: `${catalog.length} React components`, title: 'Motion that unfolds.', text: 'Animated components, page sections and an animation engine you can copy into your project.' },
   ...Object.fromEntries(categories.map((category: Category) => [`category-${category}`, { kind: `${catalog.filter((item) => item.category === category).length} components`, title: categoryLabels[category], text: categoryCopy[category].text.split('. ')[0] }])),
-  ...Object.fromEntries(pages.map((page) => [page.name, { kind: labelOf(page.category), title: page.title, text: page.description }])),
+  ...Object.fromEntries(pages.map((page) => [page.name, { kind: labelOf(page.category), title: page.title, text: page.description, wasp: page.category === 'wasp' }])),
 }
 
 export const generateStaticParams = () => Object.keys(pictures).map((name) => ({ name }))
@@ -42,8 +48,10 @@ export async function GET(_: Request, { params }: { params: Promise<{ name: stri
           </span>
           <span style={{ color: '#a1a1aa' }}>{picture.kind}</span>
         </div>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-          <div style={{ fontSize: picture.title.length > 20 ? 84 : 108, letterSpacing: '-0.035em', lineHeight: 1 }}>{picture.title}</div>
+        {/* eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text -- drawn into a picture, not a page */}
+        {picture.wasp && <img src={waspMark} width={430} height={430} style={{ position: 'absolute', right: 44, top: 122 }} />}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 24, maxWidth: picture.wasp ? 700 : 1056 }}>
+          <div style={{ fontSize: picture.wasp ? 78 : picture.title.length > 20 ? 84 : 108, letterSpacing: '-0.035em', lineHeight: 1 }}>{picture.title}</div>
           <div style={{ fontSize: 34, lineHeight: 1.4, color: '#a1a1aa', maxWidth: 940 }}>{text}</div>
         </div>
       </div>
