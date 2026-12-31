@@ -760,6 +760,43 @@ html.resizing iframe {
   pointer-events: none;
 }
 
+/* A shade on the side where a wide table goes on. It is covered up once there is nothing more to see. */
+.scroll-hint {
+  background:
+    linear-gradient(to left, var(--bg) 30%, transparent) right / 3rem 100% no-repeat local,
+    linear-gradient(to left, color-mix(in srgb, var(--fg) 22%, transparent), transparent) right / 1.25rem 100% no-repeat scroll;
+}
+
+/* The WEFIK WASP mark. Darker on white, so that its edges stay clear. */
+.wasp-mark,
+.wasp-call {
+  --wasp-ink: #0a0a0a;
+  --wasp-eye: #34d399;
+  --wasp-lit1: #65a30d;
+  --wasp-lit2: #059669;
+  --wasp-lit3: #0891b2;
+  --wasp-fold1: #3f6212;
+  --wasp-fold2: #065f46;
+  --wasp-fold3: #155e75;
+}
+
+.dark :is(.wasp-mark, .wasp-call) {
+  --wasp-ink: #fafafa;
+  --wasp-eye: #059669;
+  --wasp-lit1: #bef264;
+  --wasp-lit2: #34d399;
+  --wasp-lit3: #22d3ee;
+  --wasp-fold1: #65a30d;
+  --wasp-fold2: #059669;
+  --wasp-fold3: #0891b2;
+}
+
+/* The wings turn about the elbow, in the drawing's own units. */
+.wasp-mark [data-blade] {
+  transform-box: view-box;
+  transform-origin: 74px 170px;
+}
+
 /*
  * /wasp. Yellow has one meaning there: this is moving right now. Text on it is black in both themes, and nothing is
  * ever written in yellow.
@@ -768,7 +805,7 @@ html.resizing iframe {
   display: flex;
   justify-content: space-between;
   /* The four letters are 2.3 em wide together. They fill the width, or on a low screen as much of it as the height allows. */
-  font-size: min((100vw - 2rem) / 2.4, 72svh);
+  font-size: min((100vw - 2rem) / 2.4, 62svh);
   line-height: 0.9;
 }
 

@@ -368,7 +368,7 @@ const missing = [
 
 export function Weight() {
   return (
-    <section id="weight" data-scene="Weight" aria-labelledby="weight-title" className="mx-auto max-w-6xl space-y-10 px-4 py-24 md:px-8 md:py-32">
+    <section id="weight" data-scene="Weight" aria-labelledby="weight-title" className="mx-auto max-w-6xl space-y-10 px-4 min-[137.5rem]:max-w-[96rem] py-24 md:px-8 md:py-32">
       <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-3">
         <h2 id="weight-title" className={title}>
           What it weighs

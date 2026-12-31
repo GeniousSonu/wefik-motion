@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 
 test('under stress the specks make way and the bar plays on, and without Budget they do not', async ({ page }) => {
   test.setTimeout(90_000)
-  await page.goto('/wasp')
+  await page.goto('/wasp/showcase')
   const scene = page.locator('#budget')
   await scene.scrollIntoViewIfNeeded()
   await expect(scene).toHaveAttribute('data-ready')
@@ -27,7 +27,7 @@ test('under stress the specks make way and the bar plays on, and without Budget 
 
 test('with reduced motion there is nothing to stress', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto('/wasp')
+  await page.goto('/wasp/showcase')
   const scene = page.locator('#budget')
   await scene.scrollIntoViewIfNeeded()
   await expect(scene).toHaveAttribute('data-ready')
@@ -38,7 +38,7 @@ test('with reduced motion there is nothing to stress', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Keep the page busy' })).toBeDisabled()
 })
 
-for (const [path, part, press] of [['/wasp', '#clock canvas'], ['/wasp', '#budget [data-stage]', 'Stress this page'], ['/docs/wasp/budget', '.loaf', 'Keep the page busy']]) {
+for (const [path, part, press] of [['/wasp/showcase', '#clock canvas'], ['/wasp/showcase', '#budget [data-stage]', 'Stress this page'], ['/docs/wasp/budget', '.loaf', 'Keep the page busy']]) {
   test(`nothing from ${path} ${part} runs on after leaving the page`, async ({ page }) => {
     test.setTimeout(60_000)
     await page.addInitScript(() => {
@@ -57,7 +57,7 @@ for (const [path, part, press] of [['/wasp', '#clock canvas'], ['/wasp', '#budge
     // Something is moving. How fast depends on the machine.
     await expect.poll(asked, { timeout: 15_000 }).toBeGreaterThan(start + 5)
     // This link opens a page without loading a new document, so whatever was left behind would still be here.
-    const next = path === '/wasp' ? '/tools' : '/docs/faq'
+    const next = path === '/wasp/showcase' ? '/tools' : '/docs/faq'
     await page.locator(`a[href="${next}"]`).first().evaluate((link) => (link as HTMLElement).click())
     await expect(page).toHaveURL(new RegExp(`${next}$`))
     await expect(async () => {

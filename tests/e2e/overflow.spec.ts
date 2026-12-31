@@ -11,7 +11,7 @@ import { presetPages } from '../../src/lib/preset-pages'
 // 640 is also what a 1280 px window shows at 200% browser zoom, and 320 what it shows at 400%.
 const widths = [320, 390, 640, 768, 1024, 1194, 1440, 2560]
 const paths = [
-  ...['/', '/components', '/backgrounds', '/blocks', '/landing-pages', '/wasp', '/wasp/studio', '/tools'],
+  ...['/', '/components', '/backgrounds', '/blocks', '/landing-pages', '/wasp', '/wasp/showcase', '/wasp/compare', '/wasp/brand', '/wasp/studio', '/tools'],
   ...presetPages.map(({ href }) => href),
   ...guides.map(([slug]) => `/docs/${slug}`),
   ...tools.map(({ name }) => `/tools/${name}`),

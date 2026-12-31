@@ -44,4 +44,4 @@ Flip, Observer, MorphSVG for shapes with different points, and timelines inside 
 
 ## Should you move?
 
-Move if you want smaller downloads and code you can read. Stay if you rely on a plugin above, or if your animations work and nobody has complained. The [measurements](/wasp#measured) show where each is ahead.
+Move if you want smaller downloads and code you can read. Stay if you rely on a plugin above, or if your animations work and nobody has complained. The [measurements](/wasp/compare#measured) show where each is ahead.

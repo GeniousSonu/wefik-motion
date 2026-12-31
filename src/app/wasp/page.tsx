@@ -1,269 +1,347 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import Link from 'next/link'
-import { CardGrid } from '@/components/docs/CardGrid'
 import { CodeBlock } from '@/components/docs/CodeBlock'
 import { InstallCommand } from '@/components/docs/InstallCommand'
 import { Footer } from '@/components/home/Footer'
-import { ControlBar } from '@/components/wasp/scenes/ControlBar'
-import { Hero } from '@/components/wasp/scenes/Hero'
-import { BudgetScene, CardStack, Ending, FlowScene, OneClock, PresetWall, ScrollStory, TenFeels, Weight } from '@/components/wasp/scenes/Scenes'
-import { TimelineScene } from '@/components/wasp/scenes/TimelineScene'
+import { WaspMark } from '@/components/wasp/brand/Mark'
+import { mark } from '@/components/wasp/brand/paths'
+import { Stage, type CallName } from '@/components/wasp/home/Calls'
+import { HeroMark } from '@/components/wasp/home/HeroMark'
+import { OpenTimeMachine } from '@/components/wasp/home/OpenTimeMachine'
 import { jsonLd, pageMetadata, siteUrl } from '@/lib/seo'
-import { factsOf } from '@/lib/tech'
 import { onNpm, waspResults, waspSizes } from '@/lib/wasp-package'
-import { api, compatibility, guides } from '@/wasp-tools/reference'
-import { catalog } from '@/catalog/index'
+import { presets } from '@/lib/wefik/wasp-presets'
+import waspPackage from '../../../packages/wasp/package.json'
 
-const description = 'WASP is a small animation engine with no dependencies: tweens, timelines, scroll triggers, gestures, springs, text, SVG and page transitions. For React, Next.js, Vue, Svelte, Astro or no framework.'
+const description = 'WEFIK WASP is a free JavaScript animation engine: timelines, scroll, springs, drag, SVG and layout changes with no dependencies. For React, Next.js, Vue and plain HTML.'
 
-export const metadata = pageMetadata({ title: 'WEFIK WASP: a small animation engine for the web', description, path: '/wasp', picture: 'wasp' })
+export const metadata = pageMetadata({ title: 'WEFIK WASP: JavaScript animation engine', description, path: '/wasp', picture: 'wasp' })
 
-const usage = `'use client'
+const source = readFileSync(join(process.cwd(), 'src/components/wasp/home/calls.ts'), 'utf8')
+/** The inside of one function of calls.ts, as it is written there. */
+const codeOf = (name: CallName) =>
+  source
+    .split(`export function ${name}(`)[1]
+    .split('\n}')[0]
+    .split('\n')
+    .slice(1)
+    .map((line) => line.slice(2))
+    .join('\n')
 
-import { useWasp } from '@/hooks/wefik/use-wasp'
-import { enter } from '@/lib/wefik/wasp'
-import { onScroll } from '@/lib/wefik/wasp-scroll'
-
-export function Features() {
-  const root = useWasp<HTMLUListElement>((list) => {
-    onScroll({ trigger: list, once: true, animation: enter('li', 'rise', { stagger: 0.08 }) })
-  })
-
-  return (
-    <ul ref={root}>
-      <li>Fast</li>
-      <li>Small</li>
-      <li>Yours</li>
-    </ul>
-  )
-}`
-
-const manners = [
-  ['Reduced motion is the default', 'When someone asks their system for less motion, animations go straight to their end and loops stay still. You write nothing extra. Mark an animation essential to keep it.'],
-  ['It cleans up', 'Everything made inside useWasp or scope is stopped and its styles put back in one go, so React’s double effects and page changes leave nothing behind.'],
-  ['One loop', 'Every tween, trigger and smooth scroll shares a single frame loop, which stops when nothing is moving. Scroll reads happen together, before any writes.'],
-  ['It is your code', 'WASP is copied into your project like every component here. Read it, change it, and take only the files you use.'],
+const calls: { name: CallName; title: string; text: string; action?: string; label: string; stage: React.ReactNode }[] = [
+  {
+    name: 'tween',
+    title: 'Move it',
+    text: 'One call for elements, numbers and CSS variables. The default curve is called sting.',
+    action: 'Replay',
+    label: 'A row of bars growing one after another',
+    stage: (
+      <div className="flex h-full items-end justify-center gap-2 px-6 pt-8 pb-16">
+        {[38, 62, 45, 80, 58, 96, 70, 88, 52].map((height, index) => (
+          <span key={index} className="bar w-full max-w-6 origin-bottom rounded-t-md bg-[var(--wasp-lit2)]" style={{ height: `${height}%` }} />
+        ))}
+      </div>
+    ),
+  },
+  {
+    name: 'sequence',
+    title: 'Line it up',
+    text: 'Steps overlap by saying when. The whole line plays, scrubs and reverses as one.',
+    action: 'Replay',
+    label: 'A ticket arrives and is stamped',
+    stage: (
+      <div className="grid h-full place-items-center pb-8">
+        <div className="ticket relative flex w-60 items-center justify-between rounded-xl bg-[var(--wasp-ink)] p-5 text-bg">
+          <span>
+            <span className="block text-sm opacity-70">Admit one</span>
+            <span className="font-display text-3xl font-extrabold uppercase">Row W</span>
+          </span>
+          <span className="stamp grid size-16 -rotate-12 place-items-center rounded-full border-3 border-current font-display text-lg font-extrabold text-emerald-400 uppercase dark:text-emerald-700">Paid</span>
+        </div>
+      </div>
+    ),
+  },
+  {
+    name: 'scrub',
+    title: 'Tie it to the scroll',
+    text: 'Play when something is reached, or let the scrollbar be the playhead.',
+    label: 'A box to scroll, with a line that fills as you go',
+    stage: (
+      <div tabIndex={0} role="region" aria-label="Scroll here" className="relative h-full overflow-y-auto">
+        <div className="sticky top-0 h-1.5 bg-border">
+          <span className="fill block h-full origin-left bg-[var(--wasp-lit2)]" />
+        </div>
+        <div className="story space-y-5 px-6 py-8 font-display text-3xl leading-none font-extrabold uppercase">
+          {['Scroll in here.', 'The line above keeps up.', 'Go back and it goes back.', 'Stop and it stops.', 'That is all of it.'].map((line) => (
+            <p key={line}>{line}</p>
+          ))}
+        </div>
+      </div>
+    ),
+  },
+  {
+    name: 'shuffle',
+    title: 'Change the layout',
+    text: 'Reorder, filter or resize inside flow(), and everything glides to its new place.',
+    action: 'Move the first to the end',
+    label: 'Tiles that change places',
+    stage: (
+      <ul className="list grid h-full grid-cols-4 content-center gap-2 px-6 pb-12">
+        {['W', 'E', 'F', 'I', 'K', '1', '2', '3'].map((letter, index) => (
+          <li key={letter} className={`grid h-14 place-items-center rounded-lg font-display text-xl font-extrabold ${index % 3 ? 'bg-raised' : 'bg-[var(--wasp-lit2)] text-white dark:text-black'}`}>
+            {letter}
+          </li>
+        ))}
+      </ul>
+    ),
+  },
+  {
+    name: 'flick',
+    title: 'Hand it over',
+    text: 'Drag, throw and let go. Springs carry on with the speed your hand gave them.',
+    label: 'A disc to drag',
+    stage: (
+      <div className="grid h-full place-items-center">
+        <div role="group" aria-label="Disc. Drag it, or press the arrow keys." className="puck grid size-24 cursor-grab touch-none place-items-center rounded-full bg-[var(--wasp-ink)] text-sm font-medium text-bg select-none">
+          Throw me
+        </div>
+      </div>
+    ),
+  },
+  {
+    name: 'trace',
+    title: 'Draw it',
+    text: 'Lines draw themselves, things travel along paths, and shapes turn into others.',
+    action: 'Replay',
+    label: 'The outline of the logo being drawn',
+    stage: (
+      <svg aria-hidden="true" viewBox="0 0 256 256" className="mx-auto h-full py-3" fill="none" stroke="var(--wasp-lit2)" strokeWidth="2.5" strokeLinejoin="round">
+        {mark.peak.map((d) => (
+          <path key={d} className="edge" d={d} />
+        ))}
+        {[...mark.blade, mark.head, mark.antenna, ...mark.bands].flatMap((d) => [<path key={d} className="edge" d={d} />, <path key={`${d}r`} className="edge" d={d} transform="matrix(-1 0 0 1 256 0)" />])}
+      </svg>
+    ),
+  },
 ]
 
-type Row = { count: number; name: string; scriptMs: number; allMs: number; slowFrames: number }
-const names = (rows: Row[]) => [...new Set(rows.map(({ name }) => name))]
-const byCount = (rows: Row[], what: 'scriptMs' | 'allMs' | 'slowFrames' = 'scriptMs') => [...new Set(rows.map(({ count }) => count))].map((count) => [String(count), ...names(rows).map((name) => rows.find((row) => row.count === count && row.name === name)![what]).map((value) => (what === 'slowFrames' ? String(Math.round(value * 100)) : value.toFixed(2)))])
+const own = [
+  { name: 'Time Machine', text: 'Hold a page while you build it, turn back its last six seconds, press an element and copy the code that moves it.', guide: '/docs/wasp/time-machine' },
+  { name: 'Budget', text: 'When frames come late, decorative motion steps aside by itself, and what matters plays on.', guide: '/docs/wasp/budget', scene: '/wasp/showcase#budget' },
+  { name: 'Flow', text: 'Wrap any change to the layout in one call. Interrupt it halfway and it goes on from where things are.', guide: '/docs/wasp/flow', scene: '/wasp/showcase#flow' },
+]
 
-function Table({ caption, head, rows }: { caption: string; head: string[]; rows: string[][] }) {
-  return (
-    <div className="min-w-0 space-y-2">
-      <p className="text-sm font-medium">{caption}</p>
-      <div tabIndex={0} role="region" aria-label={caption} className="overflow-x-auto rounded-xl border border-border">
-        <table className="w-full text-left text-sm">
-          <thead>
-            <tr className="border-b border-border bg-surface">
-              {head.map((cell) => (
-                <th key={cell} scope="col" className="px-4 py-2.5 font-medium whitespace-nowrap">
-                  {cell}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-border">
-            {rows.map(([first, ...rest]) => (
-              <tr key={first}>
-                <th scope="row" className="min-w-40 px-4 py-2.5 font-normal">
-                  {first}
-                </th>
-                {rest.map((cell, index) => (
-                  <td key={index} className="px-4 py-2.5 text-muted tabular-nums">
-                    {cell}
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  )
-}
+const job = 'Tween, timeline and scroll triggers'
+const weights = Object.entries(waspResults.gzipKb[job]).sort(([, a], [, b]) => a - b)
+const heaviest = Math.max(...weights.map(([, size]) => size))
+
+const questions: [string, React.ReactNode][] = [
+  ['Is it free?', 'Yes, for any project, paid ones too. The code is under the MIT licence.'],
+  [
+    'Is it a GSAP alternative?',
+    <>
+      For most page animation, yes: tweens, timelines, scroll triggers, pinning and dragging are all here. GSAP has more plugins and spends less time in script.{' '}
+      <Link href="/wasp/compare" className="text-fg underline underline-offset-4">
+        See them side by side
+      </Link>
+      .
+    </>,
+  ],
+  ['Which frameworks does it work with?', 'React and Next.js have a hook that cleans up after itself. Everything else, from Vue to a plain HTML page, uses the same engine through scope().'],
+  ['What about people who want less motion?', 'They get the finished picture at once. WASP follows the system setting from the first line you write, and you mark the few movements that must stay.'],
+  ['Is it the Wasp web framework?', 'No. WEFIK WASP is an animation engine by WEFIK. Wasp, at wasp.sh, is a separate full-stack framework by other people.'],
+  ['Can I install it from npm?', onNpm ? 'Yes: npm install @wefik/wasp. You can also copy the source into your project.' : 'Not yet. The command above copies the source into your project, so you can read it and change it.'],
+]
+
+const title = 'font-display text-4xl leading-none font-extrabold text-balance uppercase md:text-6xl'
+const link = 'inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4 md:min-h-9'
+const wide = 'mx-auto max-w-6xl px-4 md:px-8 min-[137.5rem]:max-w-[96rem]'
 
 export default function WaspPage() {
-  const using = catalog.filter((item) => item.addedIn === '0.4.0' && factsOf(item).tech.includes('WASP'))
-  const picked = ['stacking-cards', 'pixel-transition', 'blur-text', 'filter-grid', 'horizontal-scroll', 'marker-text'].flatMap((name) => using.find((item) => item.name === name) ?? [])
-
   return (
     <main>
-      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd({ '@type': 'SoftwareSourceCode', name: 'WEFIK WASP', alternateName: 'WEFIK Smooth Animation Programme', description, url: `${siteUrl()}/wasp`, programmingLanguage: 'TypeScript', license: 'https://opensource.org/license/mit' })} />
-      <Hero lead={`An animation engine you can hold. ${waspSizes['core + all scroll']} kB, scrolling included.`}>
-        <div className="min-w-0 grow">
-          <InstallCommand name="use-wasp" base={siteUrl()} />
-        </div>
-        <Link href="#presets" className="inline-flex h-11 shrink-0 items-center self-start rounded-lg bg-fg px-4 text-sm font-medium text-bg transition-opacity hover:opacity-85 xl:self-auto">
-          See presets
-        </Link>
-      </Hero>
-      <OneClock />
-      <TenFeels />
-      <TimelineScene />
-      <ScrollStory />
-      <CardStack />
-      <FlowScene />
-      <BudgetScene />
-      <PresetWall />
-      <Weight />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={jsonLd({
+          '@type': ['SoftwareSourceCode', 'SoftwareApplication'],
+          name: 'WEFIK WASP',
+          alternateName: ['WASP', 'WEFIK Smooth Animation Programme'],
+          description,
+          url: `${siteUrl()}/wasp`,
+          image: `${siteUrl()}/og/wasp`,
+          version: waspPackage.version,
+          softwareVersion: waspPackage.version,
+          applicationCategory: 'DeveloperApplication',
+          operatingSystem: 'Any',
+          programmingLanguage: 'TypeScript',
+          license: 'https://opensource.org/license/mit',
+          isAccessibleForFree: true,
+          offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD' },
+          author: { '@type': 'Organization', name: 'WEFIK', url: 'https://wefik.in' },
+          disambiguatingDescription: 'A web animation engine. Not related to the Wasp full-stack web framework.',
+        })}
+      />
 
-      <div className="mx-auto max-w-6xl space-y-24 px-4 pt-24 pb-8 md:px-8 min-[137.5rem]:max-w-[96rem]">
-        <section aria-labelledby="start" className="grid gap-8 lg:grid-cols-2">
-          <div className="min-w-0 space-y-4">
-            <h2 id="start" className="font-display text-3xl font-bold uppercase">
-              Start
-            </h2>
-            <p className="leading-7 text-pretty text-muted">The hook brings the core with it. Put its ref on the outer element, and write selectors as if nothing else on the page existed.</p>
+      <section aria-label="Introduction" className={`${wide} grid items-center gap-10 pt-8 pb-20 lg:min-h-[calc(100svh-7.5rem)] lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:pb-12`}>
+        <div className="min-w-0 max-lg:order-2">
+          <h1>
+            <span className="block text-lg font-medium text-muted">WEFIK WASP, the web animation engine</span>
+            <span className="mt-4 block font-display text-6xl leading-[0.9] font-extrabold uppercase sm:text-7xl xl:text-8xl">
+              Sharp start.
+              <br />
+              Soft landing.
+            </span>
+          </h1>
+          <p className="mt-6 max-w-lg text-lg text-pretty text-muted">Timelines, scroll, springs, drag, SVG and layout changes for React and any other page. No dependencies, and the code is yours.</p>
+          <div className="mt-8 max-w-xl">
             <InstallCommand name="use-wasp" base={siteUrl()} />
-            <p className="text-sm text-muted">Add wasp-scroll, wasp-flow, wasp-budget or wasp-text the same way when you need them. Components that use WASP bring the right files along.</p>
-            <p className="text-sm text-muted">
-              The bar at the foot of this page is made for it. For your own pages there is the{' '}
-              <Link href="/docs/wasp/time-machine" className="text-fg underline underline-offset-4">
-                Time Machine
-              </Link>
-              : hold, turn back, and read what moves an element.
-            </p>
-            <p className="text-sm text-muted">{onNpm ? 'Prefer a package, or not using React? npm install @wefik/wasp.' : 'WASP is also built as a package, @wefik/wasp, with bindings for Vue and Svelte. It is not on npm yet, so copy the files for now.'}</p>
-            <nav aria-label="On this page" className="flex flex-wrap gap-2 pt-2">
-              {[...['Measured', 'Browsers', 'Frameworks', 'Agents', 'Reference'].map((title) => ({ id: title.toLowerCase(), title }))].map((part) => (
-                <a key={part.id} href={`#${part.id}`} className="rounded-full border border-border px-3 py-1.5 text-sm text-muted transition-colors hover:bg-raised hover:text-fg">
-                  {part.title}
-                </a>
-              ))}
-            </nav>
           </div>
-          <div className="min-w-0">
-            <CodeBlock title="Features.tsx" code={usage} />
+          <div className="mt-4 flex flex-wrap gap-3">
+            <Link href="/wasp/showcase" className="inline-flex min-h-11 items-center rounded-lg bg-fg px-5 text-sm font-medium text-bg transition-opacity hover:opacity-85">
+              See the showcase
+            </Link>
+            <Link href="/docs/wasp/quick-start" className="inline-flex min-h-11 items-center rounded-lg border border-border bg-surface px-5 text-sm font-medium transition-colors hover:border-muted">
+              Read the quick start
+            </Link>
           </div>
-        </section>
+        </div>
+        <HeroMark />
+      </section>
 
-        <section aria-labelledby="manners" className="space-y-8">
-          <h2 id="manners" className="font-display text-3xl font-bold uppercase">
-            Good manners, built in
+      <section aria-label="In numbers" className="border-y border-border">
+        <dl className={`${wide} grid grid-cols-2 gap-y-8 py-10 md:grid-cols-4`}>
+          {[
+            [`${waspSizes.core.toFixed(1)} kB`, 'The core, compressed'],
+            ['0', 'Dependencies'],
+            [String(Object.keys(presets).length), 'Finished presets'],
+            ['MIT', 'Licence'],
+          ].map(([value, label]) => (
+            <div key={label} className="flex flex-col-reverse">
+              <dt className="mt-1 text-sm text-muted">{label}</dt>
+              <dd className="font-display text-4xl font-extrabold md:text-5xl">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <section aria-labelledby="calls" className={`${wide} py-24 md:py-32`}>
+        <h2 id="calls" className={title}>
+          Six calls, most of a website
+        </h2>
+        <p className="mt-4 max-w-xl text-pretty text-muted">The code under each one is the code that moves it, read from the same file.</p>
+        <ul className="mt-12 grid gap-x-8 gap-y-14 lg:grid-cols-2">
+          {calls.map(({ name, title: heading, text, stage, ...rest }) => (
+            <li key={name} className="min-w-0 space-y-4">
+              <Stage name={name} {...rest}>
+                {stage}
+              </Stage>
+              <h3 className="text-xl font-medium">{heading}</h3>
+              <p className="text-pretty text-muted">{text}</p>
+              <CodeBlock title={`${name}.js`} code={codeOf(name)} />
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section aria-labelledby="own" className="bg-surface">
+        <div className={`${wide} py-24 md:py-32`}>
+          <h2 id="own" className={`${title} max-w-3xl`}>
+            It looks after the page, too
           </h2>
-          <dl className="grid gap-x-10 gap-y-8 sm:grid-cols-2">
-            {manners.map(([term, text]) => (
-              <div key={term}>
-                <dt className="font-medium">{term}</dt>
-                <dd className="mt-2 leading-7 text-pretty text-muted">{text}</dd>
+          <ul className="mt-12 divide-y divide-border border-y border-border">
+            {own.map(({ name, text, guide, scene }) => (
+              <li key={name} className="grid gap-x-10 gap-y-3 py-8 md:grid-cols-[14rem_minmax(0,1fr)_auto] md:items-center">
+                <h3 className="font-display text-3xl font-extrabold uppercase">{name}</h3>
+                <p className="max-w-xl text-pretty text-muted">{text}</p>
+                <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+                  {scene ? (
+                    <Link href={scene} className={link}>
+                      Try it<span className="sr-only"> in the showcase: {name}</span>
+                    </Link>
+                  ) : (
+                    <OpenTimeMachine />
+                  )}
+                  <Link href={guide} className={link}>
+                    Guide<span className="sr-only"> to {name}</span>
+                  </Link>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section aria-labelledby="light" className={`${wide} grid gap-12 py-24 md:py-32 lg:grid-cols-2`}>
+        <div>
+          <h2 id="light" className={title}>
+            Less to download
+          </h2>
+          <p className="mt-6 max-w-md text-pretty text-muted">Kilobytes for one job: a tween, a timeline and scroll triggers. GSAP answers with less time in script, and Motion’s mini version is smaller for a tween alone. We measured that as well.</p>
+          <Link href="/wasp/compare" className={`${link} mt-4`}>
+            Read the whole comparison
+          </Link>
+        </div>
+        <dl className="space-y-6 self-center">
+          {weights.map(([name, size]) => (
+            <div key={name} className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 gap-y-2">
+              <dt className={name === 'WASP' ? 'font-medium' : 'text-muted'}>{name}</dt>
+              <dd className="font-mono text-sm tabular-nums">{size.toFixed(1)} kB</dd>
+              <dd aria-hidden="true" className={`col-span-2 h-8 rounded-md ${name === 'WASP' ? 'wasp-call bg-[var(--wasp-lit2)]' : 'bg-border'}`} style={{ width: `${(size / heaviest) * 100}%` }} />
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <section aria-labelledby="ways" className="border-t border-border">
+        <div className={`${wide} grid gap-10 py-24 md:grid-cols-3 md:py-32`}>
+          <h2 id="ways" className={`${title} md:col-span-3`}>
+            Start where you like
+          </h2>
+          {[
+            ['With a slider', 'Pick one of thirty presets in the Studio, tune it by eye and copy the code for your framework.', '/wasp/studio', 'Open the Studio'],
+            ['With your coding agent', 'The MCP server gives it the reference and checks what it writes. It cannot change a file by itself.', '/docs/ai/mcp', 'Set up the server'],
+            ['With what you have', 'A guide shows what each GSAP and Lenis call becomes. Both can run side by side while you move.', '/docs/wasp/migrate', 'Move from GSAP or Lenis'],
+          ].map(([heading, text, href, action]) => (
+            <div key={href}>
+              <h3 className="text-xl font-medium">{heading}</h3>
+              <p className="mt-2 text-pretty text-muted">{text}</p>
+              <Link href={href} className={`${link} mt-3`}>
+                {action}
+              </Link>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section aria-labelledby="questions" className="border-t border-border">
+        <div className={`${wide} grid gap-10 py-24 md:py-32 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]`}>
+          <h2 id="questions" className={title}>
+            Questions
+          </h2>
+          <dl className="divide-y divide-border border-y border-border">
+            {questions.map(([question, answer]) => (
+              <div key={question} className="py-6">
+                <dt className="text-lg font-medium">{question}</dt>
+                <dd className="mt-2 max-w-2xl leading-7 text-pretty text-muted">{answer}</dd>
               </div>
             ))}
           </dl>
-        </section>
-
-        <section id="measured" aria-labelledby="measured-title" className="space-y-6">
-          <h2 id="measured-title" className="font-display text-3xl font-bold uppercase">
-            Measured
-          </h2>
-          <p className="max-w-3xl leading-7 text-pretty text-muted">
-            With the imports named below, WASP is a much smaller download than GSAP or Motion’s full animate. It is not the smallest there is: Motion’s mini animate, which hands CSS properties straight to the browser, is {waspResults.gzipKb.Tween['Motion mini'].toFixed(1)} kB, a little under ours. GSAP spends less time in script at every count we measured, about a third less at 250 boxes. At 500 boxes WASP had the fewest late frames. Native mode hands the animation to the browser: script is almost idle, but the browser then has more styling to do. Pick by what your page needs.
-          </p>
-          <Table caption="Download for each job, in kB, minified and compressed" head={['Job', 'WASP', 'GSAP', 'Motion', 'Lenis']} rows={Object.entries(waspResults.gzipKb).map(([job, cases]) => [job, ...['WASP', 'GSAP', 'Motion', 'Lenis'].map((name) => (cases as Record<string, number>)[name]?.toFixed(1) ?? '–')])} />
-          <div className="grid gap-6 lg:grid-cols-2">
-            <Table caption="All work for each frame while boxes move, turn and fade, in ms" head={['Boxes', ...names(waspResults.tweens)]} rows={byCount(waspResults.tweens, 'allMs')} />
-            <Table caption="Frames that came late, in percent" head={['Boxes', ...names(waspResults.tweens)]} rows={byCount(waspResults.tweens, 'slowFrames')} />
-            <Table caption="Script time for each frame while boxes move, turn and fade, in ms" head={['Boxes', ...names(waspResults.tweens)]} rows={byCount(waspResults.tweens)} />
-            <Table caption="Script time for each frame while scrolling past scrubbed elements, in ms" head={['Elements', ...names(waspResults.scroll)]} rows={byCount(waspResults.scroll)} />
-          </div>
-          <p className="max-w-3xl text-sm leading-6 text-pretty text-muted">
-            Imports: animate, timeline, stagger and onScroll from WASP; gsap and ScrollTrigger; animate, stagger and scroll from motion; animate from motion/mini; the default export of lenis. Measured on {waspResults.measured} in {waspResults.machine.browser} on {waspResults.machine.processor}, slowed down {waspResults.machine.slowedDown} times to stand in for a phone. Each figure is the middle of {waspResults.machine.runs} runs. Versions: {Object.entries(waspResults.versions).map((each) => each.join(' ')).join(', ')}.
-          </p>
-        </section>
-
-        <section id="browsers" aria-labelledby="browsers-title" className="space-y-6">
-          <h2 id="browsers-title" className="font-display text-3xl font-bold uppercase">
-            Browsers
-          </h2>
-          <Table caption="First version with full support, and what happens in older ones" head={['Part', 'Chrome, Edge', 'Safari', 'Firefox', 'Without it']} rows={compatibility.map(({ part, chrome, safari, firefox, without }) => [part, chrome, safari, firefox, without])} />
-        </section>
-
-        <section id="frameworks" aria-labelledby="frameworks-title" className="space-y-8">
-          <h2 id="frameworks-title" className="font-display text-3xl font-bold uppercase">
-            Frameworks
-          </h2>
-          <dl className="grid gap-x-10 gap-y-8 sm:grid-cols-2">
-            {guides
-              .filter(({ title }) => ['Next.js', 'Nuxt and Vue', 'Astro', 'Server rendering', 'Cleaning up', 'Performance'].includes(title))
-              .map(({ title, text }) => (
-                <div key={title}>
-                  <dt className="font-medium">{title}</dt>
-                  <dd className="mt-2 leading-7 text-pretty text-muted">{text}</dd>
-                </div>
-              ))}
-          </dl>
-        </section>
-
-        <section id="agents" aria-labelledby="agents-title" className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-10">
-          <div className="space-y-4">
-            <h2 id="agents-title" className="font-display text-3xl font-bold uppercase">
-              Coding agents
-            </h2>
-            <p className="leading-7 text-pretty text-muted">An MCP server gives your coding agent eight tools: it searches the functions and presets, writes examples, checks WASP code for mistakes and carries GSAP or Lenis code over.</p>
-            <p className="leading-7 text-pretty text-muted">The server reads only the project folder you start it in. It never writes a file and never runs code: changes come back as a diff, and your agent asks you as it always does.</p>
-            <p className="text-sm text-muted">
-              <Link href="/docs/ai/mcp" className="text-fg underline underline-offset-4">
-                Set up the server
-              </Link>
-              . It is one file, and needs nothing from npm.
-            </p>
-          </div>
-          <div className="min-w-0 space-y-4">
-            <CodeBlock title="Terminal" code={`curl -o wasp-mcp.mjs ${siteUrl()}/wasp/wasp-mcp.mjs`} />
-            <CodeBlock title=".mcp.json" code={`{
-  "mcpServers": {
-    "wasp": { "command": "node", "args": ["./wasp-mcp.mjs"] }
-  }
-}`} />
-          </div>
-        </section>
-
-        <section id="reference" aria-labelledby="reference-title" className="space-y-8">
-          <h2 id="reference-title" className="font-display text-3xl font-bold uppercase">
-            Reference
-          </h2>
-          {[...new Set(api.map(({ from }) => from))].map((from) => (
-            <div key={from} className="space-y-3">
-              <h3 className="font-mono text-sm font-medium">{from}</h3>
-              <dl className="divide-y divide-border rounded-xl border border-border">
-                {api
-                  .filter((entry) => entry.from === from)
-                  .map(({ name, takes, text, example }) => (
-                    <div key={name} className="grid gap-1 p-4 md:grid-cols-[14rem_minmax(0,1fr)] md:gap-6">
-                      <dt className="font-mono text-sm">
-                        <span className="font-medium">{name}</span>
-                        {takes && <span className="block text-xs break-words text-muted">{takes}</span>}
-                      </dt>
-                      <dd className="min-w-0 text-sm leading-6 text-pretty text-muted">
-                        {text}
-                        {example && <pre tabIndex={0} aria-label={`${name} example`} className="mt-3 overflow-x-auto rounded-lg bg-code p-3 font-mono text-xs leading-5 text-fg">{example}</pre>}
-                      </dd>
-                    </div>
-                  ))}
-              </dl>
-            </div>
-          ))}
-        </section>
-
-        {picked.length > 0 && (
-          <section aria-labelledby="made" className="space-y-6">
-            <div className="flex flex-wrap items-baseline justify-between gap-4">
-              <h2 id="made" className="font-display text-3xl font-bold uppercase">
-                Made with it
-              </h2>
-              <Link href="/components?tech=WASP" className="inline-flex min-h-9 items-center text-sm text-muted transition-colors hover:text-fg">
-                See every component that uses WASP <span aria-hidden="true">→</span>
-              </Link>
-            </div>
-            <CardGrid items={picked} />
-          </section>
-        )}
         </div>
-      <Ending />
-      <div className="mx-auto max-w-6xl px-4 pb-24 md:px-8 min-[137.5rem]:max-w-[96rem]">
+      </section>
+
+      <section aria-labelledby="go" className={`${wide} pt-8 pb-24 text-center md:pb-32`}>
+        <WaspMark className="mx-auto size-40" />
+        <h2 id="go" className={`${title} mt-6`}>
+          Give your page a sting
+        </h2>
+        <div className="mx-auto mt-8 max-w-xl text-left">
+          <InstallCommand name="use-wasp" base={siteUrl()} />
+        </div>
+      </section>
+      <div className={`${wide} pb-24`}>
         <Footer />
       </div>
-      <ControlBar />
     </main>
   )
 }

@@ -8,7 +8,7 @@ const openBar = async (page: Page, isMobile: boolean) => {
 }
 
 test('a letter of the name can be dragged away, and springs back when let go', async ({ page }) => {
-  await page.goto('/wasp')
+  await page.goto('/wasp/showcase')
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(/WEFIK WASP/)
   await expect(letter(page)).toHaveCSS('cursor', 'grab')
   await settled(page)
@@ -28,7 +28,7 @@ test('a letter of the name can be dragged away, and springs back when let go', a
 })
 
 test('Pause all holds every letter still, scrolling goes on, and Play all lets them land', async ({ page, isMobile }) => {
-  await page.goto('/wasp')
+  await page.goto('/wasp/showcase')
   await expect(letter(page)).toHaveCSS('cursor', 'grab')
   await settled(page)
   await openBar(page, isMobile)
@@ -50,7 +50,7 @@ test('Pause all holds every letter still, scrolling goes on, and Play all lets t
 })
 
 test('the timeline follows its playhead both ways, and the page follows with it', async ({ page }) => {
-  await page.goto('/wasp')
+  await page.goto('/wasp/showcase')
   const playhead = page.getByRole('slider', { name: 'Timeline playhead' })
   await playhead.scrollIntoViewIfNeeded()
   const dial = page.locator('#timelines .dial')
@@ -75,7 +75,7 @@ test('the timeline follows its playhead both ways, and the page follows with it'
 
 test('with reduced motion the timeline is a still scene with a button for each step', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto('/wasp')
+  await page.goto('/wasp/showcase')
   await expect(page.locator('[data-hold]')).toHaveCSS('position', 'static')
   await expect(page.locator('[data-clock]')).toHaveText('3.70 s')
   const before = await page.locator('#timelines').boundingBox()
@@ -87,7 +87,7 @@ test('with reduced motion the timeline is a still scene with a button for each s
 
 test('on a screen too low to hold the scene, the playhead moves the card and not the page', async ({ page }) => {
   await page.setViewportSize({ width: 700, height: 390 })
-  await page.goto('/wasp')
+  await page.goto('/wasp/showcase')
   const playhead = page.getByRole('slider', { name: 'Timeline playhead' })
   await playhead.scrollIntoViewIfNeeded()
   await playhead.fill('0.5')
@@ -99,7 +99,7 @@ test('on a screen too low to hold the scene, the playhead moves the card and not
 
 test('the finished card fits its stage on every screen', async ({ page, isMobile }) => {
   test.skip(isMobile, 'The sizes are set here, so one project is enough.')
-  await page.goto('/wasp')
+  await page.goto('/wasp/showcase')
   for (const [width, height] of [[320, 568], [390, 664], [844, 390], [768, 1024], [1024, 640], [1440, 900], [2560, 1300]]) {
     await page.setViewportSize({ width, height })
     // The playhead moves the page, so while a new size is still settling the end of the scene may move away again.
@@ -118,7 +118,7 @@ test('the finished card fits its stage on every screen', async ({ page, isMobile
 })
 
 test('the pictures of the Flow scene fit their board in every layout, and the keyboard keeps its place', async ({ page }) => {
-  await page.goto('/wasp')
+  await page.goto('/wasp/showcase')
   const scene = page.locator('#flow')
   await scene.scrollIntoViewIfNeeded()
   await expect(scene).toHaveAttribute('data-ready')
@@ -155,7 +155,7 @@ test('the pictures of the Flow scene fit their board in every layout, and the ke
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false })
   test('the name, the finished card and the code are all there to read', async ({ page }) => {
-    await page.goto('/wasp')
+    await page.goto('/wasp/showcase')
     await expect(letter(page, 3)).toBeVisible()
     await expect(page.locator('#timelines .word').first()).toBeVisible()
     await expect(page.locator('#timelines .buy')).toHaveCSS('transform', 'none')
@@ -172,14 +172,14 @@ const reach = async (page: Page, id: string) => {
 }
 
 test('a scene brings its script only when it comes near', async ({ page }) => {
-  await page.goto('/wasp')
+  await page.goto('/wasp/showcase')
   await settled(page)
   await expect(page.locator('#touch')).not.toHaveAttribute('data-ready')
   await reach(page, 'touch')
 })
 
 test('the dots run while they are seen, and the count falls to nothing once they are not', async ({ page }) => {
-  await page.goto('/wasp')
+  await page.goto('/wasp/showcase')
   const scene = await reach(page, 'clock')
   const running = scene.locator('[data-out="running"]')
   await scene.locator('canvas').scrollIntoViewIfNeeded()
@@ -191,7 +191,7 @@ test('the dots run while they are seen, and the count falls to nothing once they
 })
 
 test('pressing a lane runs that lane alone', async ({ page }) => {
-  await page.goto('/wasp')
+  await page.goto('/wasp/showcase')
   const scene = await reach(page, 'feels')
   await scene.locator('ol').scrollIntoViewIfNeeded()
   const moving = scene.locator('[data-runner][data-moving]')
@@ -205,7 +205,7 @@ test('pressing a lane runs that lane alone', async ({ page }) => {
 })
 
 test('scrolling down carries the story sideways to its last panel', async ({ page }) => {
-  await page.goto('/wasp')
+  await page.goto('/wasp/showcase')
   const scene = await reach(page, 'scroll')
   // Whole pixels, on the outer side of each line: a fraction past the start already moves the row by more than one.
   const go = (part: number) => scene.evaluate((element, at) => scrollTo({ top: Math[at ? 'ceil' : 'floor'](element.getBoundingClientRect().top + scrollY + ((element as HTMLElement).offsetHeight - innerHeight) * at), behavior: 'instant' }), part)
@@ -220,7 +220,7 @@ test('scrolling down carries the story sideways to its last panel', async ({ pag
 
 test('smooth scrolling still scrolls while everything else is paused', async ({ page, isMobile }) => {
   test.skip(isMobile, 'Only a wheel can be smoothed.')
-  await page.goto('/wasp')
+  await page.goto('/wasp/showcase')
   const scene = await reach(page, 'scroll')
   await scene.getByRole('button', { name: 'Smooth' }).click()
   await page.getByRole('button', { name: 'Pause all' }).click()
@@ -231,7 +231,7 @@ test('smooth scrolling still scrolls while everything else is paused', async ({ 
 })
 
 test('a thrown card goes to the bottom of the pile, and the sliders set the spring', async ({ page }) => {
-  await page.goto('/wasp')
+  await page.goto('/wasp/showcase')
   const scene = await reach(page, 'touch')
   const order = () => scene.locator('[data-card]').evaluateAll((cards) => cards.map((card) => [Number((card as HTMLElement).style.zIndex), card.textContent!.trim()] as const).sort((a, b) => b[0] - a[0]).map(([, name]) => name))
   expect(await order()).toEqual(['Misty chapel', 'Farm hills', 'Green ridges', 'Dry valley', 'Stormy fields'])
@@ -259,7 +259,7 @@ test('a thrown card goes to the bottom of the pile, and the sliders set the spri
 
 test('every panel of the story shows all its words when its turn comes', async ({ page, isMobile }) => {
   test.skip(isMobile, 'The sizes are set here, so one project is enough.')
-  await page.goto('/wasp')
+  await page.goto('/wasp/showcase')
   await reach(page, 'scroll')
   for (const [width, height] of [[320, 568], [390, 664], [768, 1024], [1440, 900], [2560, 1300]]) {
     await page.setViewportSize({ width, height })
@@ -281,7 +281,7 @@ test('every panel of the story shows all its words when its turn comes', async (
 })
 
 test('the preset wall moves a few tiles at a time, filters, and stops when it is left', async ({ page, isMobile }) => {
-  await page.goto('/wasp')
+  await page.goto('/wasp/showcase')
   const scene = await reach(page, 'presets')
   const tiles = scene.locator('[data-tile]')
   await expect(tiles).toHaveCount(30)
@@ -317,7 +317,7 @@ test('the preset wall moves a few tiles at a time, filters, and stops when it is
 })
 
 test('Rewind plays the page back to its start, and any key ends it', async ({ page }) => {
-  await page.goto('/wasp')
+  await page.goto('/wasp/showcase')
   const scene = await reach(page, 'ending')
   const top = () => page.evaluate(() => Math.round(scrollY))
   const from = await top()
@@ -336,7 +336,7 @@ test('Rewind plays the page back to its start, and any key ends it', async ({ pa
 })
 
 test('X-ray names what is moving, leaves the page alone, and goes away again', async ({ page, isMobile }) => {
-  await page.goto('/wasp')
+  await page.goto('/wasp/showcase')
   await expect(letter(page)).toHaveCSS('cursor', 'grab')
   await settled(page)
   await expect(page.locator('.wasp-xray')).toHaveCount(0)

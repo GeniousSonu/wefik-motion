@@ -21,7 +21,10 @@ type Page = SearchItem & { href: string; added?: string }
 /** Every page worth finding, for the search box, the sitemap and llms.txt alike. */
 export const pages: Page[] = [
   ...guides.map(([slug, title, description]) => ({ name: guidePicture(slug), title, description, category: 'start' as const, href: `/docs/${slug}` })),
-  { name: 'wasp', title: 'WEFIK WASP animation engine', description: 'Tweens, timelines, scroll triggers, gestures, springs, text and page transitions, with no dependencies.', category: 'wasp', tags: ['gsap alternative', 'lenis', 'smooth scroll', 'timeline', 'scrolltrigger', 'easing'], href: '/wasp' },
+  { name: 'wasp', title: 'WEFIK WASP animation engine', description: 'Tweens, timelines, scroll triggers, gestures, springs, text and page transitions, with no dependencies.', category: 'wasp', tags: ['gsap alternative', 'javascript animation library', 'react animation', 'smooth scroll', 'timeline', 'scrolltrigger', 'easing'], href: '/wasp' },
+  { name: 'wasp-showcase', title: 'WEFIK WASP showcase', description: 'Live scenes to throw, scrub, slow down and rewind, and thirty presets.', category: 'wasp', tags: ['examples', 'demos', 'scroll animation', 'springs'], href: '/wasp/showcase' },
+  { name: 'wasp-compare', title: 'WASP vs GSAP, Motion and Lenis', description: 'Size, frame times, licence and features side by side, measured.', category: 'wasp', tags: ['gsap', 'framer motion', 'lenis', 'benchmark', 'alternative'], href: '/wasp/compare' },
+  { name: 'wasp-brand', title: 'WEFIK WASP logo and brand', description: 'The logo as SVG files, its colours, and how to tell that a site runs on WASP.', category: 'wasp', tags: ['logo', 'press', 'wappalyzer', 'detect'], href: '/wasp/brand' },
   { name: 'wasp-studio', title: 'WEFIK WASP Studio', description: 'Adjust thirty animation presets, line up a timeline and copy the code.', category: 'wasp', tags: ['playground', 'animation editor', 'easing', 'spring', 'code generator'], href: '/wasp/studio' },
   ...presetPages.map(({ name, title, description, tags, href }) => ({ name: `wasp-preset-${name}`, title: `${title} preset`, description, tags, category: 'wasp' as const, href })),
   ...tools.map(({ name, title, description, tags }) => ({ name, title, description, tags, category: 'tools' as const, href: `/tools/${name}` })),

@@ -11,7 +11,7 @@ import { watchMoving } from './moving'
 const swing = { stiffness: 150, damping: 9 }
 
 /** The name, as wide as the screen. Every letter can be picked up and thrown, and all of them lean as the page scrolls. */
-export function Hero({ lead, children }: { lead: string; children: React.ReactNode }) {
+export function Hero({ title, lead, children }: { title: string; lead: string; children: React.ReactNode }) {
   const throwAll = useRef(() => {})
   const root = useWasp<HTMLElement>((section) => {
     const letters = [...section.querySelectorAll<HTMLElement>('[data-letter]')]
@@ -54,9 +54,9 @@ export function Hero({ lead, children }: { lead: string; children: React.ReactNo
   })
 
   return (
-    <section ref={root} id="hero" data-scene="WASP" aria-label="Introduction" className="flex flex-col justify-between gap-6 overflow-x-clip px-4 pt-4 pb-16 md:min-h-[calc(100svh-4rem)] md:pb-24">
+    <section ref={root} id="hero" data-scene="WASP" aria-label="Introduction" className="flex flex-col justify-between gap-6 overflow-x-clip px-4 pt-4 pb-16 md:min-h-[calc(100svh-7.5rem)] md:pb-24">
       <h1 className="wasp-name font-display font-extrabold uppercase select-none">
-        <span className="sr-only">WEFIK WASP</span>
+        <span className="sr-only">{title}</span>
         {[...'WASP'].map((letter) => (
           <span key={letter} data-letter aria-hidden="true">
             <span>{letter}</span>

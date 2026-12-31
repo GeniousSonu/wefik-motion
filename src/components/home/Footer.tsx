@@ -16,10 +16,11 @@ const columns = [
   {
     label: 'WASP',
     items: [
-      ['/wasp', 'What it does'],
+      ['/wasp', 'Overview'],
+      ['/wasp/showcase', 'Showcase'],
+      ['/wasp/compare', 'Compare'],
       ['/wasp/studio', 'Studio'],
       ['/docs/wasp/quick-start', 'Quick start'],
-      ['/docs/wasp/presets', 'Presets'],
       ['/docs/wasp/reference', 'API reference'],
     ],
   },

@@ -33,4 +33,4 @@ Loops in our components rest when they scroll out of view. For your own, start t
 2. In Chrome's Performance panel, set the processor to 4x slowdown.
 3. Record while you scroll and click. Look for tasks longer than 50 ms, and for Layout in every frame.
 
-What we measured for WASP, with the method, is on the [WASP page](/wasp#measured).
+What we measured for WASP, with the method, is on the [comparison page](/wasp/compare#measured).

@@ -40,7 +40,7 @@ export default async function PresetPage(props: Props) {
       />
       <header>
         <nav aria-label="Breadcrumb" className="mb-3 text-sm text-muted">
-          <Link href="/wasp#presets" className="inline-flex min-h-8 items-center transition-colors hover:text-fg">
+          <Link href="/wasp/showcase#presets" className="inline-flex min-h-8 items-center transition-colors hover:text-fg">
             WASP presets
           </Link>
         </nav>
