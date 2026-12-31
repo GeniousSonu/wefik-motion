@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### WEFIK WASP has a home of its own
+
+- WASP has a logo: two folded wings that make a W, the frames of a wingbeat, and a body cut along the engine's default curve. It comes as SVG files on a brand page, with a cut for small sizes and one in a single colour.
+- A new homepage for WASP, where the logo is a timeline you can drag and six live demos show the code that moves them. The Time Machine can be opened on it.
+- The scenes moved to a showcase page, and the measurements to a page that compares WASP with GSAP, Motion and Lenis. WASP's pages share a row of links.
+- A page that runs WASP says so: `window.WEFIK_WASP` holds the version, for people and for technology detectors. Nothing is sent anywhere.
+
 ### WASP Time Machine
 
 - `timeMachine()` opens a bar for development. It holds the page, turns back the last 6 seconds of movement, slows WASP down, and outlines what moves, also while the page is held.

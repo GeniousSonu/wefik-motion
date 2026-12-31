@@ -61,6 +61,13 @@ Last updated: 2026-12-29
 - The Studio is the playground. Its address holds a preset or a timeline (`packages/wasp/src/tools/link.ts`), but not what is typed in the editor, because an address from a stranger should not bring code with it.
 - Text presets split only when they are seen, so their playhead can be held only after they have started.
 
+**WASP as a product: logo, homepage, showcase, comparison**
+- The mark is in `src/components/wasp/brand/paths.ts` (one side, mirrored) and as files in `public/brand`. A test holds its bands to the `sting` curve. The name is always WEFIK WASP in titles: Wasp at wasp.sh is a different, established framework.
+- `/wasp` is the homepage. The demo code it prints is read from `src/components/wasp/home/calls.ts`, the file that runs. The scenes are at `/wasp/showcase`, the measurements at `/wasp/compare`, the logo files and the detection note at `/wasp/brand`.
+- `window.WEFIK_WASP` holds the version. The core has 8 bytes left of 6,144, so the next addition has to save first. A longer version number costs bytes too. A unit test keeps it equal to the package's version.
+- `packages/wasp/technology.json` is a ready entry for the open fingerprint list (enthec/webappanalyzer). Wappalyzer itself asks for 1,000 users and two or three public sites, so that has to wait. Nothing has been submitted.
+- `node benchmarks/run.mjs --sizes` weighs again and leaves the speeds alone.
+
 **Step 2, WASP Flow** (Budget and Time Machine are below)
 - `registry/lib/wasp-flow.ts`, `registry/hooks/use-flow.ts`, guide `wasp/flow`, scene `src/components/wasp/scenes/flow.ts`. 4.4 kB on top of the core, which is still 5.82 kB.
 - It writes `translate` and `scale`, not `transform`, so both can be used on one element. Each frame is worked out from boxes on the screen, parents first, and what a parent stretches its children take back.
