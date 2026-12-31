@@ -122,6 +122,12 @@ try {
   const bytes = {}
   for (const [job, cases] of Object.entries(sizes)) bytes[job] = Object.fromEntries(await Promise.all(Object.entries(cases).map(async ([name, source]) => [name, round(gzipSync(await bundle(source, 'esm'), { level: 9 }).length / 1024)])))
   console.table(bytes)
+  // `--sizes` keeps the speeds as they are and only weighs again, after a change that is about size.
+  if (process.argv.includes('--sizes')) {
+    const file = join(here, 'results.json')
+    writeFileSync(file, `${JSON.stringify({ ...JSON.parse(readFileSync(file, 'utf8')), gzipKb: bytes }, null, 2)}\n`)
+    process.exit()
+  }
   console.log('count\tname\tsetup\tscript\tstyle\tall\tslow')
   const results = {
     measured: new Date().toISOString().slice(0, 10),
