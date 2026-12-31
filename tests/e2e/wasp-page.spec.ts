@@ -266,8 +266,15 @@ test('every panel of the story shows all its words when its turn comes', async (
     for (let panel = 0; panel < 4; panel++) {
       await page.locator('#scroll').evaluate((element, at) => scrollTo({ top: element.getBoundingClientRect().top + scrollY + (((element as HTMLElement).offsetHeight - innerHeight) * at) / 3, behavior: 'instant' }), panel)
       const shown = page.locator('#scroll article').nth(panel)
-      // Safari scrolls by whole pixels, so a panel may come to rest one pixel from its place.
-      await expect.poll(() => shown.evaluate((element) => Math.abs(Math.round(element.getBoundingClientRect().left))), { message: `${width}x${height}` }).toBeLessThanOrEqual(1)
+      // Safari scrolls by whole pixels, and one of them moves the row by more than one. So the panel is held to where the page really stopped.
+      const astray = () =>
+        shown.evaluate((element, at) => {
+          const scene = document.querySelector<HTMLElement>('#scroll')!
+          const progress = -scene.getBoundingClientRect().top / (scene.offsetHeight - innerHeight)
+          const { left, width } = element.getBoundingClientRect()
+          return Math.abs(Math.round(left - (at - Math.min(Math.max(progress, 0), 1) * 3) * width))
+        }, panel)
+      await expect.poll(astray, { message: `${width}x${height}` }).toBeLessThanOrEqual(1)
       const outside = await shown.evaluate((article) => {
         const frame = article.getBoundingClientRect()
         return [...article.querySelectorAll('h3, p, code')].filter((each) => {
