@@ -106,13 +106,21 @@ export function toLinear(ease: Ease, points = 32): string {
   return `linear(${Array.from({ length: points + 1 }, (_, i) => Number(curve(i / points).toFixed(4))).join(', ')})`
 }
 
+/** Where the engine's other files listen in: wasp-budget sets `share`, and wasp-time `tween`. */
+export const hooks: {
+  /** Asked at the start of every frame what share of it decorative motion gets. */
+  share: (now: number) => number
+  /** Told about every animation and step as it is made. */
+  tween?: (made: Tween, vars: Vars, options: TweenOptions) => void
+  /** What configure({ speed }) was last given. */
+  speed: number
+} = { share: () => 1, speed: 1 }
+
 type Tick = (delta: number, real: number) => void
 const ticks = new Set<Tick>()
 const extras = new Set<Tick>()
 /** How much of each frame's time decorative motion gets: 1 is all of it, 0 rests, and less than 0 leaves out this frame. */
 let share = 1
-const all: (now: number) => number = () => 1
-let judge = all
 let frame = 0
 let last = 0
 
@@ -121,10 +129,10 @@ function loop(now: number) {
   const delta = last ? Math.min(Math.max(now - last, 0) / 1000, 0.1) : 1 / 60
   last = now
   frame = 0
-  share = judge(now)
+  share = hooks.share(now)
   for (const tick of [...ticks]) {
     const part = share !== 1 && extras.has(tick) ? share : 1
-    if (part > 0 && ticks.has(tick)) tick(delta * pace * part, delta * part)
+    if (part > 0 && ticks.has(tick)) tick(delta * hooks.speed * part, delta * part)
   }
   if (!ticks.size) last = 0
   else if (!frame) frame = requestAnimationFrame(loop)
@@ -153,16 +161,7 @@ export function onFrame(tick: Tick, decorative?: boolean): () => void {
   return stop
 }
 
-/** For wasp-budget: `next` is asked at the start of every frame what share of it decorative motion gets. */
-export function govern(next: (now: number) => number): () => void {
-  judge = next
-  return () => {
-    if (judge === next) judge = all
-  }
-}
-
 let mode: 'auto' | 'on' | 'off' = 'auto'
-let pace = 1
 
 /**
  * Settings for the whole page. `motion` is "auto" (as the visitor's system asks), "off" (nothing moves) or "on" (always
@@ -170,7 +169,7 @@ let pace = 1
  */
 export function configure(settings: { motion?: 'auto' | 'on' | 'off'; speed?: number }) {
   mode = settings.motion ?? mode
-  pace = settings.speed ?? pace
+  hooks.speed = settings.speed ?? hooks.speed
 }
 
 /** How many animations, springs and trailing scrolls are running at this moment. For developer tools. */
@@ -257,10 +256,9 @@ export function toTargets(target: Target): (Element | object)[] {
   return [target]
 }
 
-/** Parts of `transform` that can be animated one by one, with the value each has when nothing is set. */
+/** Parts of `transform` that can be animated one by one, in the order they are written, with the value each has when nothing is set. */
 const transforms = { perspective: 0, x: 0, y: 0, z: 0, rotateX: 0, rotateY: 0, rotate: 0, skewX: 0, skewY: 0, scale: 1, scaleX: 1, scaleY: 1 }
 type TransformKey = keyof typeof transforms
-const units: Partial<Record<TransformKey, string>> = { perspective: 'px', x: 'px', y: 'px', z: 'px', rotateX: 'deg', rotateY: 'deg', rotate: 'deg', skewX: 'deg', skewY: 'deg' }
 const unitless = new Set(['opacity', 'zIndex', 'fontWeight', 'lineHeight', 'flexGrow', 'flexShrink', 'order', 'fillOpacity', 'strokeOpacity', 'strokeMiterlimit'])
 const colours = /color|^fill$|^stroke$/i
 
@@ -289,7 +287,8 @@ function partsOf(element: HTMLElement): Parts {
   return found
 }
 
-const turns = ['rotateX', 'rotateY', 'rotate', 'skewX', 'skewY', 'scale', 'scaleX', 'scaleY'] as const
+/** Those after perspective, x, y and z. */
+const turns = Object.keys(transforms).slice(4) as TransformKey[]
 function writeTransform(element: HTMLElement, value: Parts) {
   let out = value.perspective ? `perspective(${value.perspective}) ` : ''
   if (value.x || value.y || value.z) out += `translate3d(${value.x ?? '0px'}, ${value.y ?? '0px'}, ${value.z ?? '0px'}) `
@@ -348,7 +347,8 @@ export type Vars = Record<string, Value | Stops | ((index: number, target: Eleme
 
 export const withUnit = (key: string, value: Value): string => {
   if (typeof value === 'string') return value
-  if (key in transforms) return `${value}${units[key as TransformKey] ?? ''}`
+  // Turning and skewing are in degrees, scaling has no unit, and the rest is a length.
+  if (key in transforms) return value + (/^rot|^sk/.test(key) ? 'deg' : /^sc/.test(key) ? '' : 'px')
   return key.startsWith('--') || unitless.has(key) ? String(value) : `${value}px`
 }
 
@@ -488,7 +488,7 @@ function player(length: number, draw: Draw, undo: () => void, options: PlayOptio
       options.onStart?.()
     }
     // No time for extras: this one has an end, so it goes there. A loop is not called at all.
-    place(time + (decorative && !essential && !share && pace ? 1e9 : delta) * rate * direction)
+    place(time + (decorative && !essential && !share && hooks.speed ? 1e9 : delta) * rate * direction)
     if (direction > 0 && time >= total) {
       halt()
       options.onComplete?.()
@@ -666,7 +666,7 @@ function tween(target: Target, vars: Vars, options: TweenOptions): Tween {
   }
 
   // Everything is read before anything is written: in turns, the browser would work out the page's styles again for each target.
-  return {
+  const made: Tween = {
     targets,
     length: each + Math.max(0, ...offsets),
     prime: (skip) => {
@@ -709,6 +709,8 @@ function tween(target: Target, vars: Vars, options: TweenOptions): Tween {
       tracks.length = 0
     },
   }
+  hooks.tween?.(made, vars, options)
+  return made
 }
 
 /**
@@ -817,8 +819,8 @@ export function timeline(options: TimelineOptions = {}): Timeline {
     return claimed.get(item)!
   }
 
-  const control = (name: 'play' | 'pause' | 'reverse' | 'restart') => () => {
-    live()[name]()
+  const control = (name: 'play' | 'pause' | 'reverse' | 'restart' | 'seek' | 'speed') => (value?: number) => {
+    live()[name](value!)
     return self
   }
 
@@ -885,19 +887,13 @@ export function timeline(options: TimelineOptions = {}): Timeline {
     pause: control('pause'),
     reverse: control('reverse'),
     restart: control('restart'),
-    seek: (time) => {
-      live().seek(time)
-      return self
-    },
+    seek: control('seek'),
     progress: ((value?: number) => {
       if (value === undefined) return made?.progress() ?? 0
       live().progress(value)
       return self
     }) as Playable['progress'],
-    speed: (rate) => {
-      live().speed(rate)
-      return self
-    },
+    speed: control('speed'),
     stop: () => live().stop(),
     revert: () => live().revert(),
   }

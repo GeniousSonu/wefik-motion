@@ -433,8 +433,8 @@ export function LanyardBadge({
     face.addEventListener('keydown', key)
     const observer = new ResizeObserver(fit)
     observer.observe(box)
-    const view = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting
+    const view = new IntersectionObserver((entries) => {
+      visible = entries[entries.length - 1].isIntersecting
       if (visible) wake.current()
     })
     view.observe(box)

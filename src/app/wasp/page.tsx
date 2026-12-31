@@ -117,6 +117,13 @@ export default function WaspPage() {
             <p className="leading-7 text-pretty text-muted">The hook brings the core with it. Put its ref on the outer element, and write selectors as if nothing else on the page existed.</p>
             <InstallCommand name="use-wasp" base={siteUrl()} />
             <p className="text-sm text-muted">Add wasp-scroll, wasp-flow, wasp-budget or wasp-text the same way when you need them. Components that use WASP bring the right files along.</p>
+            <p className="text-sm text-muted">
+              The bar at the foot of this page is made for it. For your own pages there is the{' '}
+              <Link href="/docs/wasp/time-machine" className="text-fg underline underline-offset-4">
+                Time Machine
+              </Link>
+              : hold, turn back, and read what moves an element.
+            </p>
             <p className="text-sm text-muted">{onNpm ? 'Prefer a package, or not using React? npm install @wefik/wasp.' : 'WASP is also built as a package, @wefik/wasp, with bindings for Vue and Svelte. It is not on npm yet, so copy the files for now.'}</p>
             <nav aria-label="On this page" className="flex flex-wrap gap-2 pt-2">
               {[...['Measured', 'Browsers', 'Frameworks', 'Agents', 'Reference'].map((title) => ({ id: title.toLowerCase(), title }))].map((part) => (

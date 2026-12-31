@@ -948,7 +948,7 @@ const runFlat = (canvas: HTMLCanvasElement, container: HTMLElement, live: FlatSe
   const resizer = new ResizeObserver(resize);
   resizer.observe(container);
   const view = new IntersectionObserver(entries => {
-    visible = entries.some(entry => entry.isIntersecting);
+    visible = entries[entries.length - 1].isIntersecting;
     start();
   });
   view.observe(container);
@@ -1830,7 +1830,7 @@ export const Topography = ({
     const resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(container);
     const intersection = new IntersectionObserver(entries => {
-      visible = entries.some(entry => entry.isIntersecting);
+      visible = entries[entries.length - 1].isIntersecting;
       if (visible) wake();
     });
     intersection.observe(container);

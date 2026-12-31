@@ -503,7 +503,7 @@ function runFlat(canvas: HTMLCanvasElement, settings: { current: RaySettings }) 
   })
   resize.observe(canvas)
   const view = new IntersectionObserver((entries) => {
-    visible = entries.some((entry) => entry.isIntersecting)
+    visible = entries[entries.length - 1].isIntersecting
     if (!visible) leave()
     start()
   })
@@ -765,7 +765,7 @@ export function ParticleRays({
     })
     resize.observe(canvas)
     const view = new IntersectionObserver((entries) => {
-      visible = entries.some((entry) => entry.isIntersecting)
+      visible = entries[entries.length - 1].isIntersecting
       if (!visible) leave()
       start()
     })
