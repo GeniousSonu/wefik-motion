@@ -4,7 +4,7 @@
   "description": "MCP server for WASP: gives coding agents the presets, the API and checks for animation code.",
   "license": "MIT",
   "type": "module",
-  "homepage": "https://wefik-motion.vercel.app/docs/ai/mcp",
+  "homepage": "https://motion.wefik.in/docs/ai/mcp",
   "keywords": ["mcp", "animation", "wasp", "wefik"],
   "engines": { "node": ">=20" },
   "bin": { "wasp-mcp": "./dist/index.js" },

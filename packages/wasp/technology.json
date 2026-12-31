@@ -1,0 +1,11 @@
+{
+  "WEFIK WASP": {
+    "cats": [12],
+    "description": "WEFIK WASP is a JavaScript animation engine for timelines, scroll, springs, gestures and layout changes.",
+    "icon": "WEFIK WASP.svg",
+    "js": { "WEFIK_WASP": "^([\\d.]+)$\\;version:\\1" },
+    "scriptSrc": ["@wefik/wasp(?:@([\\d.]+))?/\\;version:\\1"],
+    "oss": true,
+    "website": "https://motion.wefik.in/wasp"
+  }
+}

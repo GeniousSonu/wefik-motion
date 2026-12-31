@@ -96,6 +96,8 @@ npx wasp audit               # how the whole project moves things
 npx wasp migrate src/hero.js # GSAP or Lenis code carried over, shown first; --write to change the file
 ```
 
+A page that runs WASP says so: `window.WEFIK_WASP` holds the version. Nothing is sent anywhere.
+
 For coding agents there is `@wefik/wasp-mcp`, and a skill in `skill/SKILL.md`.
 
 ## License

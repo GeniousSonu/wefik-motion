@@ -9,6 +9,9 @@
  * state and loops stay still, unless an animation is marked `essential`.
  */
 
+// Lets people and technology detectors see that a page runs on WASP, and which version. Nothing is sent anywhere.
+;(globalThis as { WEFIK_WASP?: string }).WEFIK_WASP = '0.1.0'
+
 export type EaseFn = ((t: number) => number) & {
   /** Seconds a spring needs to settle; used when no duration is given. */
   duration?: number
@@ -48,7 +51,7 @@ export function spring({ stiffness = 170, damping = 18, mass = 1 }: { stiffness?
   }
   // The slowest part of the motion decides when it has visibly stopped.
   const decay = zeta < 1 ? zeta * w0 : zeta === 1 ? w0 * 0.75 : zeta * w0 - w0 * Math.sqrt(zeta * zeta - 1)
-  const duration = Math.min(6.9 / Math.max(decay, 0.01), 10)
+  const duration = Math.min(6.9 / decay, 10)
   return Object.assign((t: number) => (t <= 0 ? 0 : t >= 1 ? 1 : position(t * duration)), { duration })
 }
 
@@ -176,7 +179,7 @@ export function configure(settings: { motion?: 'auto' | 'on' | 'off'; speed?: nu
 export const activity = () => ticks.size
 
 /** True when things should be shown finished and not moving. */
-export const prefersReducedMotion = () => (mode === 'auto' ? typeof matchMedia === 'function' && Boolean(matchMedia('(prefers-reduced-motion: reduce)').matches) : mode === 'off')
+export const prefersReducedMotion = () => (mode === 'auto' ? typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches : mode === 'off')
 
 export interface Scope {
   /** Stops everything made inside and puts back the styles it changed. */

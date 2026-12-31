@@ -6,7 +6,7 @@
   "type": "module",
   "sideEffects": false,
   "keywords": ["animation", "scroll", "smooth-scroll", "timeline", "scrolltrigger", "spring", "gestures", "react", "vue", "waapi"],
-  "homepage": "https://wefik-motion.vercel.app/wasp",
+  "homepage": "https://motion.wefik.in/wasp",
   "files": ["skill", "dist", "README.md", "LICENSE"],
   "bin": { "wasp": "./dist/cli.js" },
   "engines": { "node": ">=20" },
